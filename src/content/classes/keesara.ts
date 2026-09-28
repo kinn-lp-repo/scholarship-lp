@@ -1,0 +1,26 @@
+/**
+ * Class master for Pallavi International School, Keesara.
+ *
+ * PLACEHOLDER IDS. Replace `rows` with the branch's class list from the
+ * admissions CRM ([classId, curriculumId, className]), set `branchId`, then
+ * flip `verified` to true. Until then every lead from this branch is logged
+ * with a warning and the classIds sent are NOT the CRM's.
+ *
+ * Curriculum ids: 1 CBSE · 5 Cambridge International · 18 Early Years.
+ * Class names: "Nursery" | "PP1" | "PP2" | "I".."XII" | "XI - SCI" (streams: SCI, COM, HUM, AS level, A level).
+ */
+import type { BranchClasses } from "../classes";
+
+const keesara: BranchClasses = {
+  branchId: 0,
+  verified: false,
+  // prettier-ignore
+  rows: [
+  // Early Years (18)
+  [1, 18, "Nursery"], [2, 18, "PP1"], [3, 18, "PP2"],
+  // CBSE (1)
+  [4, 1, "I"], [5, 1, "II"], [6, 1, "III"], [7, 1, "IV"], [8, 1, "V"], [9, 1, "VI"], [10, 1, "VII"], [11, 1, "VIII"], [12, 1, "IX"], [13, 1, "X"],
+  ],
+};
+
+export default keesara;

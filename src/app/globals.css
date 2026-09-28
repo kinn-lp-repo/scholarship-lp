@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+/* ---------------------------------------------------------------------------
+   Pallavi Group of Schools · admissions landing pages (shared UI)
+   Tokens sampled from the Figma file "DPS Admission - CBSE", which every page reuses.
+   All custom classes are prefixed `cbse-`.
+--------------------------------------------------------------------------- */
+
+@theme {
+  /* Greens */
+  --color-cbse-ink: #0c2e18; /* headings, dark text */
+  --color-cbse-green: #165b2e; /* buttons, accents, big numbers */
+  --color-cbse-green-dark: #0e3f20; /* dark sections, CTA card */
+  --color-cbse-green-arch: #1a5c35; /* arches inside dark section */
+  --color-cbse-green-outline: #365f45; /* outline button on dark */
+
+  /* Mints */
+  --color-cbse-mint-50: #f4f9f5; /* light sections */
+  --color-cbse-mint-100: #e8f2eb; /* hero block, map */
+  --color-cbse-mint-200: #dcebe0; /* arches, avatars, chips */
+  --color-cbse-line: #e3ece6; /* dividers */
+
+  /* Gold */
+  --color-cbse-gold: #f5a623; /* dots, stat bars */
+  --color-cbse-gold-soft: #f2b233; /* 20+, step circles, mobile CTA button */
+
+  /* Text */
+  --color-cbse-body: #4e5e53;
+  --color-cbse-border: #93a39a; /* input borders */
+
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Bricolage Fallback", var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-cbse-card: 0 24px 60px -24px rgb(12 46 24 / 0.22), 0 2px 8px rgb(12 46 24 / 0.05);
+  --shadow-cbse-pill: 0 4px 14px -4px rgb(12 46 24 / 0.18);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-cbse-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+[id^="cbse-"] {
+  scroll-margin-top: 96px;
+}
+
+/* Below-the-fold sections are laid out only when they approach the viewport. */
+.cbse-desktop > section:not(:first-child),
+.cbse-mobile > section:not(:first-child) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+::selection {
+  background: var(--color-cbse-gold-soft);
+  color: var(--color-cbse-ink);
+}
+
+@layer components {
+  .cbse-container {
+    @apply mx-auto w-full max-w-[1248px] px-5 lg:px-6;
+  }
+
+  .cbse-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  /* Type scale from the file */
+  .cbse-h1 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    @apply text-[40px] font-extrabold leading-[1.05] tracking-[-0.03em] text-cbse-ink lg:text-[72px] lg:leading-[1.0];
+  }
+
+  .cbse-h2 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    @apply text-[36px] font-extrabold leading-[1.06] tracking-[-0.025em] text-cbse-ink lg:text-[48px] lg:font-bold lg:leading-[1.12] lg:tracking-[-0.02em];
+  }
+
+  .cbse-h3 {
+    font-family: var(--font-display);
+    @apply text-lg font-semibold leading-snug tracking-[-0.01em] text-cbse-ink lg:text-[22px];
+  }
+
+  .cbse-lead {
+    @apply text-[17px] leading-[1.5] text-cbse-body lg:text-xl lg:leading-[1.6];
+  }
+
+  .cbse-lead--hero {
+    @apply text-xl leading-[1.55] text-cbse-body;
+  }
+
+  .cbse-eyebrow {
+    @apply flex items-start gap-3 text-base font-semibold leading-snug text-cbse-green;
+  }
+
+  .cbse-eyebrow::before {
+    content: "";
+    @apply mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full bg-cbse-gold;
+  }
+
+  /* Buttons */
+  .cbse-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cbse-gold focus-visible:ring-offset-2;
+  }
+
+  .cbse-btn--primary {
+    @apply h-12 bg-cbse-green text-white hover:bg-cbse-green-dark;
+  }
+
+  .cbse-btn--primary:disabled {
+    @apply cursor-not-allowed bg-cbse-mint-200 text-cbse-body hover:bg-cbse-mint-200;
+  }
+
+  .cbse-btn--nav {
+    @apply h-11 bg-cbse-green px-5 text-[15px] text-white hover:bg-cbse-green-dark;
+  }
+
+  .cbse-btn--gold {
+    @apply h-[52px] bg-cbse-gold-soft text-cbse-ink hover:bg-cbse-gold;
+  }
+
+  .cbse-btn--outline-light {
+    @apply h-12 border border-cbse-green-outline text-white hover:bg-white/5;
+  }
+
+  /* Form */
+  .cbse-label {
+    @apply mb-2 block text-sm font-semibold text-cbse-ink;
+  }
+
+  .cbse-field {
+    @apply relative;
+  }
+
+  .cbse-field__icon {
+    @apply pointer-events-none absolute top-1/2 left-4 h-[18px] w-[18px] -translate-y-1/2 text-cbse-ink;
+  }
+
+  .cbse-field__chevron {
+    @apply pointer-events-none absolute top-1/2 right-4 h-[18px] w-[18px] -translate-y-1/2 text-cbse-ink;
+  }
+
+  .cbse-input {
+    @apply h-12 w-full rounded-lg border border-cbse-border bg-white pr-4 pl-11 text-base text-cbse-ink placeholder:text-cbse-body/80 transition-colors focus:border-cbse-green focus:outline-none focus:ring-2 focus:ring-cbse-green/15;
+  }
+
+  .cbse-input--select {
+    @apply appearance-none pr-11;
+  }
+
+  /* Phone: country code and number inside one bordered field */
+  .cbse-phone {
+    @apply flex h-12 w-full items-stretch overflow-hidden rounded-lg border border-cbse-border bg-white transition-colors focus-within:border-cbse-green focus-within:ring-2 focus-within:ring-cbse-green/15;
+  }
+
+  .cbse-phone--error {
+    @apply border-red-600 focus-within:border-red-600 focus-within:ring-red-600/15;
+  }
+
+  .cbse-phone__code {
+    @apply relative flex shrink-0 items-center border-r border-cbse-line;
+  }
+
+  .cbse-phone__select {
+    @apply h-full w-[72px] appearance-none bg-transparent py-0 pr-6 pl-3 text-base font-medium text-cbse-ink focus:outline-none;
+  }
+
+  .cbse-phone__chevron {
+    @apply pointer-events-none absolute top-1/2 right-1.5 h-3.5 w-3.5 -translate-y-1/2 text-cbse-ink;
+  }
+
+  .cbse-phone__number {
+    @apply h-full min-w-0 flex-1 bg-transparent px-3 text-base text-cbse-ink placeholder:text-cbse-body/80 focus:outline-none;
+  }
+
+  .cbse-input--error {
+    @apply border-red-600 focus:border-red-600 focus:ring-red-600/15;
+  }
+
+  .cbse-input:disabled {
+    @apply cursor-not-allowed border-cbse-line bg-[#eef1ef] text-cbse-body;
+  }
+
+  /* Arches: fully rounded top, square bottom */
+  .cbse-arch {
+    @apply relative overflow-hidden rounded-t-full bg-cbse-mint-200;
+  }
+
+  .cbse-arch--dark {
+    @apply bg-cbse-green-arch;
+  }
+
+  .cbse-pill {
+    @apply inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-cbse-ink shadow-cbse-pill;
+  }
+
+  .cbse-icon-circle {
+    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cbse-mint-200 text-cbse-green;
+  }
+
+  .cbse-icon-circle--sm {
+    @apply h-10 w-10;
+  }
+
+  .cbse-icon-square {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cbse-mint-200 text-cbse-green;
+  }
+
+  .cbse-big-number {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    @apply font-extrabold leading-[0.9] tracking-[-0.04em];
+  }
+
+  .cbse-chip {
+    @apply inline-flex items-center rounded-full border border-cbse-line bg-white px-4 py-2 text-[15px] font-semibold text-cbse-ink;
+  }
+
+  .cbse-chip--mint {
+    @apply border-transparent bg-cbse-mint-200 px-4 py-2.5 text-sm;
+  }
+}

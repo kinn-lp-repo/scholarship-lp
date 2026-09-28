@@ -1,0 +1,133 @@
+/**
+ * Programme registry and the landing-page list.
+ *
+ * A landing page is one (school, programme) pair, served at /<school>/<program>
+ * (e.g. /alwal/cbse). The UI is the same on every page; the copy comes from
+ * src/content/pages/<school>/<program>.ts and the grades from
+ * src/content/classes/<school>.ts.
+ *
+ * PAGE_LIST below is the URL sheet supplied by the group: which programmes
+ * each branch advertises.
+ *
+ * Curriculum ids follow the CRM: 1 CBSE · 5 Cambridge International · 18 Early Years.
+ */
+import { SCHOOLS, getSchool, type School, type SchoolSlug } from "./schools";
+
+export const PROGRAM_SLUGS = ["cbse", "cie", "ey", "ss"] as const;
+
+export type ProgramSlug = (typeof PROGRAM_SLUGS)[number];
+
+export type Program = {
+  slug: ProgramSlug;
+  /** "CBSE", "Cambridge International (CIE)", ... */
+  name: string;
+  /** Short label for copy, e.g. "CBSE" or "Cambridge". */
+  label: string;
+  /** Curricula the enquiry form may offer on this page (limited to what the branch runs). */
+  curriculumIds: number[];
+  /** "Grades 1 to 10": used in the hero, CTA and metadata. */
+  gradesLabel: string;
+  /** Only class rows whose name passes are shown in the Grade dropdown. */
+  includesClass: (className: string) => boolean;
+};
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+/** 1..12 for a numbered grade ("VII", "XI - SCI"), 0 for Early Years names. */
+export const gradeNumber = (className: string) => ROMAN.indexOf(className.split(" - ")[0]) + 1;
+
+export const PROGRAMS: Record<ProgramSlug, Program> = {
+  cbse: {
+    slug: "cbse",
+    name: "CBSE",
+    label: "CBSE",
+    curriculumIds: [1],
+    gradesLabel: "Grades 1 to 10",
+    includesClass: (c) => gradeNumber(c) >= 1 && gradeNumber(c) <= 10,
+  },
+  cie: {
+    slug: "cie",
+    name: "Cambridge International (CIE)",
+    label: "Cambridge",
+    curriculumIds: [5],
+    gradesLabel: "Grades 1 to 10",
+    includesClass: (c) => gradeNumber(c) >= 1 && gradeNumber(c) <= 10,
+  },
+  ey: {
+    slug: "ey",
+    name: "Early Years",
+    label: "Early Years",
+    curriculumIds: [18],
+    gradesLabel: "Nursery to PP2",
+    includesClass: (c) => gradeNumber(c) === 0,
+  },
+  ss: {
+    slug: "ss",
+    name: "Senior Secondary",
+    label: "Senior Secondary",
+    curriculumIds: [1, 5],
+    gradesLabel: "Grades 11 and 12",
+    includesClass: (c) => gradeNumber(c) >= 11,
+  },
+};
+
+/** Landing pages per school, in the order of the URL sheet. */
+export const PAGE_LIST: Record<SchoolSlug, ProgramSlug[]> = {
+  alwal: ["cbse", "ey", "ss"],
+  boduppal: ["cbse", "ey"],
+  bowenpally: ["cbse", "ey", "ss"],
+  tirumalagiri: ["cbse", "ey"],
+  keesara: ["cbse", "ey"],
+  gandipet: ["cbse", "cie", "ey", "ss"],
+  saroornagar: ["cbse", "ey"],
+  sagarroad: ["cbse", "ey"],
+  thumukunta: ["cbse", "ey"],
+};
+
+export type PageKey = `${SchoolSlug}/${ProgramSlug}`;
+
+export type Page = {
+  school: School;
+  program: Program;
+  /** "/alwal/cbse" */
+  path: `/${SchoolSlug}/${ProgramSlug}`;
+  /** "alwal/cbse" */
+  key: PageKey;
+  /** Curricula offered in this page's form: the programme's, limited to what the branch runs. */
+  curriculumIds: number[];
+  meta: { title: string; description: string };
+};
+
+function buildPage(school: School, program: Program): Page {
+  const curriculumIds = program.curriculumIds.filter((id) => school.curriculumIds.includes(id));
+  return {
+    school,
+    program,
+    path: `/${school.slug}/${program.slug}`,
+    key: `${school.slug}/${program.slug}`,
+    curriculumIds,
+    meta: {
+      title: `${school.name} | ${program.name} Admissions 2027–28 | ${program.gradesLabel}, ${school.city}`,
+      description: `${program.name} admissions open for 2027–28, ${program.gradesLabel}, at ${school.name}, ${school.city}. Book your child's seat.`,
+    },
+  };
+}
+
+export const PAGES: Page[] = (Object.keys(PAGE_LIST) as SchoolSlug[]).flatMap((slug) => PAGE_LIST[slug].map((program) => buildPage(SCHOOLS[slug], PROGRAMS[program])));
+
+export function isProgramSlug(slug: string): slug is ProgramSlug {
+  return (PROGRAM_SLUGS as readonly string[]).includes(slug);
+}
+
+/** The page for a school + programme, or undefined when that pair is not on the URL sheet. */
+export function getPage(school: string | undefined, program: string | undefined): Page | undefined {
+  const s = getSchool(school);
+  if (!s || !program || !isProgramSlug(program) || !PAGE_LIST[s.slug].includes(program)) return undefined;
+  return PAGES.find((p) => p.school.slug === s.slug && p.program.slug === program);
+}
+
+/** Same as getPage, for places where the pair is known to exist (content files, build scripts). */
+export function requirePage(school: SchoolSlug, program: ProgramSlug): Page {
+  const page = getPage(school, program);
+  if (!page) throw new Error(`No landing page for ${school}/${program}; add it to PAGE_LIST in src/content/programs.ts`);
+  return page;
+}

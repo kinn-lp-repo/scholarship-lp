@@ -1,0 +1,255 @@
+/**
+ * School registry for the Pallavi Group of Schools landing pages.
+ *
+ * One entry per branch. Each branch gets a folder of landing pages under
+ * /<school>/<program> (see ./programs.ts for the programme list and
+ * ./classes/<school>.ts for that branch's CRM class ids).
+ *
+ * Contact details and facts in [square brackets] are placeholders until the
+ * school confirms them.
+ */
+
+export const SCHOOL_SLUGS = ["alwal", "boduppal", "bowenpally", "tirumalagiri", "keesara", "gandipet", "saroornagar", "sagarroad", "thumukunta"] as const;
+
+export type SchoolSlug = (typeof SCHOOL_SLUGS)[number];
+
+/** Pallavi Model School · Pallavi International School · Pallavi Aware International School */
+export type Brand = "PMS" | "PIS" | "PAIS";
+
+export const BRAND_NAMES: Record<Brand, string> = {
+  PMS: "Pallavi Model School",
+  PIS: "Pallavi International School",
+  PAIS: "Pallavi Aware International School",
+};
+
+export type Contact = {
+  phoneDisplay: string;
+  phoneHref: string;
+  /** Second number shown beside the first in the CTA card (optional). */
+  phone2Display?: string;
+  email: string;
+  address: string;
+  mapsHref: string;
+};
+
+export type School = {
+  slug: SchoolSlug;
+  /** Internal code used by the group (pmsalwal, pisgandipet, ...). */
+  code: string;
+  brand: Brand;
+  /** "Pallavi Model School, Alwal" */
+  name: string;
+  /** "PMS Alwal" */
+  shortName: string;
+  /** Locality, used in copy ("in Alwal"). */
+  area: string;
+  city: string;
+  path: `/${SchoolSlug}`;
+  /** Curricula this branch runs. Ids follow the CRM: 1 CBSE · 5 Cambridge International · 18 Early Years. */
+  curriculumIds: number[];
+  contact: Contact;
+  /** Under /public (public/images/logos/<slug>.png, 128px high). When the file is missing the navbar shows a text wordmark instead. */
+  logo: { src: string; width: number; height: number };
+  /** Official website, if known. */
+  website?: string;
+  /** CBSE affiliation number, if known; shown in the trust bar and footer. */
+  affiliationNo?: string;
+};
+
+type SchoolSeed = Pick<School, "slug" | "code" | "brand" | "area" | "city" | "contact" | "website" | "affiliationNo"> & {
+  /** Curricula besides CBSE (1) and Early Years (18), which every branch runs. */
+  extraCurriculumIds?: number[];
+};
+
+/**
+ * Contact details were taken from each school's own website on 2026-09-28
+ * (contact / admissions pages). Affiliation numbers come from a third-party
+ * CBSE directory matched by address, not from the schools, so confirm them
+ * against CBSE SARAS before launch; branches without one show a placeholder.
+ */
+const SEEDS: Record<SchoolSlug, SchoolSeed> = {
+  alwal: {
+    slug: "alwal",
+    code: "pmsalwal",
+    brand: "PMS",
+    area: "Alwal",
+    city: "Hyderabad",
+    website: "https://pmsalwal.com/",
+    affiliationNo: "3630095",
+    contact: {
+      phoneDisplay: "72860 94427",
+      phoneHref: "tel:+917286094427",
+      email: "admissions_alwal@pallavimodelschools.org",
+      address: "Near Alwal City, Father Balaiah Nagar, Alwal, Secunderabad, Telangana 500010",
+      mapsHref: "https://maps.app.goo.gl/sGZSTgZ6Uv7gP2ULA",
+    },
+  },
+  boduppal: {
+    slug: "boduppal",
+    code: "pmsboduppal",
+    brand: "PMS",
+    area: "Boduppal",
+    city: "Hyderabad",
+    website: "https://pmsboduppal.com/",
+    affiliationNo: "3630212",
+    contact: {
+      phoneDisplay: "76600 02469",
+      phoneHref: "tel:+917660002469",
+      phone2Display: "76600 85000",
+      email: "admissions_bdpl@pallavimodelschools.org",
+      address: "Road No. 3, near Ambedkar Statue, West Hanuman Nagar, Boduppal, Hyderabad, Telangana 500092",
+      mapsHref: "https://maps.app.goo.gl/yU3HCrfsb9dvuvxh6",
+    },
+  },
+  bowenpally: {
+    slug: "bowenpally",
+    code: "pmsbowenpally",
+    brand: "PMS",
+    area: "Bowenpally",
+    city: "Hyderabad",
+    website: "https://pmsbowenpally.com/",
+    affiliationNo: "130145",
+    contact: {
+      phoneDisplay: "70329 93299",
+      phoneHref: "tel:+917032993299",
+      phone2Display: "87907 40044",
+      email: "admissions_bwp@pallavimodelschools.org",
+      address: "9-1-51/5, Arevalli Enclave, Parkview Enclave, Bowenpally, Secunderabad, Telangana 500009",
+      mapsHref: "https://maps.app.goo.gl/iVkpUFRKTaRS3285A",
+    },
+  },
+  tirumalagiri: {
+    slug: "tirumalagiri",
+    code: "pmstirumalagiri",
+    brand: "PMS",
+    area: "Tirumalagiri",
+    city: "Hyderabad",
+    website: "https://pmstirumalagiri.com/",
+    contact: {
+      phoneDisplay: "72888 20006",
+      phoneHref: "tel:+917288820006",
+      phone2Display: "90148 58950",
+      email: "admissions_tmlg@pallavimodelschools.org",
+      address: "Ward No. 7, Lal Bazaar, Tirumalagiri, Secunderabad, Telangana 500015",
+      mapsHref: "https://maps.app.goo.gl/RPQijY2GewYgw1W3A",
+    },
+  },
+  keesara: {
+    slug: "keesara",
+    code: "piskeesara",
+    brand: "PIS",
+    area: "Keesara",
+    city: "Hyderabad",
+    website: "https://piskeesara.com/",
+    contact: {
+      phoneDisplay: "76600 02459",
+      phoneHref: "tel:+917660002459",
+      phone2Display: "76600 02460",
+      email: "admissions_keesara@pallavimodelschools.org",
+      address: "Plot No. 4-98, Ahmedguda, Keesara Mandal, Hyderabad, Telangana 501301",
+      mapsHref: "https://maps.app.goo.gl/7Zn9dDtgwxrFmSwu7",
+    },
+  },
+  gandipet: {
+    slug: "gandipet",
+    code: "pisgandipet",
+    brand: "PIS",
+    area: "Gandipet",
+    city: "Hyderabad",
+    website: "https://pallaviinternationalschool.com/",
+    extraCurriculumIds: [5],
+    contact: {
+      phoneDisplay: "70933 31170",
+      phoneHref: "tel:+917093331170",
+      phone2Display: "79977 88843",
+      email: "admissions.gandipet@pallavimodelschools.org",
+      address: "786, Himayath Nagar, Gandipet X Road, Moinabad Mandal, Hyderabad, Telangana 500075",
+      mapsHref: "https://maps.google.com/?q=Pallavi+International+School+Gandipet",
+    },
+  },
+  saroornagar: {
+    slug: "saroornagar",
+    code: "paissaroornagar",
+    brand: "PAIS",
+    area: "Saroornagar",
+    city: "Hyderabad",
+    website: "https://pallaviawareschools.org/",
+    affiliationNo: "3630290",
+    contact: {
+      phoneDisplay: "91001 88822",
+      phoneHref: "tel:+919100188822",
+      phone2Display: "77997 58575",
+      email: "infopais@pallavimodelschools.org",
+      address: "Beside Aware Global Hospitals, Bairamalguda, Saroornagar, Hyderabad, Telangana 500035",
+      mapsHref: "https://maps.app.goo.gl/K8sM9W3dHBUHAMmA9",
+    },
+  },
+  sagarroad: {
+    slug: "sagarroad",
+    code: "pissagarroad",
+    brand: "PIS",
+    area: "Sagar Road",
+    city: "Hyderabad",
+    website: "https://pissagarroad.org/",
+    contact: {
+      phoneDisplay: "88970 21999",
+      phoneHref: "tel:+918897021999",
+      phone2Display: "83742 90999",
+      email: "admissions_sagarroad@pallaviinternationalschool.com",
+      address: "Hyderabad–Nagarjuna Sagar Highway, Chintapally Guda, Ibrahimpatnam, Hyderabad, Telangana 501510",
+      mapsHref: "https://maps.app.goo.gl/FFRsKxsYLpE4ji8T7",
+    },
+  },
+  thumukunta: {
+    slug: "thumukunta",
+    code: "pisthumukunta",
+    brand: "PIS",
+    area: "Thumukunta",
+    city: "Hyderabad",
+    website: "https://pisthumukunta.com/",
+    contact: {
+      phoneDisplay: "80191 96363",
+      phoneHref: "tel:+918019196363",
+      email: "admissions_shamirpet@pallavimodelschools.org",
+      address: "Survey No. 129, Boston House, Shamirpet Road, Thumukunta, Telangana 500078",
+      mapsHref: "https://maps.app.goo.gl/W2fJT1KkVnA2JV2f8",
+    },
+  },
+};
+
+/** Pixel size of public/images/logos/<slug>.png (the schools' own green logos, trimmed and scaled to 128px high). */
+const LOGO_SIZES: Record<SchoolSlug, [width: number, height: number]> = {
+  alwal: [661, 128],
+  boduppal: [837, 128],
+  bowenpally: [818, 128],
+  tirumalagiri: [718, 128],
+  keesara: [942, 128],
+  gandipet: [1016, 128],
+  saroornagar: [1140, 128],
+  sagarroad: [646, 128],
+  thumukunta: [940, 128],
+};
+
+export const SCHOOLS: Record<SchoolSlug, School> = Object.fromEntries(
+  SCHOOL_SLUGS.map((slug) => {
+    const { extraCurriculumIds = [], ...seed } = SEEDS[slug];
+    const [width, height] = LOGO_SIZES[slug];
+    const school: School = {
+      ...seed,
+      name: `${BRAND_NAMES[seed.brand]}, ${seed.area}`,
+      shortName: `${seed.brand} ${seed.area}`,
+      path: `/${slug}`,
+      curriculumIds: [1, ...extraCurriculumIds, 18],
+      logo: { src: `/images/logos/${slug}.png`, width, height },
+    };
+    return [slug, school];
+  }),
+) as Record<SchoolSlug, School>;
+
+export function isSchoolSlug(slug: string): slug is SchoolSlug {
+  return (SCHOOL_SLUGS as readonly string[]).includes(slug);
+}
+
+export function getSchool(slug: string | undefined): School | undefined {
+  return slug && isSchoolSlug(slug) ? SCHOOLS[slug] : undefined;
+}
