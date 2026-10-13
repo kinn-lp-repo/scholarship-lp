@@ -1,39 +1,40 @@
 @import "tailwindcss";
-@import "./fonts.css";
+@import "./cie.css";
+@import "./ey.css";
 
 /* ---------------------------------------------------------------------------
    Pallavi Group of Schools · admissions landing pages (shared UI)
-   Tokens sampled from the Figma file "DPS Admission - CBSE", which every page reuses.
-   All custom classes are prefixed `cbse-`.
+   Tokens sampled from the Figma file "Landing Pages - DPS & PGOS", which the
+   CBSE pages and the form-only placeholder use. All custom classes are
+   prefixed `cbse-`. The Cambridge design has its own tokens, in ./cie.css (`cie-`).
 --------------------------------------------------------------------------- */
 
 @theme {
   /* Greens */
   --color-cbse-ink: #0c2e18; /* headings, dark text */
   --color-cbse-green: #165b2e; /* buttons, accents, big numbers */
-  --color-cbse-green-dark: #0e3f20; /* dark sections, CTA card */
-  --color-cbse-green-arch: #1a5c35; /* arches inside dark section */
-  --color-cbse-green-outline: #365f45; /* outline button on dark */
+  --color-cbse-green-dark: #0e3f20; /* dark sections, CTA card, hero band */
+  --color-cbse-shade: #052110; /* hero photo overlay */
 
   /* Mints */
   --color-cbse-mint-50: #f4f9f5; /* light sections */
-  --color-cbse-mint-100: #e8f2eb; /* hero block, map */
-  --color-cbse-mint-200: #dcebe0; /* arches, avatars, chips */
-  --color-cbse-line: #e3ece6; /* dividers */
+  --color-cbse-mint-100: #e8f2eb; /* badges, icon circles, map, Foundational band */
+  --color-cbse-mint-200: #d9eadc; /* photo placeholders, Preparatory band */
+  --color-cbse-mint-300: #cfe4d5; /* avatars, video, card borders, Middle band */
+  --color-cbse-line: #d4e2d8; /* dividers */
 
   /* Gold */
-  --color-cbse-gold: #f5a623; /* dots, stat bars */
-  --color-cbse-gold-soft: #f2b233; /* 20+, step circles, mobile CTA button */
+  --color-cbse-gold: #f2b233; /* buttons, dots, step circles, 20+ */
+  --color-cbse-sand: #f8e6bd; /* Secondary band */
 
   /* Text */
   --color-cbse-body: #4e5e53;
   --color-cbse-border: #93a39a; /* input borders */
 
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage Grotesque", "Bricolage Fallback", var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-cbse-card: 0 24px 60px -24px rgb(12 46 24 / 0.22), 0 2px 8px rgb(12 46 24 / 0.05);
-  --shadow-cbse-pill: 0 4px 14px -4px rgb(12 46 24 / 0.18);
+  --shadow-cbse-card: 0 30px 60px -30px rgb(12 46 24 / 0.18), 0 8px 24px -12px rgb(12 46 24 / 0.08);
 }
 
 html {
@@ -53,53 +54,58 @@ body {
 }
 
 /* Below-the-fold sections are laid out only when they approach the viewport. */
-.cbse-desktop > section:not(:first-child),
-.cbse-mobile > section:not(:first-child) {
+.cbse-page > section:nth-child(n + 4) {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
 
 ::selection {
-  background: var(--color-cbse-gold-soft);
+  background: var(--color-cbse-gold);
   color: var(--color-cbse-ink);
 }
 
 @layer components {
   .cbse-container {
-    @apply mx-auto w-full max-w-[1248px] px-5 lg:px-6;
+    @apply mx-auto w-full max-w-[1208px] px-5;
   }
 
   .cbse-display {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
   }
 
-  /* Type scale from the file */
+  /* Instrument Serif Italic accent ("not just for exams.") */
+  .cbse-serif {
+    font-family: var(--font-serif-italic), Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* Type scale from the file (Bricolage Grotesque Bold, Instrument Sans) */
   .cbse-h1 {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    @apply text-[40px] font-extrabold leading-[1.05] tracking-[-0.03em] text-cbse-ink lg:text-[72px] lg:leading-[1.0];
+    @apply text-[40px] font-bold leading-[1.07] tracking-[-0.04em] text-cbse-ink lg:text-[68px] lg:leading-[1.0];
   }
 
   .cbse-h2 {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    @apply text-[36px] font-extrabold leading-[1.06] tracking-[-0.025em] text-cbse-ink lg:text-[48px] lg:font-bold lg:leading-[1.12] lg:tracking-[-0.02em];
+    @apply text-[32px] font-bold leading-[1.06] tracking-[-0.03em] text-cbse-ink lg:text-[52px] lg:leading-[1.06];
   }
 
   .cbse-h3 {
     font-family: var(--font-display);
-    @apply text-lg font-semibold leading-snug tracking-[-0.01em] text-cbse-ink lg:text-[22px];
+    @apply text-[20px] font-bold leading-[1.3] tracking-[-0.005em] text-cbse-ink lg:text-[19px];
   }
 
   .cbse-lead {
-    @apply text-[17px] leading-[1.5] text-cbse-body lg:text-xl lg:leading-[1.6];
+    @apply text-[17px] leading-[1.6] text-cbse-body lg:text-[20px] lg:leading-[1.55];
   }
 
-  .cbse-lead--hero {
-    @apply text-xl leading-[1.55] text-cbse-body;
+  .cbse-text {
+    @apply text-[16px] leading-[1.6] text-cbse-body lg:text-[17px] lg:leading-[28px];
   }
 
+  /* Eyebrow with a gold dot (placeholder pages) */
   .cbse-eyebrow {
     @apply flex items-start gap-3 text-base font-semibold leading-snug text-cbse-green;
   }
@@ -109,34 +115,43 @@ body {
     @apply mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full bg-cbse-gold;
   }
 
+  /* Section label: mint capsule, spaced capitals */
+  .cbse-badge {
+    @apply inline-flex h-8 items-center rounded-full bg-cbse-mint-100 px-3.5 text-[13px] font-bold tracking-[0.12em] text-cbse-green uppercase;
+  }
+
   /* Buttons */
   .cbse-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cbse-gold focus-visible:ring-offset-2;
+    @apply inline-flex h-[58px] items-center justify-center gap-2.5 rounded-full px-7 text-[17px] font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cbse-gold focus-visible:ring-offset-2;
   }
 
   .cbse-btn--primary {
-    @apply h-12 bg-cbse-green text-white hover:bg-cbse-green-dark;
+    @apply bg-cbse-green text-white hover:bg-cbse-green-dark;
   }
 
   .cbse-btn--primary:disabled {
-    @apply cursor-not-allowed bg-cbse-mint-200 text-cbse-body hover:bg-cbse-mint-200;
-  }
-
-  .cbse-btn--nav {
-    @apply h-11 bg-cbse-green px-5 text-[15px] text-white hover:bg-cbse-green-dark;
+    @apply cursor-not-allowed opacity-100 hover:bg-cbse-green;
   }
 
   .cbse-btn--gold {
-    @apply h-[52px] bg-cbse-gold-soft text-cbse-ink hover:bg-cbse-gold;
+    @apply bg-cbse-gold text-cbse-ink hover:bg-[#e5a521];
   }
 
-  .cbse-btn--outline-light {
-    @apply h-12 border border-cbse-green-outline text-white hover:bg-white/5;
+  .cbse-btn--ghost {
+    @apply border border-white/40 bg-white/5 text-white hover:bg-white/10;
+  }
+
+  .cbse-btn--outline {
+    @apply border border-cbse-line bg-white text-cbse-ink hover:border-cbse-border;
+  }
+
+  .cbse-btn--nav {
+    @apply h-9 px-[18px] text-[14px] lg:h-[45px] lg:px-[22px] lg:text-[15px];
   }
 
   /* Form */
   .cbse-label {
-    @apply mb-2 block text-sm font-semibold text-cbse-ink;
+    @apply mb-1 block text-[14px] leading-[1.2] font-semibold text-cbse-ink;
   }
 
   .cbse-field {
@@ -152,16 +167,27 @@ body {
   }
 
   .cbse-input {
-    @apply h-12 w-full rounded-lg border border-cbse-border bg-white pr-4 pl-11 text-base text-cbse-ink placeholder:text-cbse-body/80 transition-colors focus:border-cbse-green focus:outline-none focus:ring-2 focus:ring-cbse-green/15;
+    @apply h-[50px] w-full rounded-lg border border-cbse-border bg-white pr-4 pl-11 text-[15px] text-cbse-ink placeholder:text-cbse-body transition-colors focus:border-cbse-green focus:outline-none focus:ring-2 focus:ring-cbse-green/15;
   }
 
   .cbse-input--select {
     @apply appearance-none pr-11;
   }
 
-  /* Phone: country code and number inside one bordered field */
+  .cbse-input--select:invalid {
+    @apply text-cbse-body;
+  }
+
+  .cbse-input--error {
+    @apply border-red-600 focus:border-red-600 focus:ring-red-600/15;
+  }
+
+  .cbse-input:disabled {
+    @apply cursor-not-allowed text-cbse-body;
+  }
+
   .cbse-phone {
-    @apply flex h-12 w-full items-stretch overflow-hidden rounded-lg border border-cbse-border bg-white transition-colors focus-within:border-cbse-green focus-within:ring-2 focus-within:ring-cbse-green/15;
+    @apply flex h-[50px] w-full items-stretch overflow-hidden rounded-lg border border-cbse-border bg-white transition-colors focus-within:border-cbse-green focus-within:ring-2 focus-within:ring-cbse-green/15;
   }
 
   .cbse-phone--error {
@@ -173,7 +199,7 @@ body {
   }
 
   .cbse-phone__select {
-    @apply h-full w-[72px] appearance-none bg-transparent py-0 pr-6 pl-3 text-base font-medium text-cbse-ink focus:outline-none;
+    @apply h-full w-[72px] appearance-none bg-transparent py-0 pr-6 pl-3 text-[15px] font-medium text-cbse-ink focus:outline-none;
   }
 
   .cbse-phone__chevron {
@@ -181,53 +207,206 @@ body {
   }
 
   .cbse-phone__number {
-    @apply h-full min-w-0 flex-1 bg-transparent px-3 text-base text-cbse-ink placeholder:text-cbse-body/80 focus:outline-none;
+    @apply h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] text-cbse-ink placeholder:text-cbse-body focus:outline-none;
   }
 
-  .cbse-input--error {
-    @apply border-red-600 focus:border-red-600 focus:ring-red-600/15;
+  /* Form card (shared EnquiryForm with prefix "cbse") */
+  .cbse-form {
+    @apply relative rounded-[24px] bg-white px-5 pt-6 pb-7 lg:rounded-[24px] lg:px-7 lg:pt-[30px] lg:pb-7;
   }
 
-  .cbse-input:disabled {
-    @apply cursor-not-allowed border-cbse-line bg-[#eef1ef] text-cbse-body;
+  .cbse-form__title {
+    font-family: var(--font-display);
+    @apply text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-cbse-ink lg:text-[24px];
   }
 
-  /* Arches: fully rounded top, square bottom */
+  .cbse-form__subtitle {
+    @apply mt-2 text-[15px] leading-[1.6] text-cbse-body lg:mt-1.5 lg:text-[15px];
+  }
+
+  .cbse-form__grid {
+    @apply mt-6 gap-x-3.5 gap-y-4 lg:mt-6;
+  }
+
+  .cbse-form__submit {
+    @apply mt-6 w-full;
+  }
+
+  .cbse-form__success-icon {
+    @apply bg-cbse-mint-100 text-cbse-green;
+  }
+
+  .cbse-form__again {
+    @apply text-cbse-green;
+  }
+
+  .cbse-form__field-error {
+    @apply text-red-700;
+  }
+
+  /* The design shows no hints under the dependent selects; the disabled state is enough. */
+  .cbse-form__field-hint {
+    @apply hidden;
+  }
+
+  .cbse-form__error {
+    @apply bg-red-50 text-red-700;
+  }
+
+  /* Invisible Turnstile container in every form (cbse-, cie-, ey-form__turnstile): takes no space until Cloudflare needs to show a challenge. */
+  .lp-turnstile:empty {
+    @apply hidden;
+  }
+
+  .lp-turnstile:not(:empty) {
+    @apply mt-3;
+  }
+
+  .cbse-form__note {
+    @apply mt-4 text-[13px] leading-[1.6] text-cbse-body;
+  }
+
+  .cbse-form__note-icon {
+    @apply text-cbse-ink;
+  }
+
+  .cbse-form__steps-seg {
+    @apply bg-cbse-mint-200;
+  }
+
+  .cbse-form__steps-seg--done {
+    @apply bg-cbse-green;
+  }
+
+  .cbse-form__steps-label {
+    @apply text-cbse-ink;
+  }
+
+  .cbse-form__steps-title,
+  .cbse-form__back {
+    @apply text-cbse-body;
+  }
+
+  /* "Book your child's seat": one wide card under the hero, four fields per row and the button beside the note on desktop. */
+  .cbse-form--book {
+    @apply border border-cbse-line shadow-cbse-card lg:rounded-[28px] lg:px-8 lg:pt-[34px] lg:pb-8;
+  }
+
+  .cbse-form--book .cbse-form__title {
+    @apply text-[26px] lg:text-[28px];
+  }
+
+  .cbse-form--cta {
+    @apply px-7 pt-7;
+  }
+
+  .cbse-form--cta .cbse-form__title {
+    @apply text-[22px] lg:text-[24px];
+  }
+
+  .cbse-form--book .cbse-form__subtitle {
+    @apply lg:mt-2;
+  }
+
+  @media (min-width: 1024px) {
+    .cbse-form--book {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cbse-form--book > * {
+      flex-basis: 100%;
+    }
+
+    .cbse-form--book > .cbse-form__submit {
+      flex-basis: auto;
+      width: auto;
+      margin-top: 22px;
+      padding-inline: 34px;
+    }
+
+    .cbse-form--book > .cbse-form__note {
+      flex: 1 1 0;
+      align-items: center;
+      margin: 22px 0 0 24px;
+    }
+
+    .cbse-form--book > .cbse-form__note .cbse-form__note-icon {
+      margin-top: 0;
+    }
+  }
+
+  .cbse-form--book .cbse-form__grid {
+    @apply lg:mt-6 lg:gap-x-[15px] lg:gap-y-4;
+  }
+
+  /* Photo with a fully round top. The radius follows the photo's own width (container query units). */
   .cbse-arch {
-    @apply relative overflow-hidden rounded-t-full bg-cbse-mint-200;
+    container-type: inline-size;
+    @apply relative;
   }
 
-  .cbse-arch--dark {
-    @apply bg-cbse-green-arch;
+  .cbse-arch__frame {
+    border-radius: 50cqw 50cqw 12px 12px;
+    @apply absolute inset-0 overflow-hidden bg-cbse-mint-200;
   }
 
+  .cbse-photo {
+    @apply relative overflow-hidden rounded-[24px] bg-cbse-mint-200;
+  }
+
+  /* White caption pill on photos */
   .cbse-pill {
-    @apply inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-cbse-ink shadow-cbse-pill;
+    @apply inline-flex h-9 items-center gap-2 rounded-full bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-cbse-green;
+  }
+
+  .cbse-pill__icon {
+    @apply h-4 w-4 shrink-0;
   }
 
   .cbse-icon-circle {
-    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cbse-mint-200 text-cbse-green;
-  }
-
-  .cbse-icon-circle--sm {
-    @apply h-10 w-10;
-  }
-
-  .cbse-icon-square {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cbse-mint-200 text-cbse-green;
+    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-cbse-mint-100 text-cbse-green;
   }
 
   .cbse-big-number {
     font-family: var(--font-display);
-    font-optical-sizing: auto;
-    @apply font-extrabold leading-[0.9] tracking-[-0.04em];
+    @apply font-extrabold leading-[0.8] tracking-[-0.05em];
   }
 
   .cbse-chip {
-    @apply inline-flex items-center rounded-full border border-cbse-line bg-white px-4 py-2 text-[15px] font-semibold text-cbse-ink;
+    @apply inline-flex h-9 items-center rounded-full border border-cbse-line bg-white px-[17px] text-[15px] font-semibold text-cbse-ink;
   }
 
+  /* Index page (src/app/page.tsx) */
   .cbse-chip--mint {
-    @apply border-transparent bg-cbse-mint-200 px-4 py-2.5 text-sm;
+    @apply border-transparent bg-cbse-mint-100 px-4 py-2.5 text-sm;
   }
+
+  /* Mobile quick-action bar */
+  .cbse-mbar {
+    @apply fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-cbse-line bg-white lg:hidden;
+  }
+
+  .cbse-mbar__item {
+    @apply flex h-16 flex-col items-center justify-center gap-1 text-[13px] font-semibold text-cbse-green;
+  }
+
+  .cbse-mbar__item--enquire {
+    @apply bg-cbse-gold text-cbse-ink;
+  }
+}
+
+/* CBSE hero: the active progress segment fills over one slide interval. */
+@keyframes cbse-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.cbse-hero__fill {
+  animation: cbse-fill linear forwards;
 }

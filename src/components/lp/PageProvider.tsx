@@ -13,8 +13,10 @@ import type { SchoolSlug } from "@/content/schools";
 export type PageInfo = {
   school: SchoolSlug;
   program: ProgramSlug;
-  /** Curricula the form offers on this page, in display order. */
+  /** CRM curriculum ids the form offers on this page, in display order. */
   curriculumIds: number[];
+  /** Pre-selected curriculum: the page's own programme's curriculum at this branch (null only when the page has none). */
+  defaultCurriculumId: number | null;
 };
 
 const PageContext = createContext<PageInfo | null>(null);

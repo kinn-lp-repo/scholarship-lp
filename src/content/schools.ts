@@ -34,6 +34,8 @@ export type Contact = {
 
 export type School = {
   slug: SchoolSlug;
+  /** The branch's own Google Tag Manager container, loaded on its pages by src/app/[school]/layout.tsx. */
+  gtmId: string;
   /** Internal code used by the group (pmsalwal, pisgandipet, ...). */
   code: string;
   brand: Brand;
@@ -45,8 +47,6 @@ export type School = {
   area: string;
   city: string;
   path: `/${SchoolSlug}`;
-  /** Curricula this branch runs. Ids follow the CRM: 1 CBSE · 5 Cambridge International · 18 Early Years. */
-  curriculumIds: number[];
   contact: Contact;
   /** Under /public (public/images/logos/<slug>.png, 128px high). When the file is missing the navbar shows a text wordmark instead. */
   logo: { src: string; width: number; height: number };
@@ -56,10 +56,8 @@ export type School = {
   affiliationNo?: string;
 };
 
-type SchoolSeed = Pick<School, "slug" | "code" | "brand" | "area" | "city" | "contact" | "website" | "affiliationNo"> & {
-  /** Curricula besides CBSE (1) and Early Years (18), which every branch runs. */
-  extraCurriculumIds?: number[];
-};
+/** The curricula a branch runs, and their CRM ids, come from its class master (./classes/<slug>.ts). */
+type SchoolSeed = Pick<School, "slug" | "gtmId" | "code" | "brand" | "area" | "city" | "contact" | "website" | "affiliationNo">;
 
 /**
  * Contact details were taken from each school's own website on 2026-09-28
@@ -70,6 +68,7 @@ type SchoolSeed = Pick<School, "slug" | "code" | "brand" | "area" | "city" | "co
 const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   alwal: {
     slug: "alwal",
+    gtmId: "GTM-MX3NN8M",
     code: "pmsalwal",
     brand: "PMS",
     area: "Alwal",
@@ -86,6 +85,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   boduppal: {
     slug: "boduppal",
+    gtmId: "GTM-N3PFN5B",
     code: "pmsboduppal",
     brand: "PMS",
     area: "Boduppal",
@@ -103,6 +103,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   bowenpally: {
     slug: "bowenpally",
+    gtmId: "GTM-5H4HH5ZN",
     code: "pmsbowenpally",
     brand: "PMS",
     area: "Bowenpally",
@@ -120,6 +121,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   tirumalagiri: {
     slug: "tirumalagiri",
+    gtmId: "GTM-56VWNVH",
     code: "pmstirumalagiri",
     brand: "PMS",
     area: "Tirumalagiri",
@@ -136,6 +138,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   keesara: {
     slug: "keesara",
+    gtmId: "GTM-MW9DHGP",
     code: "piskeesara",
     brand: "PIS",
     area: "Keesara",
@@ -152,12 +155,12 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   gandipet: {
     slug: "gandipet",
+    gtmId: "GTM-KLVV6ZCR",
     code: "pisgandipet",
     brand: "PIS",
     area: "Gandipet",
     city: "Hyderabad",
     website: "https://pallaviinternationalschool.com/",
-    extraCurriculumIds: [5],
     contact: {
       phoneDisplay: "70933 31170",
       phoneHref: "tel:+917093331170",
@@ -169,6 +172,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   saroornagar: {
     slug: "saroornagar",
+    gtmId: "GTM-5J3BX2KV",
     code: "paissaroornagar",
     brand: "PAIS",
     area: "Saroornagar",
@@ -186,6 +190,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   sagarroad: {
     slug: "sagarroad",
+    gtmId: "GTM-TG2RZ6VX",
     code: "pissagarroad",
     brand: "PIS",
     area: "Sagar Road",
@@ -202,6 +207,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
   thumukunta: {
     slug: "thumukunta",
+    gtmId: "GTM-MMHPCXZZ",
     code: "pisthumukunta",
     brand: "PIS",
     area: "Thumukunta",
@@ -232,14 +238,13 @@ const LOGO_SIZES: Record<SchoolSlug, [width: number, height: number]> = {
 
 export const SCHOOLS: Record<SchoolSlug, School> = Object.fromEntries(
   SCHOOL_SLUGS.map((slug) => {
-    const { extraCurriculumIds = [], ...seed } = SEEDS[slug];
+    const seed = SEEDS[slug];
     const [width, height] = LOGO_SIZES[slug];
     const school: School = {
       ...seed,
       name: `${BRAND_NAMES[seed.brand]}, ${seed.area}`,
       shortName: `${seed.brand} ${seed.area}`,
       path: `/${slug}`,
-      curriculumIds: [1, ...extraCurriculumIds, 18],
       logo: { src: `/images/logos/${slug}.png`, width, height },
     };
     return [slug, school];

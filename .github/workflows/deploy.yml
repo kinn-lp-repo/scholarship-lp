@@ -1,0 +1,198 @@
+# Build and deploy the Pallavi landing pages.
+#
+# The site needs a Node server (the enquiry form posts to /api/enquiry, which
+# holds the CRM token and verifies Turnstile), so the build is Next.js
+# "standalone" output, copied to the server over SSH and run with pm2.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   Lead API        LEAD_API_URL, LEAD_API_AUTH_TOKEN
+#                   (optional per branch: LEAD_API_AUTH_TOKEN_ALWAL, ... see .env.example)
+#   Turnstile       TURNSTILE_SITE_KEY (public, built into the pages),
+#                   TURNSTILE_SECRET_KEY (server only)
+#   Server (SSH)    SSH_HOST, SSH_PORT, SSH_USERNAME, SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
+#                   (optional: EC2_TARGET_DIR, default /var/www/pallavi-group-lps;
+#                    PM2_APP_NAME, default pallavi-lps)
+#   Optional        LEAD_API_SOURCE, LEAD_CHANNEL_ID, LEAD_SOURCE_ID, LEAD_SOURCE_NAME
+#
+# Nothing secret is written into the repository or the build log: the lead
+# API token and the Turnstile secret reach the server only through the env
+# file written in the deploy job.
+name: Build and deploy
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+# Two deploys writing the same directory over rsync --delete would fight.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-latest
+    env:
+      # Public: inlined into the pages at build time.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Require the lead API and Turnstile secrets
+        env:
+          LEAD_API_URL: ${{ secrets.LEAD_API_URL }}
+          LEAD_API_AUTH_TOKEN: ${{ secrets.LEAD_API_AUTH_TOKEN }}
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+        run: |
+          missing=0
+          for name in LEAD_API_URL LEAD_API_AUTH_TOKEN TURNSTILE_SITE_KEY TURNSTILE_SECRET_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Add repository secret $name."
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint -- src --quiet
+
+      - name: Build (standalone server)
+        env:
+          STANDALONE_BUILD: "1"
+        run: |
+          npm run build
+          # The standalone server needs the static assets and /public beside it.
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+
+      - name: Confirm no secret was built into the pages
+        env:
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          LEAD_API_AUTH_TOKEN: ${{ secrets.LEAD_API_AUTH_TOKEN }}
+        run: |
+          for value in "$TURNSTILE_SECRET_KEY" "$LEAD_API_AUTH_TOKEN"; do
+            if grep -rqF -- "$value" .next/standalone/.next/static .next/standalone/.next/server/app 2>/dev/null; then
+              echo "::error::A server secret was found in the built pages."
+              exit 1
+            fi
+          done
+          echo "Secrets are not in the built pages."
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone
+          path: .next/standalone
+          include-hidden-files: true
+          retention-days: 3
+
+  deploy:
+    name: Deploy to server
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      SSH_USER: ${{ secrets.SSH_USERNAME }}
+      DEPLOY_PATH: ${{ secrets.EC2_TARGET_DIR || '/var/www/pallavi-group-lps' }}
+      PM2_APP: ${{ secrets.PM2_APP_NAME || 'pallavi-lps' }}
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone
+          path: standalone
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          for name in SSH_HOST SSH_PORT SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Add repository secret ${name/SSH_USER/SSH_USERNAME} (generate SSH_KNOWN_HOSTS with: ssh-keyscan -p <port> <host>)."
+              exit 1
+            fi
+          done
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          cat > ~/.ssh/config <<EOF
+          Host deploy
+            HostName $SSH_HOST
+            Port $SSH_PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          EOF
+
+      - name: Write the server env file from secrets
+        env:
+          LEAD_API_URL: ${{ secrets.LEAD_API_URL }}
+          LEAD_API_AUTH_TOKEN: ${{ secrets.LEAD_API_AUTH_TOKEN }}
+          LEAD_API_AUTH_TOKEN_ALWAL: ${{ secrets.LEAD_API_AUTH_TOKEN_ALWAL }}
+          LEAD_API_AUTH_TOKEN_BODUPPAL: ${{ secrets.LEAD_API_AUTH_TOKEN_BODUPPAL }}
+          LEAD_API_AUTH_TOKEN_BOWENPALLY: ${{ secrets.LEAD_API_AUTH_TOKEN_BOWENPALLY }}
+          LEAD_API_AUTH_TOKEN_TIRUMALAGIRI: ${{ secrets.LEAD_API_AUTH_TOKEN_TIRUMALAGIRI }}
+          LEAD_API_AUTH_TOKEN_KEESARA: ${{ secrets.LEAD_API_AUTH_TOKEN_KEESARA }}
+          LEAD_API_AUTH_TOKEN_GANDIPET: ${{ secrets.LEAD_API_AUTH_TOKEN_GANDIPET }}
+          LEAD_API_AUTH_TOKEN_SAROORNAGAR: ${{ secrets.LEAD_API_AUTH_TOKEN_SAROORNAGAR }}
+          LEAD_API_AUTH_TOKEN_SAGARROAD: ${{ secrets.LEAD_API_AUTH_TOKEN_SAGARROAD }}
+          LEAD_API_AUTH_TOKEN_THUMUKUNTA: ${{ secrets.LEAD_API_AUTH_TOKEN_THUMUKUNTA }}
+          LEAD_API_SOURCE: ${{ secrets.LEAD_API_SOURCE }}
+          LEAD_CHANNEL_ID: ${{ secrets.LEAD_CHANNEL_ID }}
+          LEAD_SOURCE_ID: ${{ secrets.LEAD_SOURCE_ID }}
+          LEAD_SOURCE_NAME: ${{ secrets.LEAD_SOURCE_NAME }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          ENQUIRY_ALLOWED_ORIGINS: ${{ secrets.ENQUIRY_ALLOWED_ORIGINS }}
+        run: |
+          # Only the variables that have a value are written; the route has defaults for the rest.
+          : > server.env
+          for name in LEAD_API_URL LEAD_API_AUTH_TOKEN \
+                      LEAD_API_AUTH_TOKEN_ALWAL LEAD_API_AUTH_TOKEN_BODUPPAL LEAD_API_AUTH_TOKEN_BOWENPALLY \
+                      LEAD_API_AUTH_TOKEN_TIRUMALAGIRI LEAD_API_AUTH_TOKEN_KEESARA LEAD_API_AUTH_TOKEN_GANDIPET \
+                      LEAD_API_AUTH_TOKEN_SAROORNAGAR LEAD_API_AUTH_TOKEN_SAGARROAD LEAD_API_AUTH_TOKEN_THUMUKUNTA \
+                      LEAD_API_SOURCE LEAD_CHANNEL_ID LEAD_SOURCE_ID LEAD_SOURCE_NAME \
+                      TURNSTILE_SECRET_KEY ENQUIRY_ALLOWED_ORIGINS; do
+            if [ -n "${!name}" ]; then
+              printf '%s=%s\n' "$name" "${!name}" >> server.env
+            fi
+          done
+          printf 'NODE_ENV=production\n' >> server.env
+          chmod 600 server.env
+
+      - name: Copy the build to the server
+        run: |
+          ssh deploy "mkdir -p '$DEPLOY_PATH'"
+          rsync -az --delete --exclude '.env' \
+            -e "ssh -F $HOME/.ssh/config" \
+            standalone/ "deploy:$DEPLOY_PATH/"
+          rsync -az -e "ssh -F $HOME/.ssh/config" server.env "deploy:$DEPLOY_PATH/.env"
+          ssh deploy "chmod 600 '$DEPLOY_PATH/.env'"
+
+      - name: Restart the app (pm2)
+        run: |
+          ssh deploy "cd '$DEPLOY_PATH' && set -a && . ./.env && set +a && \
+            (pm2 restart '$PM2_APP' --update-env || pm2 start server.js --name '$PM2_APP' --update-env) && pm2 save"

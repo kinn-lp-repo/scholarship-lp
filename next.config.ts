@@ -6,13 +6,16 @@ import { PAGE_LIST } from "./src/content/programs";
  * Two build modes:
  *
  *   npm run build         Server build (.next). The enquiry form posts to the
- *                         built-in /api/enquiry route.
+ *                         built-in /api/enquiry route. With STANDALONE_BUILD=1
+ *                         (the deploy workflow) it also writes
+ *                         .next/standalone, a self-contained Node server.
  *   npm run build:static  Static export (out/). Plain HTML/CSS/JS for any web
  *                         host. There is no server, so the form posts to
  *                         NEXT_PUBLIC_ENQUIRY_ENDPOINT instead (see
  *                         scripts/build-static.mjs and .env.example).
  */
 const isStaticExport = process.env.STATIC_EXPORT === "1";
+const isStandalone = process.env.STANDALONE_BUILD === "1";
 
 const nextConfig: NextConfig = {
   // The parent directories contain an unrelated package-lock.json; pin the
@@ -30,6 +33,7 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
       }
     : {
+        ...(isStandalone ? { output: "standalone" as const } : {}),
         // Landing pages live under /<school>/<program> (src/content/programs.ts).
         // A bare school URL (/alwal) goes to that branch's first programme.
         // (Redirects need a server; the static build writes out/<school>/index.html instead.)

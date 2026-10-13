@@ -1,20 +1,19 @@
 /**
  * Copy for Pallavi International School, Sagar Road · Early Years (/sagarroad/ey).
  *
- * The Early Years design is not built yet, so this page uses the form-only
- * placeholder (src/content/placeholder.ts). When the design lands, switch to
- * that programme's content type and builder.
+ * Starts from the Early Years template (src/content/template-ey.ts), which
+ * fills in the school facts and leaves [bracketed] placeholders for the rest.
  * Replace whole sections below as this page's own copy arrives, e.g.
  *
  *   export default {
  *     ...base,
- *     hero: { ...base.hero, title: "…" },
+ *     hero: { ...base.hero, rating: { value: "4.6", text: "[000]+ Google reviews" } },
  *   } satisfies EyContent;
  */
 import type { EyContent } from "@/content/types";
-import { buildPlaceholderContent } from "@/content/placeholder";
+import { buildEyContent } from "@/content/template-ey";
 import { requirePage } from "@/content/programs";
 
-const base = buildPlaceholderContent(requirePage("sagarroad", "ey"));
+const base = buildEyContent(requirePage("sagarroad", "ey"));
 
 export default { ...base } satisfies EyContent;

@@ -1,6 +1,6 @@
 /**
- * Starting copy for programmes whose design is not built yet (Cambridge,
- * Early Years, Senior Secondary). The page shows the school header, a title
+ * Starting copy for programmes whose design is not built yet (Early Years,
+ * Senior Secondary). The page shows the school header, a title
  * and the working enquiry form; see src/components/lp/LpPlaceholder.tsx.
  * Replace with a proper `build<Program>Content` once that Figma file lands.
  */

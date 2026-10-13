@@ -1,14 +1,19 @@
 /**
  * Class master, one table per branch (src/content/classes/<school>.ts).
  *
- * `id` is the `classId` the lead API expects and differs for every branch,
- * so each school file carries its own rows. Until a branch's CRM list has
- * been pasted in, its file is marked `verified: false` and the ids are
- * sequential placeholders; the API route logs a warning for every lead from
- * such a branch.
+ * Every id here is the CRM's and differs for every branch: the branch id, the
+ * curriculum ids (Alwal's CBSE is curriculum 11, Gandipet's is 14, Gandipet's
+ * Cambridge is 16, and so on) and the class ids. A lead carries the class id,
+ * its curriculum id and the branch's admission type id, so each school file
+ * holds all three. The rows were generated from the CRM class sheet
+ * ("class id's.xlsx", 2026-10-14); a branch that is not on the sheet yet is
+ * marked `verified: false` and carries placeholder ids, and the API route
+ * logs a warning for every lead from it.
  *
  * Nothing else on the page hard-codes grades: the Curriculum → Grade dropdowns
- * are built from this table, filtered by the landing page's programme.
+ * are built from this table, filtered by the landing page's programme, and
+ * a page only offers the curricula of its branch that have grades for that
+ * programme (Early Years at Gandipet sits under Cambridge, for example).
  */
 import type { Program } from "./programs";
 import type { SchoolSlug } from "./schools";
@@ -22,27 +27,35 @@ import saroornagar from "./classes/saroornagar";
 import sagarroad from "./classes/sagarroad";
 import thumukunta from "./classes/thumukunta";
 
-/** Curriculum ids as the CRM knows them. */
-export const CURRICULA: Record<number, string> = {
-  1: "CBSE",
-  5: "Cambridge International",
-  18: "Early Years",
+/** What a CRM curriculum is, independent of the id the CRM gives it at each branch. */
+export type CurriculumKind = "cbse" | "cie" | "ey";
+
+export type Curriculum = {
+  /** The CRM's curriculum id at this branch. */
+  id: number;
+  kind: CurriculumKind;
+  /** The CRM's name ("CBSE", "Cambridge International"). */
+  name: string;
 };
 
 /** [classId, curriculumId, className] */
 export type RawClass = [id: number, curriculumId: number, className: string];
 
 export type BranchClasses = {
-  /** CRM branch id, if the CRM uses one. */
+  /** CRM branch id. */
   branchId: number;
   /** false → the ids below are placeholders, not the CRM's. */
   verified: boolean;
+  /** CRM admission type sent with every lead (1 = Non-Residential; no Pallavi branch has a hostel). */
+  admissionTypeId: number;
+  curricula: Curriculum[];
   rows: RawClass[];
 };
 
 export type ClassRow = {
   id: number;
   curriculumId: number;
+  kind: CurriculumKind;
   curriculum: string;
   className: string;
 };
@@ -59,37 +72,87 @@ export const BRANCH_CLASSES: Record<SchoolSlug, BranchClasses> = {
   thumukunta,
 };
 
-const toRows = (branch: BranchClasses): ClassRow[] => branch.rows.map(([id, curriculumId, className]) => ({ id, curriculumId, curriculum: CURRICULA[curriculumId], className }));
+function toRows(branch: BranchClasses): ClassRow[] {
+  const byId = new Map(branch.curricula.map((c) => [c.id, c]));
+  return branch.rows.map(([id, curriculumId, className]) => {
+    const curriculum = byId.get(curriculumId);
+    if (!curriculum) throw new Error(`Class ${id} ("${className}") uses curriculum ${curriculumId}, which is not in the branch's curricula list`);
+    return { id, curriculumId, kind: curriculum.kind, curriculum: curriculum.name, className };
+  });
+}
 
 const CLASSES: Record<SchoolSlug, ClassRow[]> = Object.fromEntries((Object.keys(BRANCH_CLASSES) as SchoolSlug[]).map((s) => [s, toRows(BRANCH_CLASSES[s])])) as Record<SchoolSlug, ClassRow[]>;
 
-/* ---- Display helpers ---------------------------------------------------- */
+/* ---- Class names -------------------------------------------------------- */
 
-const ROMAN_ORDER = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-const EARLY_YEARS_ORDER = ["Nursery", "PP1", "PP2"];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+/** 1..12 for a numbered grade ("VII", "XI - SCI", "CP - I"); 0 for anything else (Early Years, "CR"). */
+export function gradeNumber(className: string) {
+  for (const part of className.split(" - ")) {
+    const i = ROMAN.indexOf(part.trim());
+    if (i >= 0) return i + 1;
+  }
+  return 0;
+}
+
+/** The CRM names Early Years classes differently per branch; 1 = Nursery, 2 = LKG/PP1, 3 = UKG/PP2, 0 = not Early Years. */
+const EY_STAGE: Record<string, number> = { NUR: 1, "EY - 1": 1, LKG: 2, PP1: 2, "EY - 2": 2, UKG: 3, PP2: 3, "EY - 3": 3 };
+export const eyStage = (className: string) => EY_STAGE[className] ?? 0;
+
+/** Dropdown label per Early Years class name: the branch's own term, with the familiar one alongside. */
+const EY_LABEL: Record<string, string> = {
+  NUR: "Nursery",
+  LKG: "LKG",
+  UKG: "UKG",
+  PP1: "PP1 (LKG)",
+  PP2: "PP2 (UKG)",
+  "EY - 1": "Nursery (EY-1)",
+  "EY - 2": "LKG (EY-2)",
+  "EY - 3": "UKG (EY-3)",
+};
 const STREAM: Record<string, string> = { SCI: "Science", COM: "Commerce", HUM: "Humanities", "AS level": "AS Level", "A level": "A Level" };
-const EARLY_YEARS_LABEL: Record<string, string> = { Nursery: "Nursery", PP1: "PP1 (Pre-Primary 1)", PP2: "PP2 (Pre-Primary 2)" };
+const STREAM_ORDER = ["", "SCI", "COM", "HUM", "AS level", "A level"];
 
-/** "XI - SCI" → "Grade XI - Science", "PP1" → "PP1 (Pre-Primary 1)". */
+/** "XI - SCI" → "Grade XI - Science", "CP - I" → "Grade I", "PP1" → "PP1 (LKG)". */
 export function classLabel(className: string) {
-  if (className in EARLY_YEARS_LABEL) return EARLY_YEARS_LABEL[className];
-  const [grade, stream] = className.split(" - ");
-  return stream ? `Grade ${grade} - ${STREAM[stream] ?? stream}` : `Grade ${grade}`;
+  if (className in EY_LABEL) return EY_LABEL[className];
+  const parts = className.split(" - ").map((p) => p.trim());
+  const grade = parts.find((p) => ROMAN.includes(p));
+  if (!grade) return className;
+  const stream = parts.find((p) => p in STREAM);
+  return stream ? `Grade ${grade} - ${STREAM[stream]}` : `Grade ${grade}`;
 }
 
 function classSortKey(className: string) {
-  const ey = EARLY_YEARS_ORDER.indexOf(className);
-  if (ey >= 0) return -10 + ey;
-  const [grade, stream = ""] = className.split(" - ");
-  return ROMAN_ORDER.indexOf(grade) * 10 + ["", "SCI", "COM", "HUM", "AS level", "A level"].indexOf(stream);
+  const ey = eyStage(className);
+  if (ey) return -10 + ey;
+  const stream = className
+    .split(" - ")
+    .map((p) => p.trim())
+    .find((p) => p in STREAM);
+  return gradeNumber(className) * 10 + Math.max(0, STREAM_ORDER.indexOf(stream ?? ""));
 }
 
-export function curriculumOptions(ids: readonly number[]) {
-  return ids.filter((id) => id in CURRICULA).map((id) => ({ value: String(id), label: CURRICULA[id] }));
+/* ---- Lookups ------------------------------------------------------------ */
+
+/** The branch's curricula that have at least one grade this programme offers, in the branch's order. */
+export function pageCurricula(school: SchoolSlug, program: Pick<Program, "curriculumKinds" | "includesClass">): Curriculum[] {
+  const rows = CLASSES[school];
+  return BRANCH_CLASSES[school].curricula.filter((c) => program.curriculumKinds.includes(c.kind) && rows.some((r) => r.curriculumId === c.id && program.includesClass(r.className)));
+}
+
+/** Options for the Curriculum select, labelled with the CRM's curriculum names at this branch. */
+export function curriculumOptions(school: SchoolSlug, ids: readonly number[]) {
+  const curricula = BRANCH_CLASSES[school].curricula;
+  return ids.flatMap((id) => {
+    const c = curricula.find((x) => x.id === id);
+    return c ? [{ value: String(c.id), label: c.name }] : [];
+  });
 }
 
 /** Grades for one curriculum at one branch, limited to the landing page's programme. */
-export function classOptions(school: SchoolSlug, curriculumId: number, program: Program) {
+export function classOptions(school: SchoolSlug, curriculumId: number, program: Pick<Program, "includesClass">) {
   return CLASSES[school]
     .filter((c) => c.curriculumId === curriculumId && program.includesClass(c.className))
     .sort((a, b) => classSortKey(a.className) - classSortKey(b.className))

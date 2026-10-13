@@ -4,12 +4,12 @@ import { CbseLogo } from "@/components/cbse/CbseLogo";
 import { CbseEnquiryForm } from "@/components/cbse/CbseEnquiryForm";
 
 /**
- * Temporary page for programmes whose design is not built yet (Cambridge,
- * Early Years, Senior Secondary). It carries only the shared enquiry form,
+ * Temporary page for programmes whose design is not built yet (Early Years,
+ * Senior Secondary). It carries only the shared enquiry form,
  * already wired to this page's curriculum and grades, so the form and CRM
  * mapping can be tested per page before the design lands.
  *
- * Every element carries the programme's class prefix (`ey-`, `cie-`, `ss-`).
+ * Every element carries the programme's class prefix (`ey-`, `ss-`).
  * When the programme's Figma arrives, build src/components/<program>/<Program>Page.tsx
  * with that prefix and switch it in src/app/[school]/[program]/page.tsx.
  * The form and logo are borrowed from the CBSE design for now.
@@ -31,7 +31,7 @@ export function LpPlaceholder({ page, content }: { page: Page; content: Placehol
           <p className={`${p}-placeholder__note cbse-lead mt-6 max-w-[560px]`}>{content.note}</p>
         </div>
         <div id={`${p}-enquire`} className={`${p}-placeholder__form`}>
-          <CbseEnquiryForm id={`${p}-hero-form`} source="hero" title={content.form.title} subtitle={content.form.subtitle} />
+          <CbseEnquiryForm id={`${p}-hero-form`} source="hero" title={content.form.title} subtitle={content.form.subtitle} className="shadow-cbse-card" />
         </div>
       </section>
 

@@ -1,29 +1,27 @@
 /**
  * Class master for Pallavi International School, Gandipet.
  *
- * PLACEHOLDER IDS. Replace `rows` with the branch's class list from the
- * admissions CRM ([classId, curriculumId, className]), set `branchId`, then
- * flip `verified` to true. Until then every lead from this branch is logged
- * with a warning and the classIds sent are NOT the CRM's.
- *
- * Curriculum ids: 1 CBSE · 5 Cambridge International · 18 Early Years.
- * Class names: "Nursery" | "PP1" | "PP2" | "I".."XII" | "XI - SCI" (streams: SCI, COM, HUM, AS level, A level).
+ * CRM branch 11 (GANDIPET), from "class id's.xlsx" (2026-10-14).
+ * `rows` are [classId, curriculumId, className] exactly as the CRM names them;
+ * the ids are what the lead API expects. Every class at this branch is
+ * Non-Residential (admission type 1).
  */
 import type { BranchClasses } from "../classes";
 
 const gandipet: BranchClasses = {
-  branchId: 0,
-  verified: false,
+  branchId: 11,
+  verified: true,
+  admissionTypeId: 1,
+  curricula: [{ id: 14, kind: "cbse", name: "CBSE" }, { id: 16, kind: "cie", name: "Cambridge International" }],
   // prettier-ignore
   rows: [
-  // Early Years (18)
-  [1, 18, "Nursery"], [2, 18, "PP1"], [3, 18, "PP2"],
-  // CBSE (1)
-  [4, 1, "I"], [5, 1, "II"], [6, 1, "III"], [7, 1, "IV"], [8, 1, "V"], [9, 1, "VI"], [10, 1, "VII"], [11, 1, "VIII"], [12, 1, "IX"], [13, 1, "X"],
-  [14, 1, "XI - SCI"], [15, 1, "XI - COM"], [16, 1, "XI - HUM"], [17, 1, "XII - SCI"], [18, 1, "XII - COM"], [19, 1, "XII - HUM"],
-  // Cambridge International (5)
-  [20, 5, "I"], [21, 5, "II"], [22, 5, "III"], [23, 5, "IV"], [24, 5, "V"], [25, 5, "VI"], [26, 5, "VII"], [27, 5, "VIII"], [28, 5, "IX"], [29, 5, "X"],
-  [30, 5, "XI - AS level"], [31, 5, "XII - A level"],
+  // CBSE (14)
+  [248, 14, "I"], [249, 14, "II"], [250, 14, "III"], [251, 14, "IV"], [252, 14, "V"], [240, 14, "VI"], [241, 14, "VII"], [242, 14, "VIII"], [243, 14, "IX"], [244, 14, "X"],
+  [255, 14, "XI - SCI"], [257, 14, "XI - COM"], [256, 14, "XI - HUM"], [245, 14, "XII - SCI"], [246, 14, "XII - COM"], [247, 14, "XII - HUM"],
+  // Cambridge International (16)
+  [262, 16, "EY - 1"], [263, 16, "EY - 2"], [264, 16, "EY - 3"],
+  [253, 16, "CP - I"], [254, 16, "CP - II"], [258, 16, "CP - III"], [259, 16, "CP - IV"], [260, 16, "CP - V"],
+  // The CRM also lists "XII - SCI" as id 265; 245 is used.
   ],
 };
 

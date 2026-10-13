@@ -1,25 +1,24 @@
 /**
  * Class master for Pallavi Model School, Boduppal.
  *
- * PLACEHOLDER IDS. Replace `rows` with the branch's class list from the
- * admissions CRM ([classId, curriculumId, className]), set `branchId`, then
- * flip `verified` to true. Until then every lead from this branch is logged
- * with a warning and the classIds sent are NOT the CRM's.
- *
- * Curriculum ids: 1 CBSE · 5 Cambridge International · 18 Early Years.
- * Class names: "Nursery" | "PP1" | "PP2" | "I".."XII" | "XI - SCI" (streams: SCI, COM, HUM, AS level, A level).
+ * PLACEHOLDER IDS: this branch is not in the CRM class sheet
+ * ("class id's.xlsx", 2026-10-14). Replace `branchId`, `curricula` and
+ * `rows` with the branch's CRM list when it arrives, then flip `verified` to
+ * true. Until then every lead from this branch is logged with a warning and
+ * the ids sent are NOT the CRM's.
  */
 import type { BranchClasses } from "../classes";
 
 const boduppal: BranchClasses = {
   branchId: 0,
   verified: false,
+  admissionTypeId: 1,
+  curricula: [{ id: 999, kind: "cbse", name: "CBSE" }],
   // prettier-ignore
   rows: [
-  // Early Years (18)
-  [1, 18, "Nursery"], [2, 18, "PP1"], [3, 18, "PP2"],
-  // CBSE (1)
-  [4, 1, "I"], [5, 1, "II"], [6, 1, "III"], [7, 1, "IV"], [8, 1, "V"], [9, 1, "VI"], [10, 1, "VII"], [11, 1, "VIII"], [12, 1, "IX"], [13, 1, "X"],
+  // CBSE (999): Early Years, then Grades I–X
+  [9001, 999, "NUR"], [9002, 999, "LKG"], [9003, 999, "UKG"],
+  [9004, 999, "I"], [9005, 999, "II"], [9006, 999, "III"], [9007, 999, "IV"], [9008, 999, "V"], [9009, 999, "VI"], [9010, 999, "VII"], [9011, 999, "VIII"], [9012, 999, "IX"], [9013, 999, "X"],
   ],
 };
 

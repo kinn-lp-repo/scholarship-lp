@@ -9,8 +9,10 @@
  * PAGE_LIST below is the URL sheet supplied by the group: which programmes
  * each branch advertises.
  *
- * Curriculum ids follow the CRM: 1 CBSE · 5 Cambridge International · 18 Early Years.
+ * A programme names the kinds of curriculum it draws grades from; the CRM's
+ * ids for those curricula differ per branch and live in the class master.
  */
+import { eyStage, gradeNumber, pageCurricula, type CurriculumKind } from "./classes";
 import { SCHOOLS, getSchool, type School, type SchoolSlug } from "./schools";
 
 export const PROGRAM_SLUGS = ["cbse", "cie", "ey", "ss"] as const;
@@ -23,24 +25,28 @@ export type Program = {
   name: string;
   /** Short label for copy, e.g. "CBSE" or "Cambridge". */
   label: string;
-  /** Curricula the enquiry form may offer on this page (limited to what the branch runs). */
-  curriculumIds: number[];
+  /**
+   * Kinds of curriculum the enquiry form may offer on this page, the
+   * programme's own kind first (it is pre-selected). The page gets the
+   * branch's CRM ids for those kinds that actually have grades in the
+   * programme's range, so a single-curriculum branch never shows a choice and
+   * Gandipet (CBSE and Cambridge) offers both on its pages.
+   */
+  curriculumKinds: CurriculumKind[];
   /** "Grades 1 to 10": used in the hero, CTA and metadata. */
   gradesLabel: string;
-  /** Only class rows whose name passes are shown in the Grade dropdown. */
+  /** Only class rows whose CRM name passes are shown in the Grade dropdown. */
   includesClass: (className: string) => boolean;
 };
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-/** 1..12 for a numbered grade ("VII", "XI - SCI"), 0 for Early Years names. */
-export const gradeNumber = (className: string) => ROMAN.indexOf(className.split(" - ")[0]) + 1;
+export { gradeNumber } from "./classes";
 
 export const PROGRAMS: Record<ProgramSlug, Program> = {
   cbse: {
     slug: "cbse",
     name: "CBSE",
     label: "CBSE",
-    curriculumIds: [1],
+    curriculumKinds: ["cbse", "cie"],
     gradesLabel: "Grades 1 to 10",
     includesClass: (c) => gradeNumber(c) >= 1 && gradeNumber(c) <= 10,
   },
@@ -48,7 +54,8 @@ export const PROGRAMS: Record<ProgramSlug, Program> = {
     slug: "cie",
     name: "Cambridge International (CIE)",
     label: "Cambridge",
-    curriculumIds: [5],
+    // Cambridge only: the page shows no Curriculum select and lists the Cambridge grades straight away.
+    curriculumKinds: ["cie"],
     gradesLabel: "Grades 1 to 10",
     includesClass: (c) => gradeNumber(c) >= 1 && gradeNumber(c) <= 10,
   },
@@ -56,15 +63,15 @@ export const PROGRAMS: Record<ProgramSlug, Program> = {
     slug: "ey",
     name: "Early Years",
     label: "Early Years",
-    curriculumIds: [18],
-    gradesLabel: "Nursery to PP2",
-    includesClass: (c) => gradeNumber(c) === 0,
+    curriculumKinds: ["cbse", "cie", "ey"],
+    gradesLabel: "Nursery to UKG",
+    includesClass: (c) => eyStage(c) > 0,
   },
   ss: {
     slug: "ss",
     name: "Senior Secondary",
     label: "Senior Secondary",
-    curriculumIds: [1, 5],
+    curriculumKinds: ["cbse", "cie"],
     gradesLabel: "Grades 11 and 12",
     includesClass: (c) => gradeNumber(c) >= 11,
   },
@@ -92,19 +99,23 @@ export type Page = {
   path: `/${SchoolSlug}/${ProgramSlug}`;
   /** "alwal/cbse" */
   key: PageKey;
-  /** Curricula offered in this page's form: the programme's, limited to what the branch runs. */
+  /** CRM curriculum ids offered in this page's form: the branch's curricula that have grades for this programme. */
   curriculumIds: number[];
+  /** The one pre-selected in the form: the programme's own kind at this branch, else the first offered. */
+  defaultCurriculumId: number | null;
   meta: { title: string; description: string };
 };
 
 function buildPage(school: School, program: Program): Page {
-  const curriculumIds = program.curriculumIds.filter((id) => school.curriculumIds.includes(id));
+  const curricula = pageCurricula(school.slug, program);
+  const defaultCurriculum = curricula.find((c) => c.kind === program.curriculumKinds[0]) ?? curricula[0];
   return {
     school,
     program,
     path: `/${school.slug}/${program.slug}`,
     key: `${school.slug}/${program.slug}`,
-    curriculumIds,
+    curriculumIds: curricula.map((c) => c.id),
+    defaultCurriculumId: defaultCurriculum?.id ?? null,
     meta: {
       title: `${school.name} | ${program.name} Admissions 2027–28 | ${program.gradesLabel}, ${school.city}`,
       description: `${program.name} admissions open for 2027–28, ${program.gradesLabel}, at ${school.name}, ${school.city}. Book your child's seat.`,

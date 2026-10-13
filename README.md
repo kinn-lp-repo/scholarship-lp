@@ -1,18 +1,20 @@
 # Pallavi Group of Schools · admissions landing pages
 
 One Next.js project for all nine branches. **Each programme (curriculum) has
-its own design**, shared by every school: the CBSE design is built (from the
-Figma file "DPS Admission - CBSE"); the Cambridge, Early Years and Senior
-Secondary designs are not built yet, so those pages show a form-only
-placeholder and are `noindex`. What differs per school within a programme is
+its own design**, shared by every school: the CBSE design (from the Figma file
+"Landing Pages - DPS & PGOS - 1-10 CBSE/ Cambridge", rebuilt 2026-10-13) and the Cambridge International design (Figma
+prototype "Untitled", frame 1:18; first built as the Early Years page by
+mistake and moved to `cie` on 2026-10-13) are built; the Early Years and Senior Secondary designs
+are not built yet, so those pages show a form-only placeholder and are
+`noindex`. What differs per school within a programme is
 the copy, the contact details and the grade list. All pages share the enquiry
 form and the lead integration.
 
 | Programme | Design | Component | Class prefix | Content type |
 | --- | --- | --- | --- | --- |
 | `cbse` | built | `src/components/cbse/CbsePage.tsx` | `cbse-` | `CbseContent` |
-| `cie` | pending | `src/components/lp/LpPlaceholder.tsx` | `cie-` | `CieContent` (placeholder shape) |
-| `ey` | pending | `src/components/lp/LpPlaceholder.tsx` | `ey-` | `EyContent` (placeholder shape) |
+| `cie` | built | `src/components/cie/CiePage.tsx` | `cie-` | `CieContent` |
+| `ey` | built | `src/components/ey/EyPage.tsx` | `ey-` | `EyContent` |
 | `ss` | pending | `src/components/lp/LpPlaceholder.tsx` | `ss-` | `SsContent` (placeholder shape) |
 
 ## URLs
@@ -32,7 +34,7 @@ form and the lead integration.
 | PIS Thumukunta | `/thumukunta/cbse`, `/thumukunta/ey` |
 
 Programmes: `cbse` (CBSE, Grades 1–10), `cie` (Cambridge, Grades 1–10,
-Gandipet only), `ey` (Early Years: Nursery, PP1, PP2), `ss` (Senior
+Gandipet only), `ey` (Early Years: Nursery to UKG), `ss` (Senior
 Secondary, Grades 11–12). `/` is a plain, `noindex` index of every page;
 `/<school>` redirects to the branch's first page.
 
@@ -42,13 +44,17 @@ Secondary, Grades 11–12). `/` is a plain, `noindex` index of every page;
 | --- | --- |
 | `src/content/schools.ts` | The nine branches: name, brand, locality, contact details, logo, curricula, affiliation number. |
 | `src/content/programs.ts` | The four programmes, and `PAGE_LIST`, the school → programmes table that defines every URL. |
-| `src/content/classes/<school>.ts` | That branch's class master: `[classId, curriculumId, className]` rows, exactly what the CRM expects. |
+| `src/content/classes/<school>.ts` | That branch's CRM ids: branch id, curricula (with the CRM's per-branch curriculum ids), admission type, and `[classId, curriculumId, className]` rows. Generated from the CRM class sheet. |
 | `src/content/pages/<school>/<program>.ts` | That page's copy, in the programme's content shape. Starts from the programme's template; override any section. |
-| `src/content/types.ts` | Content shapes per programme (`CbseContent`, and `PlaceholderContent` for the designs not built yet). |
+| `src/content/types.ts` | Content shapes per programme (`CbseContent`, `EyContent`, and `PlaceholderContent` for the designs not built yet). |
 | `src/content/template.ts` | Builds the starting CBSE copy from the school facts, with `[bracketed]` placeholders for branch-specific claims. |
-| `src/content/placeholder.ts` | Builds the form-only placeholder copy for `cie`, `ey`, `ss`. |
+| `src/content/template-cie.ts` | The same for Cambridge International (Grades 1 to 10). |
+| `src/content/placeholder.ts` | Builds the form-only placeholder copy for `cie`, `ss`. |
 | `src/app/[school]/[program]/page.tsx` | Prerenders every pair in `PAGE_LIST` (anything else is a 404) and picks the programme's page component. |
 | `src/components/cbse/*` | The CBSE design. Section components receive `content`; nothing in them is school-specific. |
+| `src/components/cie/*` | The Cambridge International design, built the same way. |
+| `src/components/lp/useEnquiryForm.ts` | Enquiry-form state, validation and submission, shared by every design's form. |
+| `src/components/lp/useTurnstile.ts` | Invisible Cloudflare Turnstile: loads the script, runs the challenge on submit, returns the token. |
 | `src/components/lp/LpPlaceholder.tsx` | The temporary page for programmes without a design (school logo, title, working form). |
 | `src/app/api/enquiry/route.ts` | The lead endpoint, shared by all pages. |
 
@@ -58,11 +64,13 @@ Secondary, Grades 11–12). `/` is a plain, `noindex` index of every page;
 2. Create `src/content/pages/<school>/<program>.ts` (copy a neighbour of the same programme) and register it in `src/content/pages/index.ts`.
 3. Make sure `src/content/classes/<school>.ts` has rows for the curriculum and grades the page offers; the Grade dropdown is filtered by the programme's `includesClass` rule.
 
-### Building a programme's design (Cambridge, Early Years, Senior Secondary)
+### Building a programme's design (Early Years, Senior Secondary)
 
-1. Define its content shape in `src/content/types.ts` (replace the `PlaceholderContent` alias, e.g. `EyContent`) and a `buildEyContent` template next to `template.ts`.
-2. Build `src/components/ey/EyPage.tsx` (and its sections) from the Figma, with every element carrying the `ey-` prefix. Tokens for a different palette go in `globals.css` under the same prefix.
-3. Point the nine `src/content/pages/<school>/ey.ts` files at the new builder, switch the `case "ey"` in `src/app/[school]/[program]/page.tsx` to `EyPage`, and set `BUILT.ey = true` so the pages are indexed.
+Follow the Cambridge build as the example:
+
+1. Define its content shape in `src/content/types.ts` (replace the `PlaceholderContent` alias, e.g. `EyContent`) and a `buildEyContent` template (see `template-cie.ts`).
+2. Build `src/components/ey/EyPage.tsx` (and its sections) from the Figma, with every element carrying the `ey-` prefix. A different palette gets its own token file imported from `globals.css` (see `src/app/cie.css`). Use `useEnquiryForm` for the form so the lead flow stays identical.
+3. Point the `src/content/pages/<school>/ey.ts` files at the new builder, switch the `case "ey"` in `src/app/[school]/[program]/page.tsx` to `EyPage`, and set `BUILT.ey = true` so the pages are indexed.
 
 ### Copy per page
 
@@ -86,14 +94,33 @@ curriculum and grade range automatically.
 
 ### Class ids (important)
 
-The `classId` sent to the CRM differs for every branch. **Every
-`src/content/classes/<school>.ts` currently holds placeholder ids** (sequential
-numbers) and is marked `verified: false`; the API route logs a warning for
-each lead from such a branch. When a branch's CRM class list arrives, paste it
-into `rows`, set `branchId`, and flip `verified` to `true`.
+Every id the CRM wants differs per branch: the branch id, the curriculum ids
+(Alwal's CBSE is curriculum 11, Gandipet's CBSE is 14 and its Cambridge is
+16, …), the admission type and the class ids. `src/content/classes/<school>.ts`
+holds all of them, generated from the CRM class sheet (`class id's.xlsx`,
+2026-10-14), and is marked `verified: true`. Rows keep the CRM's own class
+names (`"XI - SCI"`, `"CP - I"`, `"NUR"`, `"PP1"`, `"EY - 1"`); the dropdown
+labels are derived from them in `src/content/classes.ts`.
 
-Curriculum ids follow the DPS CRM (1 CBSE, 5 Cambridge International, 18 Early
-Years) and should be confirmed for the Pallavi CRM.
+What the sheet implied for the pages:
+
+- **Early Years has no curriculum of its own at Pallavi.** Nursery/LKG/UKG
+  (or NUR/PP1/PP2) sit under the branch's CBSE curriculum, and at Gandipet
+  under Cambridge (`EY - 1/2/3`). A page offers the branch's curricula that
+  have grades for its programme, so `/gandipet/ey` offers Cambridge and every
+  other `/ey` page offers CBSE, pre-selected.
+- **Gandipet's Cambridge classes are `CP - I` to `CP - V`** (Cambridge
+  Primary), so `/gandipet/cie` lists Grades I–V only. Senior Secondary at
+  Gandipet is CBSE only (no Cambridge XI/XII in the CRM).
+- **Not on the sheet: Boduppal and Keesara.** Their files still hold
+  placeholder ids (`verified: false`, curriculum 999, classes 9001+); the API
+  route logs a warning for each lead from them. Paste the CRM list when it arrives.
+- **Gaps in the sheet, kept as they are:** Sagar Road has no Grade X and
+  Saroornagar no Nursery; Tirumalagiri has a `CR` class that no page offers.
+  Duplicate rows (Gandipet `XII - SCI` 245/265, Thumukunta `VIII` 302/305)
+  use the lower id, noted in the file.
+- **Admission type:** every Pallavi class is Non-Residential (1), stored per
+  branch as `admissionTypeId`; the forms have no admission-type field.
 
 ### Contact details, logos, affiliation numbers
 
@@ -106,38 +133,73 @@ confirmed against CBSE SARAS; the other branches show `[XXXXXXX]`.
 
 ## Enquiry form and leads
 
-The form asks for student name, parent name, phone, email, curriculum and
-grade. There is **no admission-type field**: none of the branches has a
-residential facility, so `admissionTypeId` is sent as a constant
-(`LEAD_ADMISSION_TYPE_ID`, default 1 = Non-Residential). On single-curriculum
-pages the curriculum is pre-selected.
+The integration follows `ENQUIRY_FORMS_INTEGRATION.md` (the DigitalCaampus
+lead API, as built for dpsnacharam.in), with the token kept server-side.
 
-Both forms POST to `/api/enquiry`, which validates, checks the class against
-the branch's class master and the page's curricula, maps the lead to the
-admissions system's payload and forwards it server-side. Configure the
-endpoint in `.env.local` (see `.env.example`): `LEAD_API_URL`,
+The form asks for parent name, child name, phone, email and grade, plus a
+display-only Location (or Campus) select. There is **no admission-type
+field**: none of the branches has a residential facility, so the branch's CRM
+admission type (1, Non-Residential) goes out with the lead from the class
+master. The **Curriculum select appears only where the page offers more
+than one curriculum**, which is Gandipet's CBSE page alone (CBSE pre-selected,
+Cambridge International as the alternative). Every other page, including the
+Cambridge page (`/gandipet/cie`, Cambridge grades only), has a single
+curriculum, which is pre-selected and hidden. The Grade options are the
+branch's own CRM ids for the page's programme (see "Class ids" above).
+
+**Visitor location:** when the page is visited (`LpBootstrap` in the root
+layout) the browser asks for location access once. If the visitor allows it,
+the latitude, longitude and city are captured automatically and every form
+sends them as hidden fields (`leadLatitude`, `leadLongitude`, `leadCity`); if
+not, the lead goes out with those fields empty. Nothing is shown either way.
+
+Every form POSTs to `/api/enquiry`, which validates, checks the class against
+the branch's class master and the page's curricula, verifies the Turnstile
+token, maps the lead to the lead API payload and forwards it server-side.
+Configure it in `.env.local` (see `.env.example`); in production the same
+names are GitHub secrets (see "Deployment"): `LEAD_API_URL`,
 `LEAD_API_AUTH_TOKEN` (or a per-branch `LEAD_API_AUTH_TOKEN_<SCHOOL>`),
-`LEAD_API_SOURCE`, `LEAD_CHANNEL_ID`, `LEAD_ADMISSION_TYPE_ID`,
-`LEAD_SOURCE_NAME`. Without `LEAD_API_URL`, development logs the payload and
-production returns an error, so leads are never silently dropped.
+`LEAD_API_SOURCE`, `LEAD_CHANNEL_ID`, `LEAD_SOURCE_ID`, `LEAD_SOURCE_NAME`,
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`. Without
+`LEAD_API_URL`, development logs the payload and production returns an error,
+so leads are never silently dropped.
 
 Payload mapping:
 
 | Payload key | From |
 | --- | --- |
-| `AuthToken`, `Source` | environment (token per branch when set) |
-| `studentName`, `email`, `fatherName` | Student Name, Email, Parent Name |
+| `AuthToken`, `Source` | environment (token per branch when set; `Source` defaults to "Website") |
+| `studentName`, `email`, `fatherName` | Child's name, Email, Parent's name (child's name and email are optional for the short Early Years forms) |
 | `mobileNumber` | Phone Number (10 digits for +91; other countries prefixed with the dialling code) |
-| `classId`, `curriculumId` | Curriculum → Grade (from the branch's class table) |
-| `admissionTypeId` | fixed, `LEAD_ADMISSION_TYPE_ID` (1) |
-| `leadChannelId` | fixed, `LEAD_CHANNEL_ID` (1) |
+| `classId`, `curriculumId` | Curriculum → Grade: the branch's CRM ids from `src/content/classes/<school>.ts` |
+| `admissionTypeId` | the branch's `admissionTypeId` (1) |
+| `leadChannelId`, `leadSourceId` | fixed, `LEAD_CHANNEL_ID` (1), `LEAD_SOURCE_ID` (1; the API rejects leads without one) |
 | `leadSourceName` | URL `leadSourceName` (or `utm_source`), else `LEAD_SOURCE_NAME` ("Website"); the CRM requires it |
-| `leadMedium`, `leadCampaignName` | URL `leadMedium`, `leadCampaignName` (or `utm_medium`, `utm_campaign`), optional |
-| `leadLatitude`, `leadLongitude`, `leadCity` | browser location, if allowed (optional, hidden) |
-| `customValues.gclid`, `customValues.fbclid` | URL (optional) |
+| `leadMedium`, `leadCampaignName` | URL `leadMedium`, `leadCampaignName` (or `utm_medium`, `utm_campaign`); `""` when absent |
+| `leadLatitude`, `leadLongitude`, `leadCity` | browser location, if allowed (hidden); `""` when not |
+| `customValues.gclid`, `customValues.fbclid` | URL; `""` when absent |
 
 The lead also carries `school` and `program` from the page, which the route
 uses for validation and logging (`[alwal/cbse] delivered …`).
+
+### Cloudflare Turnstile (hidden)
+
+Every form carries an invisible Turnstile widget (`useTurnstile.ts`): it is
+rendered with `execution: "execute"` and `appearance: "interaction-only"`,
+so nothing is shown. On submit the challenge runs, the token is sent as
+`turnstileToken`, and `/api/enquiry` verifies it with Cloudflare's
+`siteverify` before forwarding the lead. Cloudflare draws its box only in
+the rare case it needs the visitor to click.
+
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is public and inlined at build time;
+  `TURNSTILE_SECRET_KEY` stays on the server.
+- When the secret is **set**, a lead without a valid token is refused (403,
+  "We could not verify your browser…"). When it is **unset** (local
+  development), the check is skipped and the route logs that once.
+- In the Cloudflare dashboard create a **Managed** widget (the page runs it
+  invisibly) or an **Invisible** one, with the site's hostname. For local
+  testing `.env.local` uses Cloudflare's always-pass test keys
+  (`1x00000000000000000000BB` / `1x0000000000000000000000000000000AA`).
 
 - **Visitor location:** on page load the browser asks for location once
   (optional). If granted, latitude, longitude and a reverse-geocoded city are
@@ -145,27 +207,56 @@ uses for validation and logging (`[alwal/cbse] delivered …`).
 - **Attribution:** `leadSourceName`, `leadMedium`, `leadCampaignName`,
   `gclid` and `fbclid` are read from the landing URL (standard `utm_*` names
   accepted as fallbacks) and remembered for the session.
-- **Tag Manager:** one container for the group, loaded once for every route
-  from `src/app/layout.tsx`. The id is `GTM_ID` in `src/lib/gtm.ts`
-  (currently the DPS Nacharam container, `GTM-W2SMHNC`; set
-  `NEXT_PUBLIC_GTM_ID` or change the constant). Events pushed: `reg-button`,
-  `dpsFormSubmit`, `dpsFormSubmitted`, `mobevenT`, `emailevenT`. These are the
-  trigger names inside the container; rename them together with the container.
+- **Tag Manager:** each branch has its own container (`gtmId` in
+  `src/content/schools.ts`), loaded on that branch's pages by
+  `src/app/[school]/layout.tsx`; the root index page loads none. The events are the group's
+  site-wide "PGOS Events System" (same names and fields as the script used on
+  the Pallavi websites, so the same GTM triggers work): `eventsSystemLoaded`
+  on load; `pgosFormSubmitted` when an enquiry form is submitted, with
+  `formId` (e.g. `cbse-hero-form`), `formType` (`main_enquiry`), `formSource`
+  (`hero`, `cta`) and the form's field values (selects send their
+  option text); `mobevenT` and `emaiLevenT` for phone and email clicks, with
+  `phoneNumber`/`emailAddress`, `elementText`, `pageUrl`, `pageTitle`. Every
+  event has a `timestamp`; each push also fires a `customEventTracked` DOM
+  event and `window.PGOSEvents.track` is exposed. Pushed from the React
+  components (`useEnquiryForm`, `CbseTrackedLink`, `LpBootstrap`) rather than
+  by scanning the DOM on load, so re-mounted forms are covered too.
 
 ## UI
 
 - **Stack:** Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4,
   TypeScript, lucide-react icons.
-- **Fonts:** Bricolage Grotesque (headings) and Instrument Sans (body), both
-  subset to Latin and self-hosted (`src/fonts/`, `src/app/fonts.css`).
-- **Two layouts:** the desktop and mobile frames differ in copy and section
-  order below the hero, so `CbseDesktopSections` renders at `lg` and above and
-  `CbseMobileSections` below it. The hero, navbar and form are shared.
-- **Class names:** every element carries a semantic `cbse-` class (BEM style,
-  e.g. `cbse-hero__title`) beside its Tailwind utilities. Colour tokens live
-  in `src/app/globals.css`.
-- **Images:** per branch under `public/images/<school>/` (see
-  `public/images/README.md`). Missing photos show the design's tinted arch.
+- **Fonts:** CBSE uses Bricolage Grotesque (headings; the full variable font,
+  whose optical-size axis the design relies on), Instrument Sans (body) and
+  Instrument Serif Italic (the "not just for exams." accent); Cambridge uses Red Hat Display and Red Hat Text
+  (`src/components/cie/fonts.ts`). All are subset to Latin and self-hosted
+  (`src/fonts/`).
+- **CBSE layout:** the 1440 (node 6-2) and 390 (node 6-1669) frames share copy
+  and section order, so each section is responsive (`lg` = desktop). The hero
+  is a photo slideshow (`CbseHeroSlider`); phones get a Call / WhatsApp /
+  Enquire bar. The design's Boarding and IIT Foundation / Integrated JEE & NEET
+  sections render only when a page's content has `boarding` / `competitive`;
+  the template leaves both out (no branch has a hostel, and the programmes are
+  not confirmed). The form shows the design's Admission type ("Day school")
+  and Location (the branch) as fixed selects that are not part of the lead.
+- **Cambridge layout:** updated 2026-10-13 to the Figma prototype "Landing
+  Pages - DPS & PGOS" (node 1-5, 1440 frame; node 1-1054, 390 frame). From `xl`
+  up the page follows the 1440 frame; on phones the hero cards stack under the
+  photo, the trust strip becomes a list, the road becomes a vertical stage list
+  and a Call / WhatsApp / Enquire bar is fixed to the bottom. Grades on the road
+  and in the list can be tapped (`CieGradePicker`) to show that grade's stage
+  and next milestone. On the road a school bus drives from grade 1 to grade 10 on a
+  16-second loop (from the video "Hero view cbse 1-10"; SVG `animateMotion` in
+  `CieRoadMap`, held at grade 1 for visitors who prefer reduced motion). The design's IIT Foundation / JEE & NEET and Boarding
+  sections render when the page's content has `competitive` / `boarding`;
+  Gandipet shows IIT / JEE & NEET and leaves Boarding out (no hostel). The
+  design's "Chat on WhatsApp" CTA button is left out on purpose.
+- **Class names:** every element carries a semantic `cbse-` (or `cie-`) class
+  (BEM style, e.g. `cbse-hero__title`) beside its Tailwind utilities. Colour
+  tokens live in `src/app/globals.css` and `src/app/cie.css`.
+- **Images:** CBSE photos per branch under `public/images/<school>/cbse/`; Cambridge
+  photos default to `public/images/cie/` (see `public/images/README.md`).
+  Missing photos show the design's mint placeholder.
 
 ## Run
 
@@ -193,14 +284,73 @@ A static host has no server, so two things differ from `npm run build`:
 - **Images are served as-is** (`images.unoptimized`), and the site uses
   trailing-slash URLs (`/alwal/cbse/`). Point ad campaigns at the slash form.
 
+## Deployment (GitHub Actions)
+
+`.github/workflows/deploy.yml` runs on every push to `dev` (and on pull
+requests, build only). It type-checks, lints, builds the standalone server
+(`STANDALONE_BUILD=1 npm run build`), checks that no server secret ended up
+in the built pages, then copies `.next/standalone` to the server over SSH,
+writes the server's `.env` from the secrets and restarts the app with pm2.
+
+Repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Used for |
+| --- | --- |
+| `LEAD_API_URL`, `LEAD_API_AUTH_TOKEN` | the lead API (required; optional `LEAD_API_AUTH_TOKEN_<SCHOOL>` per branch) |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Turnstile (required; the site key is built into the pages) |
+| `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` | the server (`ssh-keyscan -p <port> <host>` for the known-hosts value) |
+| `EC2_TARGET_DIR`, `PM2_APP_NAME` | optional; default `/var/www/pallavi-group-lps` and `pallavi-lps` |
+| `LEAD_API_SOURCE`, `LEAD_CHANNEL_ID`, `LEAD_SOURCE_ID`, `LEAD_SOURCE_NAME`, `ENQUIRY_ALLOWED_ORIGINS` | optional overrides |
+
+The build fails early with a clear error when a required secret is missing.
+The server needs Node 22+ and pm2; a reverse proxy (nginx) in front of port
+3000 serves the site. The workflow was written against the same EC2 + SSH
+setup as the DPS sites and has not been run yet: confirm the host, directory
+and process name before the first deploy.
+
 ## Before launch
 
-1. Paste each branch's CRM class list into `src/content/classes/<school>.ts`
-   and set `verified: true`; confirm the curriculum ids.
-2. Set the lead API token(s) in `.env.local`, and the group's GTM container.
+1. Paste the CRM class lists for Boduppal and Keesara into
+   `src/content/classes/<school>.ts` (they are not on the class sheet yet)
+   and set `verified: true`.
+2. Set the lead API token(s) and the Turnstile keys as GitHub secrets (and
+   in `.env.local` for local testing).
 3. Replace every `[bracketed]` placeholder in `src/content/pages/**` with the
    branch's copy; confirm affiliation numbers and contact details.
-6. Build the Cambridge, Early Years and Senior Secondary designs (see above);
-   until then those 13 pages are form-only placeholders and `noindex`.
+6. Build the Early Years and Senior Secondary designs (see above); until then
+   those 12 pages are form-only placeholders and `noindex`.
+7. Replace the Cambridge photos in `public/images/cie/` (cropped from the
+   Figma, which used stock and DPS placeholder images) with Gandipet's own,
+   and confirm the hero's Saturday visit slots and the `[bracketed]` facts in
+   `src/content/pages/gandipet/cie.ts`.
 4. Add campus photography per branch and the parent videos.
 5. Replace `src/app/favicon.ico` and `src/app/apple-icon.png` (still the DPS ones).
+
+## Early Years page (`/<school>/ey`)
+
+Built on 2026-10-14 from the Figma prototype "Landing Pages - DPS & PGOS",
+page "EY DPS/PGOS" (node 6-1671, desktop 1440; node 6-2727, mobile 390).
+Components in `src/components/ey/` (`ey-` prefix, Fredoka + Figtree, tokens in
+`src/app/ey.css`); copy per school from `src/content/template-ey.ts`, the same
+way the CBSE pages work, overridable in `src/content/pages/<school>/ey.ts`.
+
+- **Per school:** the design is group-branded; each page uses its own school
+  logo, name, area, phone and address, and its forms are fixed to
+  that campus (Campus select shows e.g. "PMS Alwal"). The campus list section
+  keeps the design's group-wide list.
+- **Forms:** two, with the same fields: the hero card (three across on
+  desktop) and the "Come and see us play" card (two across): Parent's name,
+  Child's name, Mobile, Email, Programme, Campus. The design's footer strip
+  form was removed on request (2026-10-14). The Programme options
+  are the branch's own Early Years classes from the CRM (Nursery / LKG / UKG,
+  or PP1 (LKG) / PP2 (UKG) where the school uses those names), and the
+  CRM curriculum they belong to (CBSE; Cambridge International at Gandipet)
+  is pre-selected and hidden. Campus is display only; there is no admission
+  type field. (`/api/enquiry` still treats the child's name and email as
+  optional, so a shorter form can be reintroduced without an API change.)
+- **No WhatsApp:** the design's "WhatsApp us" button, footer WhatsApp link and mobile-bar WhatsApp cell are left out; the phone bar is Call / Book a visit.
+- **Placeholders:** Google rating (`[4.X]`), `[000]+` reviews, `[Mother's name]`,
+  `[cut-off date]`, school timings. Photos: drop them into
+  `public/images/<school>/ey/` (hero, why, day, safety, parent-1..3,
+  classroom-1..5 `.jpg`); the design's grey placeholders show until then.
+

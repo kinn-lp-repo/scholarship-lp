@@ -1,26 +1,24 @@
 /**
  * Class master for Pallavi Model School, Bowenpally.
  *
- * PLACEHOLDER IDS. Replace `rows` with the branch's class list from the
- * admissions CRM ([classId, curriculumId, className]), set `branchId`, then
- * flip `verified` to true. Until then every lead from this branch is logged
- * with a warning and the classIds sent are NOT the CRM's.
- *
- * Curriculum ids: 1 CBSE · 5 Cambridge International · 18 Early Years.
- * Class names: "Nursery" | "PP1" | "PP2" | "I".."XII" | "XI - SCI" (streams: SCI, COM, HUM, AS level, A level).
+ * CRM branch 7 (BOWENPALLY), from "class id's.xlsx" (2026-10-14).
+ * `rows` are [classId, curriculumId, className] exactly as the CRM names them;
+ * the ids are what the lead API expects. Every class at this branch is
+ * Non-Residential (admission type 1).
  */
 import type { BranchClasses } from "../classes";
 
 const bowenpally: BranchClasses = {
-  branchId: 0,
-  verified: false,
+  branchId: 7,
+  verified: true,
+  admissionTypeId: 1,
+  curricula: [{ id: 10, kind: "cbse", name: "CBSE" }],
   // prettier-ignore
   rows: [
-  // Early Years (18)
-  [1, 18, "Nursery"], [2, 18, "PP1"], [3, 18, "PP2"],
-  // CBSE (1)
-  [4, 1, "I"], [5, 1, "II"], [6, 1, "III"], [7, 1, "IV"], [8, 1, "V"], [9, 1, "VI"], [10, 1, "VII"], [11, 1, "VIII"], [12, 1, "IX"], [13, 1, "X"],
-  [14, 1, "XI - SCI"], [15, 1, "XI - COM"], [16, 1, "XI - HUM"], [17, 1, "XII - SCI"], [18, 1, "XII - COM"], [19, 1, "XII - HUM"],
+  // CBSE (10)
+  [225, 10, "NUR"], [226, 10, "LKG"], [227, 10, "UKG"],
+  [228, 10, "I"], [229, 10, "II"], [230, 10, "III"], [231, 10, "IV"], [232, 10, "V"], [233, 10, "VI"], [234, 10, "VII"], [235, 10, "VIII"], [236, 10, "IX"], [222, 10, "X"],
+  [237, 10, "XI - SCI"], [238, 10, "XI - COM"], [223, 10, "XII - SCI"], [224, 10, "XII - COM"],
   ],
 };
 

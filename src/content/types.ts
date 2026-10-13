@@ -2,17 +2,17 @@
  * Copy shapes, one per programme (curriculum).
  *
  * Each programme has its own design and therefore its own content shape:
- * the CBSE design (Figma "DPS Admission - CBSE") consumes `CbseContent`;
- * the Cambridge, Early Years and Senior Secondary designs are not built yet,
- * so their pages carry the minimal `PlaceholderContent` (school facts and the
- * enquiry form) until their Figma files arrive. Every page
+ * the CBSE design (Figma "Landing Pages - DPS & PGOS") consumes `CbseContent`, the
+ * Cambridge International design consumes `CieContent`, the Early Years
+ * design `EyContent`. The Senior Secondary design is not built yet, so its pages carry the minimal
+ * `PlaceholderContent` (school facts and the enquiry form) until their Figma
+ * files arrive. Every page
  * (src/content/pages/<school>/<program>.ts) supplies the shape its programme
  * expects, so one design renders different information per school.
  */
 import type { LucideIcon } from "lucide-react";
 
 export type IconItem = { icon: LucideIcon; title: string; text: string };
-export type ArchItem = { src: string; alt: string; pill: string; icon: LucideIcon };
 export type Stat = { value: string; label: string };
 export type Stage = { grades: string; title: string; text: string };
 
@@ -27,83 +27,343 @@ export type ContactContent = {
 
 /* ---- CBSE design ---------------------------------------------------------- */
 
+/** A photo under /public with its caption pill. A missing file shows the design's mint placeholder. */
+export type Photo = { src: string; alt: string; pill: string; icon: LucideIcon };
+
+/** IIT Foundation / Integrated JEE & NEET card. */
+export type CbseProgramme = {
+  tag: string;
+  tagIcon: LucideIcon;
+  grades: string;
+  title: string;
+  body: string;
+  items: IconItem[];
+  ideal: string;
+};
+
+/**
+ * Copy for the CBSE design (Figma "Landing Pages - DPS & PGOS - 1-10 CBSE/
+ * Cambridge", nodes 6-2 desktop and 6-1669 mobile). Both frames share copy and
+ * section order. `competitive` and `boarding` are optional sections: leave them
+ * out for a branch that does not offer them.
+ */
 export type CbseContent = {
-  contact: ContactContent;
+  contact: ContactContent & { whatsappHref: string };
   nav: { enquire: string };
   hero: {
     eyebrow: string;
-    title: string;
+    titlePlain: string;
+    titleAccent: string;
     body: string;
+    primary: string;
     stats: Stat[];
-    form: { title: string; subtitle: string };
+    slides: { src: string; alt: string; tag: string; title: string }[];
   };
-
-  /* ---- Desktop frame (>= lg) ---- */
-  campusGallery: { images: ArchItem[]; aside: { title: string; body: string } };
+  book: { title: string; subtitle: string; badge: string };
+  /** Display-only Campus select in the form (not part of the lead; the branch is known from the page). */
+  form: { location: string };
   gradeRuler: { grades: string[]; stages: { label: string; span: number }[] };
-  trustDesktop: IconItem[];
-  acres: { number: string; unit: string; title: string; body: string; items: IconItem[] };
-  facilityGallery: ArchItem[];
+  trust: IconItem[];
+  acres: { number: string; unit: string; title: string; body: string; items: IconItem[]; gallery: Photo[] };
   pedagogy: {
     title: string;
     body: string;
-    image: ArchItem;
-    imageMobile: ArchItem;
+    image: Photo;
     stages: Stage[];
-    featuresDesktop: IconItem[];
-    featuresMobile: IconItem[];
+    features: IconItem[];
     programmes: { title: string; sub: string; chips: string[] };
+  };
+  competitive?: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    image: Photo;
+    next: string;
+    note: string;
+    programmes: [CbseProgramme, CbseProgramme];
   };
   sports: {
     number: string;
-    unit: string;
+    title: string;
     intro: string;
-    list: string;
+    list: string[];
     academies: { name: string; role: string }[];
-    gallery: ArchItem[];
+    gallery: Photo[];
   };
   safety: {
     title: string;
     body: string;
     items: IconItem[];
     radiusLabel: string;
-    legend: { icon: LucideIcon; label: string }[];
+    legend: { icon: LucideIcon; iconMobile: LucideIcon; label: string; labelMobile: string }[];
   };
   results: {
     number: string;
-    suffix: string;
     caption: string;
     title: string;
     rows: { label: string; text: string }[];
-    students: { initials: string; name: string; sub: string; score: string }[];
+    students: { name: string; sub: string; score: string }[];
   };
   testimonials: {
-    featured: { quote: string; avatar: string; name: string; meta: string };
-    video: { src: string; alt: string; caption: string };
+    featured: { quote: string; name: string; meta: string };
+    video: { poster: string; alt: string; caption: string };
     rating: { value: string; source: string };
     more: { quote: string; by: string }[];
   };
+  boarding?: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    enquire: string;
+    explore: string;
+    photos: [Photo, Photo, Photo];
+    cards: IconItem[];
+  };
   steps: { title: string; body: string; items: IconItem[] };
-  ctaDesktop: { title: string; body: string; call: string; form: { title: string; subtitle: string } };
+  cta: { title: string; body: string; call: string; form: { title: string; subtitle: string } };
   footer: { text: string };
-
-  /* ---- Mobile frame (< lg) ---- */
-  mobileGallery: ArchItem[];
-  trustMobile: IconItem[];
-  campusMobile: { title: string; body: string; image: ArchItem; items: IconItem[] };
-  sportsMobile: { title: string; body: string; gallery: ArchItem[]; chips: string[] };
-  safetyMobile: { title: string; body: string; items: IconItem[]; mapCta: string };
-  resultsMobile: { title: string; body: string; tiles: Stat[]; items: IconItem[] };
-  testimonialsMobile: { title: string; body: string; cards: { quote: string; name: string; meta: string }[] };
-  ctaMobile: { title: string; body: string; button: string; copyright: string; privacy: string };
-  stickyBar: { call: string; enquire: string };
+  stickyBar: { call: string; whatsapp: string; enquire: string };
 };
 
-/* ---- Designs not built yet (Cambridge, Early Years, Senior Secondary) ---- */
+/* ---- Cambridge International design --------------------------------------- */
+
+/** A photo under /public. A missing file shows the design's tinted placeholder. */
+export type CieImage = { src: string; alt: string };
+
+/** Heading with a coloured second half, e.g. "Learning that" + "sparks curiosity". */
+export type CieHeading = { title: string; accent: string };
+
+/**
+ * One page of the Cambridge International design (Figma "Untitled", frame
+ * 1:18, 1440 wide; first built as the Early Years page by mistake). Sections in page order; arrays have the length the design shows
+ * (noted per field), and the colours of icons and tiles follow their position.
+ */
+/** IIT Foundation / Integrated JEE & NEET card in the Cambridge design. */
+export type CieProgramme = {
+  tag: string;
+  grades: string;
+  title: string;
+  /** "Focus:" line under the title. */
+  focus: string;
+  items: { title: string; text: string }[];
+  ideal: string;
+};
+
+export type CieContent = {
+  contact: ContactContent & { whatsappHref: string };
+  nav: {
+    /** Two short lines beside the logo, e.g. ["Cambridge", "International School"]. */
+    label: [string, string];
+    links: { label: string; href: string }[];
+    enquire: string;
+  };
+  hero: {
+    eyebrow: string;
+    title: [string, string];
+    body: string;
+    primaryCta: string;
+    secondaryCta: string;
+    /** 4 stat cards. */
+    stats: Stat[];
+    photo: CieImage;
+    photoBadge: string;
+    rating: { title: string; text: string; avatars: CieImage[] };
+    visit: { title: string; text: string; slots: string[]; cta: string };
+    form: { title: string; subtitle: string; note: string };
+  };
+  /** Display-only Campus select in both forms (not part of the lead). */
+  form: { location: string };
+  /** 5 items in the strip under the hero. */
+  trust: { icon: LucideIcon; text: string }[];
+  journey: CieHeading & {
+    eyebrow: string;
+    body: string;
+    /** 3 stages along the road (Primary, Lower Secondary, IGCSE); the road has one stop per grade. `legend` names the stage under the road. */
+    stages: {
+      pill: string;
+      ages: string;
+      title: string;
+      text: string;
+      legend: string;
+      /** Icon beside the stage in the mobile list. */
+      icon: LucideIcon;
+      /** Grades on the road in this stage, e.g. [1, 2, 3, 4, 5]. */
+      grades: number[];
+      /** The milestone that ends the stage, e.g. "Checkpoint at the end of Grade 5". */
+      milestone: string;
+      photo: CieImage;
+    }[];
+    /** Flags at the end of each stage (two Checkpoints, then IGCSE exams). */
+    flags: [string, string, string];
+    start: { label: string; value: string };
+    end: { label: string; value: string };
+    legend: { flags: string; stops: string };
+    /** `text` shows until a grade is picked on the road. */
+    join: { title: string; text: string };
+  };
+  /** IIT Foundation and Integrated JEE & NEET. Leave out for a branch that does not run them. */
+  competitive?: CieHeading & {
+    eyebrow: string;
+    body: string;
+    programmes: [CieProgramme, CieProgramme];
+    next: string;
+    note: string;
+  };
+  learning: CieHeading & {
+    eyebrow: string;
+    /** 3 cards. */
+    cards: { icon: LucideIcon; title: string; text: string; photo: CieImage }[];
+    traits: CieHeading & { items: { icon: LucideIcon; label: string }[] };
+  };
+  milestones: CieHeading & {
+    eyebrow: string;
+    body: string;
+    /** 3 light tiles; the dark fourth tile carries `highlight`. */
+    tiles: Stat[];
+    highlight: string;
+    /** 4 photos with a caption each. */
+    moments: { photo: CieImage; title: string; text: string }[];
+  };
+  campus: CieHeading & {
+    eyebrow: string;
+    /** 5 photos: tall left, wide top, two small, tall right. */
+    gallery: (CieImage & { label: string })[];
+    chips: string[];
+  };
+  safety: CieHeading & {
+    eyebrow: string;
+    /** 4 cards. */
+    items: { icon: LucideIcon; label: string }[];
+    buses: { value: string; title: string; text: string; live: string; pin: string; scale: string; route: string; eta: string; etaUnit: string };
+  };
+  testimonial: {
+    eyebrow: string;
+    quote: string;
+    name: string;
+    meta: string;
+    photo: CieImage;
+    /** Optional link for the play button (e.g. a YouTube video). Without it the button is decorative. */
+    videoHref?: string;
+    rating: { value: string; text: string };
+  };
+  /** Boarding. Leave out for a branch without a residential facility. */
+  boarding?: CieHeading & {
+    eyebrow: string;
+    body: string;
+    enquire: string;
+    explore: string;
+    /** 4 cards. */
+    cards: { icon: LucideIcon; title: string; text: string }[];
+  };
+  cta: CieHeading & {
+    eyebrow: string;
+    /** 4 admission steps. */
+    steps: { when: string; title: string }[];
+    whatsapp?: { label: string; href: string };
+    form: { title: string; subtitle: string };
+  };
+  footer: { text: string };
+  stickyBar: { call: string; whatsapp: string; enquire: string };
+};
+
+/* ---- Early Years design --------------------------------------------------- */
+
+/** A photo under /public. A missing file shows the design's grey placeholder with an image icon. */
+export type EyImage = { src: string; alt: string };
+
+/** Heading with a green (or blue) second half, e.g. "Loved by" + "parents". */
+export type EyHeading = { title: string; accent: string };
+
+/**
+ * One school's Early Years page (Figma "Landing Pages - DPS & PGOS", page
+ * "EY DPS/PGOS": node 6-1671, desktop 1440; node 6-2727, mobile 390). Sections
+ * in page order; arrays have the length the design shows, and colours follow
+ * position. Built per school by src/content/template-ey.ts.
+ */
+export type EyContent = {
+  contact: ContactContent;
+  nav: { links: { label: string; href: string }[]; cta: string };
+  hero: {
+    eyebrow: string;
+    /** First line, then the dark start of the second line; `accent` is green. */
+    title: [string, string];
+    accent: string;
+    body: string;
+    rating: { value: string; text: string };
+    stats: Stat[];
+    form: { title: string; subtitle: string; button: string; note: string };
+    photo: EyImage;
+    photoPill: string;
+    ageBadge: string;
+    safeCard: { title: string; text: string };
+    /** 4 tiles under the hero. */
+    tiles: { icon: LucideIcon; title: string; text: string }[];
+  };
+  programmes: EyHeading & {
+    eyebrow: string;
+    body: string;
+    /** 3 cards: Nursery, LKG, UKG. */
+    cards: { name: string; age: string; tagline: string; points: string[] }[];
+  };
+  why: EyHeading & {
+    eyebrow: string;
+    body: string;
+    photo: EyImage;
+    photoPill: string;
+    /** 4 cards. */
+    cards: { icon: LucideIcon; title: string; text: string }[];
+  };
+  day: EyHeading & {
+    eyebrow: string;
+    body: string;
+    photo: EyImage;
+    photoPill: string;
+    badge: string;
+    /** 6 steps. */
+    steps: { icon: LucideIcon; title: string; text: string }[];
+    teach: { title: string; cards: { icon: LucideIcon; title: string; text: string }[] };
+  };
+  safety: EyHeading & {
+    eyebrow: string;
+    body: string;
+    photo: EyImage;
+    photoPill: string;
+    /** 6 cards. */
+    items: { icon: LucideIcon; title: string; text: string }[];
+  };
+  parents: EyHeading & {
+    eyebrow: string;
+    body: string;
+    rating: { value: string; text: string };
+    /** 3 video testimonials. */
+    cards: { poster: EyImage; videoHref?: string; quote: string; name: string; meta: string }[];
+  };
+  classrooms: EyHeading & {
+    eyebrow: string;
+    body: string;
+    /** 5 photos: tall left, two on top, two below. */
+    photos: (EyImage & { label: string })[];
+  };
+  campuses: EyHeading & { eyebrow: string; body: string; chips: string[] };
+  faqs: EyHeading & { eyebrow: string; body: string; items: { q: string; a: string }[] };
+  visit: EyHeading & {
+    eyebrow: string;
+    body: string;
+    points: { icon: LucideIcon; text: string }[];
+    call: string;
+    form: { title: string; subtitle: string; button: string; note: string };
+  };
+  /** The forms' fixed Campus select (display only, not part of the lead). Curriculum and Programme options come from the branch's class master. */
+  form: { campus: string };
+  footer: { contacts: { phone: string; location: string }; text: string };
+  mobileBar: { call: string; book: string };
+};
+
+/* ---- Designs not built yet (Senior Secondary) ----------------------------- */
 
 /**
  * What the temporary form-only page needs. Replace with the programme's own
- * content type (e.g. `EyContent`) once its design is built.
+ * content type (e.g. `SsContent`) once its design is built.
  */
 export type PlaceholderContent = {
   contact: ContactContent;
@@ -114,8 +374,6 @@ export type PlaceholderContent = {
   footer: { text: string };
 };
 
-export type CieContent = PlaceholderContent;
-export type EyContent = PlaceholderContent;
 export type SsContent = PlaceholderContent;
 
 /** Content shape per programme slug. */

@@ -1,25 +1,23 @@
 /**
  * Class master for Pallavi Model School, Tirumalagiri.
  *
- * PLACEHOLDER IDS. Replace `rows` with the branch's class list from the
- * admissions CRM ([classId, curriculumId, className]), set `branchId`, then
- * flip `verified` to true. Until then every lead from this branch is logged
- * with a warning and the classIds sent are NOT the CRM's.
- *
- * Curriculum ids: 1 CBSE · 5 Cambridge International · 18 Early Years.
- * Class names: "Nursery" | "PP1" | "PP2" | "I".."XII" | "XI - SCI" (streams: SCI, COM, HUM, AS level, A level).
+ * CRM branch 12 (TIRUMALAGIRI), from "class id's.xlsx" (2026-10-14).
+ * `rows` are [classId, curriculumId, className] exactly as the CRM names them;
+ * the ids are what the lead API expects. Every class at this branch is
+ * Non-Residential (admission type 1).
  */
 import type { BranchClasses } from "../classes";
 
 const tirumalagiri: BranchClasses = {
-  branchId: 0,
-  verified: false,
+  branchId: 12,
+  verified: true,
+  admissionTypeId: 1,
+  curricula: [{ id: 15, kind: "cbse", name: "CBSE" }],
   // prettier-ignore
   rows: [
-  // Early Years (18)
-  [1, 18, "Nursery"], [2, 18, "PP1"], [3, 18, "PP2"],
-  // CBSE (1)
-  [4, 1, "I"], [5, 1, "II"], [6, 1, "III"], [7, 1, "IV"], [8, 1, "V"], [9, 1, "VI"], [10, 1, "VII"], [11, 1, "VIII"], [12, 1, "IX"], [13, 1, "X"],
+  // CBSE (15)
+  [316, 15, "NUR"], [307, 15, "LKG"], [308, 15, "UKG"],
+  [318, 15, "CR"], [309, 15, "I"], [310, 15, "II"], [317, 15, "III"], [311, 15, "IV"], [312, 15, "V"], [313, 15, "VI"], [314, 15, "VII"], [315, 15, "VIII"], [319, 15, "IX"],
   ],
 };
 

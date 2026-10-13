@@ -5,52 +5,58 @@ import { getPage } from "@/content/programs";
 /**
  * Admissions enquiry endpoint, shared by every school's landing pages.
  *
- * Validates the lead, maps it to the admissions system's payload and forwards
- * it server-side, so the API token never reaches the browser. The lead
- * carries `school` and `program` (the landing page it came from); the class
- * is checked against that branch's class master and the page's curricula.
+ * Validates the lead, checks the Cloudflare Turnstile token, maps the lead to
+ * the DigitalCaampus lead API payload (see ENQUIRY_FORMS_INTEGRATION.md) and
+ * forwards it server-side, so the API token never reaches the browser. The
+ * lead carries `school` and `program` (the landing page it came from); the
+ * class is checked against that branch's class master and the page's
+ * curricula, and the branch's own CRM ids (class, curriculum, admission type)
+ * go out with the lead.
  *
- * Environment (see .env.example):
- *   LEAD_API_URL             POST endpoint of the lead API
- *   LEAD_API_AUTH_TOKEN      value for the payload's "AuthToken"; a branch can
- *                            have its own as LEAD_API_AUTH_TOKEN_<SCHOOL>
- *                            (e.g. LEAD_API_AUTH_TOKEN_ALWAL), which wins
- *   LEAD_API_SOURCE          value for the payload's "Source"
- *   LEAD_CHANNEL_ID          leadChannelId (fixed, default 1)
- *   LEAD_ADMISSION_TYPE_ID   admissionTypeId sent with every lead (default 1,
- *                            Non-Residential: no branch has a hostel, so the
- *                            form does not ask)
- *   LEAD_SOURCE_NAME         leadSourceName when the URL has no utm_source (default "Website");
- *                            the CRM rejects leads without a source name
- *   ENQUIRY_ALLOWED_ORIGINS  Comma-separated origins allowed to call this route
- *                            cross-site (CORS). Only needed when the static export
- *                            (npm run build:static) is hosted on a different domain
- *                            from this API. Unset = same-origin only.
+ * Environment (see .env.example; production reads them from GitHub secrets):
+ *   LEAD_API_URL              POST endpoint of the lead API
+ *   LEAD_API_AUTH_TOKEN       value for the payload's "AuthToken"; a branch can
+ *                             have its own as LEAD_API_AUTH_TOKEN_<SCHOOL>
+ *                             (e.g. LEAD_API_AUTH_TOKEN_ALWAL), which wins
+ *   LEAD_API_SOURCE           value for the payload's "Source" (default "Website")
+ *   LEAD_CHANNEL_ID           leadChannelId (fixed, default 1)
+ *   LEAD_SOURCE_ID            leadSourceId (fixed, default 1; the API rejects leads without it)
+ *   LEAD_SOURCE_NAME          leadSourceName when the URL has no utm_source (default "Website");
+ *                             the CRM rejects leads without a source name
+ *   TURNSTILE_SECRET_KEY      Cloudflare Turnstile secret. When set, every lead
+ *                             must carry a valid token; when unset (local
+ *                             development) the check is skipped with a warning.
+ *   ENQUIRY_ALLOWED_ORIGINS   Comma-separated origins allowed to call this route
+ *                             cross-site (CORS). Only needed when the static export
+ *                             (npm run build:static) is hosted on a different domain
+ *                             from this API. Unset = same-origin only.
  */
 
 type LeadPayload = {
   AuthToken: string;
   Source: string;
-  studentName: string;
-  email: string;
+  /* Optional: the Early Years hero form asks for the parent's name, mobile and programme only. */
+  studentName?: string;
+  email?: string;
   mobileNumber: string;
   classId: number;
   /* The CRM keeps curriculum and admission type as separate fields on the lead. */
   curriculumId: number;
   admissionTypeId: number;
   leadChannelId: number;
-  fatherName: string;
-  /* Required by the CRM: utm_source, else the configured default. */
+  leadSourceId: number;
+  /* utm_source, else the configured default: the CRM rejects leads without one. */
   leadSourceName: string;
-  /* Optional: present only when a value was captured. */
-  leadMedium?: string;
-  leadCampaignName?: string;
-  leadLatitude?: string;
-  leadLongitude?: string;
-  leadCity?: string;
-  customValues?: {
-    gclid?: string;
-    fbclid?: string;
+  leadMedium: string;
+  leadCampaignName: string;
+  fatherName: string;
+  /* Empty strings when the visitor did not allow location, as in the reference integration. */
+  leadLatitude: string;
+  leadLongitude: string;
+  leadCity: string;
+  customValues: {
+    gclid: string;
+    fbclid: string;
   };
 };
 
@@ -59,6 +65,8 @@ const INTL_RE = /^\d{6,14}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const NAME_RE = /^[A-Za-z][A-Za-z .'-]{1,59}$/;
 const COORD_RE = /^-?\d{1,3}(\.\d+)?$/;
+
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 function clean(value: unknown, max = 200) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -76,6 +84,43 @@ function bad(error: string, status = 422) {
 /** The branch's own token when configured (LEAD_API_AUTH_TOKEN_ALWAL), else the shared one. */
 function authTokenFor(school: string) {
   return process.env[`LEAD_API_AUTH_TOKEN_${school.toUpperCase()}`] || process.env.LEAD_API_AUTH_TOKEN || "";
+}
+
+/** The visitor's IP for Turnstile, when a proxy or Cloudflare passes it on. */
+function clientIp(request: Request) {
+  return request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "";
+}
+
+let warnedNoTurnstile = false;
+
+/**
+ * Verifies the Turnstile token with Cloudflare. Returns "" when it passes, or
+ * a short reason. Without TURNSTILE_SECRET_KEY the check is skipped (local
+ * development); production logs a warning once so a missing secret is noticed.
+ */
+async function verifyTurnstile(token: string, ip: string, tag: string): Promise<string> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    if (!warnedNoTurnstile) {
+      warnedNoTurnstile = true;
+      (process.env.NODE_ENV === "production" ? console.error : console.info)(`${tag} TURNSTILE_SECRET_KEY is not set; leads are accepted without the Turnstile check`);
+    }
+    return "";
+  }
+  if (!token) return "missing-token";
+  try {
+    const res = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret, response: token, ...(ip ? { remoteip: ip } : {}) }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data = (await res.json()) as { success?: boolean; "error-codes"?: string[] };
+    if (data.success) return "";
+    return data["error-codes"]?.join(",") || `http-${res.status}`;
+  } catch (err) {
+    return `unreachable: ${err instanceof Error ? err.message : String(err)}`;
+  }
 }
 
 /**
@@ -125,6 +170,7 @@ async function handleEnquiry(request: Request): Promise<Response> {
   const page = getPage(clean(body.school, 30), clean(body.program, 10));
   if (!page) return bad("Unknown landing page.", 400);
   const tag = `[${page.key}]`;
+  const branch = BRANCH_CLASSES[page.school.slug];
 
   const studentName = clean(body.studentName);
   const parentName = clean(body.parentName);
@@ -137,9 +183,9 @@ async function handleEnquiry(request: Request): Promise<Response> {
   const longitude = clean(body.leadLongitude, 20);
   const city = clean(body.leadCity, 80);
 
-  if (!NAME_RE.test(studentName)) return bad("Please enter a valid student name.");
+  if (studentName && !NAME_RE.test(studentName)) return bad("Please enter a valid student name.");
   if (!NAME_RE.test(parentName)) return bad("Please enter a valid parent name.");
-  if (!EMAIL_RE.test(email)) return bad("Please enter a valid email address.");
+  if (email && !EMAIL_RE.test(email)) return bad("Please enter a valid email address.");
   const phoneOk = countryCode === "+91" ? INDIA_MOBILE_RE.test(national) : INTL_RE.test(national);
   if (!phoneOk) return bad("Please enter a valid phone number.");
   const cls = findClass(page.school.slug, classId);
@@ -149,36 +195,43 @@ async function handleEnquiry(request: Request): Promise<Response> {
   if (!page.curriculumIds.includes(cls.curriculumId) || !page.program.includesClass(cls.className)) {
     return bad("This grade is not offered on this page. Please select another.");
   }
-  if (!BRANCH_CLASSES[page.school.slug].verified) {
+  if (!branch.verified) {
     console.warn(`${tag} class ids for ${page.school.slug} are placeholders (src/content/classes/${page.school.slug}.ts); classId ${cls.id} is not the CRM's`);
+  }
+
+  // Cloudflare Turnstile: the token is single-use, so it is checked once the fields are known to be valid.
+  const turnstileFailure = await verifyTurnstile(clean(body.turnstileToken, 4096), clientIp(request), tag);
+  if (turnstileFailure) {
+    console.warn(`${tag} turnstile rejected`, turnstileFailure);
+    return bad("We could not verify your browser. Please try again, or call us instead.", 403);
   }
 
   const hasLocation = COORD_RE.test(latitude) && COORD_RE.test(longitude);
 
   const payload: LeadPayload = {
     AuthToken: authTokenFor(page.school.slug),
-    Source: process.env.LEAD_API_SOURCE ?? "",
-    studentName,
-    email,
+    Source: process.env.LEAD_API_SOURCE || "Website",
+    ...present({ studentName, email }),
     // National number for India; other countries carry their dialling code.
     mobileNumber: countryCode === "+91" ? national : `${countryCode.replace("+", "")}${national}`,
+    // The branch's own CRM ids.
     classId: cls.id,
     curriculumId: cls.curriculumId,
-    admissionTypeId: Number(process.env.LEAD_ADMISSION_TYPE_ID ?? 1),
+    admissionTypeId: branch.admissionTypeId,
     leadChannelId: Number(process.env.LEAD_CHANNEL_ID ?? 1),
-    fatherName: parentName,
+    leadSourceId: Number(process.env.LEAD_SOURCE_ID ?? 1),
     leadSourceName: clean(body.utmSource, 100) || process.env.LEAD_SOURCE_NAME || "Website",
-    // Optional attribution and location: included only when captured.
-    ...present({
-      leadMedium: clean(body.utmMedium, 100),
-      leadCampaignName: clean(body.utmCampaign, 150),
-      leadLatitude: hasLocation ? latitude : "",
-      leadLongitude: hasLocation ? longitude : "",
-      leadCity: hasLocation ? city : "",
-    }),
+    leadMedium: clean(body.utmMedium, 100),
+    leadCampaignName: clean(body.utmCampaign, 150),
+    fatherName: parentName,
+    leadLatitude: hasLocation ? latitude : "",
+    leadLongitude: hasLocation ? longitude : "",
+    leadCity: hasLocation ? city : "",
+    customValues: {
+      gclid: clean(body.gclid, 200),
+      fbclid: clean(body.fbclid, 200),
+    },
   };
-  const customValues = present({ gclid: clean(body.gclid, 200), fbclid: clean(body.fbclid, 200) });
-  if (Object.keys(customValues).length) payload.customValues = customValues;
 
   const url = process.env.LEAD_API_URL;
   if (!url) {
@@ -189,6 +242,10 @@ async function handleEnquiry(request: Request): Promise<Response> {
     }
     console.info(`${tag} (dev, no LEAD_API_URL) would send:`, JSON.stringify(redacted));
     return NextResponse.json({ ok: true });
+  }
+  if (!payload.AuthToken) {
+    console.error(`${tag} LEAD_API_AUTH_TOKEN is not set; lead not delivered`);
+    return bad("The enquiry service is not configured. Please call us instead.", 503);
   }
 
   try {
@@ -209,7 +266,7 @@ async function handleEnquiry(request: Request): Promise<Response> {
       console.error(`${tag} lead API error`, res.status, text.slice(0, 500));
       return bad("We could not save your enquiry right now. Please call us instead.", 502);
     }
-    console.info(`${tag} delivered`, JSON.stringify({ classId: cls.id, source: clean(body.source, 10), page: clean(body.page, 300) }));
+    console.info(`${tag} delivered`, JSON.stringify({ branchId: branch.branchId, classId: cls.id, curriculumId: cls.curriculumId, source: clean(body.source, 10), page: clean(body.page, 300) }));
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error(`${tag} lead API unreachable`, err instanceof Error ? err.message : err);

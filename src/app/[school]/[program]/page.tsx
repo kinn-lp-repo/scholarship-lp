@@ -5,6 +5,8 @@ import { getContent } from "@/content/pages";
 import { PageProvider } from "@/components/lp/PageProvider";
 import { LpPlaceholder } from "@/components/lp/LpPlaceholder";
 import { CbsePage } from "@/components/cbse/CbsePage";
+import { CiePage } from "@/components/cie/CiePage";
+import { EyPage } from "@/components/ey/EyPage";
 
 /**
  * Landing pages: /<school>/<program>, e.g. /alwal/cbse or /gandipet/cie.
@@ -13,8 +15,8 @@ import { CbsePage } from "@/components/cbse/CbsePage";
  *
  * Each programme (curriculum) has its own design, shared by every school:
  *   cbse  src/components/cbse/CbsePage.tsx   (built)
- *   cie   Cambridge design, not built yet    → LpPlaceholder
- *   ey    Early Years design, not built yet  → LpPlaceholder
+ *   cie   src/components/cie/CiePage.tsx   (built)
+ *   ey    src/components/ey/EyPage.tsx     (built)
  *   ss    Senior Secondary, not built yet    → LpPlaceholder
  * The copy comes from src/content/pages/<school>/<program>.ts and the grades
  * from src/content/classes/<school>.ts.
@@ -29,7 +31,7 @@ export function generateStaticParams() {
 }
 
 /** Only programmes whose design is built are indexed; placeholder pages stay out of search. */
-const BUILT: Record<Page["program"]["slug"], boolean> = { cbse: true, cie: false, ey: false, ss: false };
+const BUILT: Record<Page["program"]["slug"], boolean> = { cbse: true, cie: true, ey: true, ss: false };
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { school, program } = await params;
@@ -57,7 +59,9 @@ function renderPage(page: Page) {
     case "cbse":
       return <CbsePage page={page} content={getContent(page.school.slug, "cbse")} />;
     case "cie":
+      return <CiePage page={page} content={getContent(page.school.slug, "cie")} />;
     case "ey":
+      return <EyPage page={page} content={getContent(page.school.slug, "ey")} />;
     case "ss":
       return <LpPlaceholder page={page} content={getContent(page.school.slug, page.program.slug)} />;
   }
@@ -68,5 +72,9 @@ export default async function LandingPage({ params }: { params: Params }) {
   const page = getPage(school, program);
   if (!page) notFound();
 
-  return <PageProvider page={{ school: page.school.slug, program: page.program.slug, curriculumIds: page.curriculumIds }}>{renderPage(page)}</PageProvider>;
+  return (
+    <PageProvider page={{ school: page.school.slug, program: page.program.slug, curriculumIds: page.curriculumIds, defaultCurriculumId: page.defaultCurriculumId }}>
+      {renderPage(page)}
+    </PageProvider>
+  );
 }

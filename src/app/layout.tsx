@@ -1,16 +1,33 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
-import { GTM_ID } from "@/lib/gtm";
+import { LpBootstrap } from "@/components/lp/LpBootstrap";
 import "./globals.css";
 
-// The Figma file uses Bricolage Grotesque for headings and Instrument Sans for
-// everything else. Instrument Sans is self-hosted through next/font; Bricolage
-// is embedded in src/app/fonts.css (see the note there).
+// The Figma file uses Bricolage Grotesque for headings, Instrument Sans for
+// everything else and Instrument Serif Italic for one accent, all self-hosted
+// through next/font. Bricolage is the full variable font (opsz, wdth, wght):
+// Figma sets it with automatic optical size, which draws large headings
+// narrower than a single pinned instance would.
+const bricolage = localFont({
+  src: "../fonts/bricolage-latin.woff2",
+  variable: "--font-bricolage",
+  weight: "200 800",
+  display: "swap",
+});
+
 const instrument = localFont({
   src: "../fonts/instrument-latin.woff2",
   variable: "--font-instrument",
   weight: "400 700",
+  display: "swap",
+});
+
+// Instrument Serif Italic: the accent in the CBSE hero heading ("not just for exams.").
+const serifItalic = localFont({
+  src: "../fonts/instrument-serif-italic-latin.woff2",
+  variable: "--font-serif-italic",
+  weight: "400",
+  style: "italic",
   display: "swap",
 });
 
@@ -23,24 +40,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${instrument.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${bricolage.variable} ${instrument.variable} ${serifItalic.variable} h-full antialiased`}>
       <body className="cbse-body flex min-h-full flex-col">
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-          />
-        </noscript>
+        {/* Each branch's GTM container is loaded by src/app/[school]/layout.tsx. */}
         {children}
+        {/* Once per visit: PGOS events + the location request (src/components/lp/LpBootstrap.tsx). */}
+        <LpBootstrap />
       </body>
-      {/* Google Tag Manager: loaded once for every route, after hydration. Events are pushed from src/lib/gtm.ts. */}
-      <Script id="gtm" strategy="afterInteractive">
-        {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
-      </Script>
     </html>
   );
 }

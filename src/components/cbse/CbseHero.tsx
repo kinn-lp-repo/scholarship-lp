@@ -1,33 +1,46 @@
-import type { CbseContent } from "@/content/types";
-import { CbseEnquiryForm } from "./CbseEnquiryForm";
+import { ArrowRight, Phone } from "lucide-react";
+import type { SectionProps } from "./CbsePage";
+import { hasPublicFile } from "@/lib/public-file";
+import { CbseHeroSlider } from "./CbseHeroSlider";
+import { CbseTrackedLink } from "./CbseTrackedLink";
 
-export function CbseHero({ content }: { content: CbseContent }) {
-  const { hero } = content;
+export function CbseHero({ content }: SectionProps) {
+  const { contact: CONTACT, hero: HERO } = content;
+  // Slides whose photo is not under /public yet show the design's placeholder.
+  const slides = HERO.slides.map((s) => ({ ...s, src: hasPublicFile(s.src) ? s.src : undefined }));
   return (
-    <section id="cbse-hero" className="cbse-hero relative">
-      {/* Mint block behind the form card (desktop frame only) */}
-      <div aria-hidden="true" className="cbse-hero__block absolute top-0 right-0 hidden h-[640px] w-[calc(50%-142px)] bg-cbse-mint-100 lg:block" />
+    <CbseHeroSlider slides={slides}>
+      <div className="cbse-hero__copy lg:max-w-[560px]">
+        <p className="cbse-hero__eyebrow flex min-h-[34px] items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-semibold leading-snug lg:inline-flex lg:h-[38px] lg:px-[19px] lg:text-[15px]">
+          <span aria-hidden="true" className="cbse-hero__eyebrow-dot h-2.5 w-2.5 shrink-0 rounded-full bg-cbse-gold" />
+          {HERO.eyebrow}
+        </p>
+        <h1 className="cbse-hero__title cbse-h1 mt-[26px] max-w-[300px] text-white lg:mt-[35px] lg:w-[600px] lg:max-w-none">
+          {HERO.titlePlain}
+          <span className="cbse-hero__title-accent cbse-serif text-[44px] leading-none text-cbse-gold lg:text-[72px]">{HERO.titleAccent}</span>
+        </h1>
+        <p className="cbse-hero__body mt-[26px] max-w-[540px] text-[17px] leading-[1.6] text-white/90 lg:mt-[18px] lg:max-w-[500px] lg:text-[20px] lg:leading-[1.55]">{HERO.body}</p>
 
-      <div className="cbse-container cbse-hero__inner relative grid gap-10 pt-10 pb-14 lg:grid-cols-[1fr_548px] lg:gap-14 lg:pt-[72px] lg:pb-[72px]">
-        <div className="cbse-hero__copy lg:pt-2.5">
-          <p className="cbse-hero__eyebrow cbse-eyebrow">{hero.eyebrow}</p>
-          <h1 className="cbse-hero__title cbse-h1 mt-7 max-w-[640px] lg:mt-9">{hero.title}</h1>
-          <p className="cbse-hero__body cbse-lead cbse-lead--hero mt-7 max-w-[660px] lg:mt-12">{hero.body}</p>
-
-          <dl className="cbse-hero__stats mt-9 grid grid-cols-3 gap-4 lg:mt-11 lg:max-w-[640px] lg:gap-6">
-            {hero.stats.map((stat) => (
-              <div key={stat.label} className="cbse-hero__stat border-l-2 border-cbse-gold pl-3 lg:pl-3.5">
-                <dt className="cbse-hero__stat-value cbse-display text-[22px] font-semibold leading-tight tracking-[-0.02em] text-cbse-ink lg:text-[28px]">{stat.value}</dt>
-                <dd className="cbse-hero__stat-label mt-1 text-[13px] leading-snug text-cbse-body lg:text-sm">{stat.label}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="cbse-hero__actions mt-7 flex flex-col gap-3 lg:mt-8 lg:flex-row">
+          <CbseTrackedLink track="apply" href="#cbse-enquire" className="cbse-hero__cta cbse-btn cbse-btn--gold">
+            {HERO.primary}
+            <ArrowRight className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+          </CbseTrackedLink>
+          <CbseTrackedLink track="phone" href={CONTACT.phoneHref} className="cbse-hero__call cbse-btn cbse-btn--ghost flex-row-reverse lg:flex-row">
+            {CONTACT.phoneDisplay}
+            <Phone className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          </CbseTrackedLink>
         </div>
 
-        <div id="cbse-enquire" className="cbse-hero__form">
-          <CbseEnquiryForm id="cbse-hero-form" source="hero" title={hero.form.title} subtitle={hero.form.subtitle} />
-        </div>
+        <dl className="cbse-hero__stats mt-7 flex gap-3 lg:mt-10 lg:gap-10">
+          {HERO.stats.map((stat) => (
+            <div key={stat.label} className="cbse-hero__stat flex-1 border-l-2 border-cbse-gold pl-2.5 lg:flex-none lg:pl-3.5">
+              <dt className="cbse-hero__stat-value cbse-display text-[20px] font-bold leading-[1.2] tracking-[-0.01em] lg:text-[28px] lg:leading-[1.25]">{stat.value}</dt>
+              <dd className="cbse-hero__stat-label mt-1 text-[11px] leading-[1.4] text-white/80 lg:mt-1.5 lg:text-[14px]">{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </section>
+    </CbseHeroSlider>
   );
 }
