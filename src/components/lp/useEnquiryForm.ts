@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
 import { FORM } from "@/content/form";
-import { classOptions, curriculumOptions } from "@/content/classes";
+import { classOptions, curriculumOptions, findClass } from "@/content/classes";
 import { PROGRAMS } from "@/content/programs";
 import { usePageInfo, type PageInfo } from "@/components/lp/PageProvider";
 import { TurnstileError, useTurnstile } from "@/components/lp/useTurnstile";
 import { getAttribution, getVisitorLocation, type VisitorLocation } from "@/lib/geo";
+import { inGradeRange, useGradeRange, type GradeRange } from "@/lib/gradeFilter";
 import { trackFormSubmitted } from "@/lib/gtm";
 
 /**
@@ -38,6 +39,43 @@ export const ORDER: FieldName[] = ["studentName", "parentName", "phone", "email"
  */
 const ENQUIRY_ENDPOINT = process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT || "/api/enquiry";
 
+/*
+ * Grade filter (?g=1to5, see src/lib/gradeFilter.ts): on top of the page's
+ * own programme range, the Grade dropdown keeps only grades in range, and a
+ * curriculum with no grade in range drops out. If the filter would leave a
+ * dropdown empty, it shows the page's usual options instead, so a bad link
+ * never blocks an enquiry.
+ */
+
+function narrow(options: Option[], range: GradeRange | null, keep: (o: Option) => boolean): Option[] {
+  if (!range) return options;
+  const kept = options.filter(keep);
+  return kept.length ? kept : options;
+}
+
+function inRange(page: PageInfo, classOption: Option, range: GradeRange | null): boolean {
+  return inGradeRange(findClass(page.school, Number(classOption.value))?.className ?? "", range);
+}
+
+function classesFor(page: PageInfo, curriculumId: string, range: GradeRange | null): Option[] {
+  if (!curriculumId) return [];
+  const all = classOptions(page.school, Number(curriculumId), PROGRAMS[page.program]);
+  return narrow(all, range, (o) => inRange(page, o, range));
+}
+
+function curriculaFor(page: PageInfo, range: GradeRange | null): Option[] {
+  const all = curriculumOptions(page.school, page.curriculumIds);
+  return narrow(all, range, (c) => classOptions(page.school, Number(c.value), PROGRAMS[page.program]).some((o) => inRange(page, o, range)));
+}
+
+/** The page's default curriculum, unless the grade filter rules it out and leaves a single other one. */
+function initialCurriculum(page: PageInfo, range: GradeRange | null): string {
+  const curricula = curriculaFor(page, range);
+  const preferred = page.defaultCurriculumId === null ? "" : String(page.defaultCurriculumId);
+  if (curricula.some((c) => c.value === preferred)) return preferred;
+  return curricula.length === 1 ? curricula[0].value : "";
+}
+
 /**
  * Blank form for a page. The curriculum starts on the page's default (its own
  * programme's curriculum at the branch); only Gandipet's pages, which offer
@@ -45,13 +83,13 @@ const ENQUIRY_ENDPOINT = process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT || "/api/enqui
  * type field: none of the branches has a residential facility (the branch's
  * CRM admission type goes with the lead server-side).
  */
-function initialValues(page: PageInfo): Values {
+function initialValues(page: PageInfo, range: GradeRange | null): Values {
   return {
     studentName: "",
     parentName: "",
     phone: "",
     email: "",
-    curriculumId: page.defaultCurriculumId === null ? "" : String(page.defaultCurriculumId),
+    curriculumId: initialCurriculum(page, range),
     classId: "",
     countryCode: FORM.countryCodes[0].code,
   };
@@ -112,14 +150,20 @@ const VERIFY_FAILED = "We could not verify your browser. Please try again, or ca
 export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; source: "hero" | "cta"; fields?: FieldName[] }) {
   const active = ORDER.filter((name) => fields.includes(name) || name === "curriculumId");
   const page = usePageInfo();
-  const program = PROGRAMS[page.program];
-  const curricula: Option[] = curriculumOptions(page.school, page.curriculumIds);
+  const gradeRange = useGradeRange();
+  const curricula = curriculaFor(page, gradeRange);
   /** The Curriculum select is shown only when there is a choice (Gandipet); single-curriculum pages pre-select it. */
   const showCurriculum = curricula.length > 1;
   const [status, setStatus] = useState<Status>("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [duplicate, setDuplicate] = useState(false);
-  const [values, setValues] = useState<Values>(() => initialValues(page));
+  const [values, setValues] = useState<Values>(() => initialValues(page, null));
+  // The grade filter is only known after hydration; re-apply the pre-selected curriculum once it arrives.
+  const [appliedRange, setAppliedRange] = useState<GradeRange | null>(null);
+  if (gradeRange !== appliedRange) {
+    setAppliedRange(gradeRange);
+    setValues((prev) => ({ ...prev, curriculumId: initialCurriculum(page, gradeRange), classId: "" }));
+  }
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [location, setLocation] = useState<VisitorLocation | null>(null);
@@ -130,7 +174,7 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
   const isIndia = values.countryCode === "+91";
   // The submit button stays disabled until every field is valid.
   const isComplete = active.every((name) => validateField(name, values) === "");
-  const classes: Option[] = values.curriculumId ? classOptions(page.school, Number(values.curriculumId), program) : [];
+  const classes = classesFor(page, values.curriculumId, gradeRange);
 
   // Optional visitor location: requested when the page is visited (LpBootstrap); every form on the page shares the answer and sends it in hidden fields.
   useEffect(() => {
@@ -221,7 +265,7 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Something went wrong");
       setDuplicate(Boolean(json.duplicate));
       setStatus("success");
-      setValues(initialValues(page));
+      setValues(initialValues(page, gradeRange));
       setErrors({});
       setTouched({});
     } catch (err) {
