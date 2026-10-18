@@ -23,7 +23,7 @@ export function EyDay({ content }: EyProps) {
         <div className="ey-day__grid mt-10 grid gap-12 lg:mt-[69px] lg:grid-cols-[505px_minmax(0,1fr)] lg:items-start lg:gap-x-[76px]">
           <div className="ey-day__media relative lg:-ml-1">
             <div className="ey-day__frame relative aspect-[358/300] overflow-hidden lg:aspect-[505/588] rounded-t-[252px] rounded-b-[40px] border-8 border-white bg-ey-photo shadow-ey-soft">
-              <EyPhoto image={d.photo} sizes="(min-width: 1024px) 505px, 100vw" />
+              <EyPhoto image={d.photo} sizes="(min-width: 1024px) 890px, 100vw" />
               <span className="ey-pill absolute bottom-[26px] left-5">{d.photoPill}</span>
             </div>
             <p className="ey-day__badge ey-display absolute -bottom-[14px] left-1/2 inline-flex h-11 -translate-x-1/2 items-center gap-2.5 rounded-full bg-white px-5 text-[14.5px] font-medium whitespace-nowrap text-ey-ink shadow-ey-soft">
@@ -40,8 +40,12 @@ export function EyDay({ content }: EyProps) {
                   <Icon className="h-5 w-5" strokeWidth={1.6} />
                 </span>
                 <div className="-mt-0.5">
-                  <p className="text-[11px] font-bold tracking-[0.04em] text-ey-ink uppercase">Step {i + 1}</p>
-                  <h3 className="ey-h3 mt-0.5">{title}</h3>
+                  {d.stepLabel !== "" && (
+                    <p className="text-[11px] font-bold tracking-[0.04em] text-ey-ink uppercase">
+                      {d.stepLabel ?? "Step"} {i + 1}
+                    </p>
+                  )}
+                  <h3 className={`ey-h3 ${d.stepLabel === "" ? "mt-2.5" : "mt-0.5"}`}>{title}</h3>
                   <p className="mt-0.5 text-[15px] leading-snug text-ey-body">{text}</p>
                 </div>
               </li>

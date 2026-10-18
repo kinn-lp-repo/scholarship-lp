@@ -33,7 +33,7 @@ export function CieHeading({ heading, as: Tag = "h2", className = "" }: { headin
   );
 }
 
-/** The branch logo (public/images/logos/<slug>.png); the school name as a wordmark while the file is missing. */
+/** The branch logo (public/images/logos/<slug>.svg); the school name as a wordmark while the file is missing. */
 export function CieLogo({ school, priority = false }: { school: School; priority?: boolean }) {
   return (
     <a href="#top" className="cie-logo inline-flex shrink-0 items-center" aria-label={school.name}>
@@ -44,23 +44,13 @@ export function CieLogo({ school, priority = false }: { school: School; priority
           width={school.logo.width}
           height={school.logo.height}
           priority={priority}
-          className="cie-logo__img h-auto max-h-[34px] w-auto max-w-[170px] object-contain object-left sm:max-w-[220px] lg:max-h-[46px] lg:max-w-[260px]"
+          // A fixed height and the declared ratio: the SVG logos carry only a viewBox, so with h-auto/w-auto they collapsed to 0×0.
+          style={{ aspectRatio: `${school.logo.width} / ${school.logo.height}` }}
+          className="cie-logo__img h-10 w-auto max-w-[250px] object-contain object-left sm:max-w-[280px] lg:h-[54px] lg:max-w-[330px]"
         />
       ) : (
         <span className="cie-logo__wordmark cie-display text-lg leading-tight font-extrabold tracking-[-0.02em] text-cie-teal lg:text-xl">{school.name}</span>
       )}
     </a>
-  );
-}
-
-export function CieStars({ className = "" }: { className?: string }) {
-  return (
-    <span className={`cie-stars inline-flex gap-[3px] text-cie-yellow ${className}`} aria-hidden="true">
-      {Array.from({ length: 5 }, (_, i) => (
-        <svg key={i} viewBox="0 0 20 20" className="cie-stars__star h-full w-auto fill-current">
-          <path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z" />
-        </svg>
-      ))}
-    </span>
   );
 }

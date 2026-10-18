@@ -9,9 +9,10 @@ export function EyWhy({ content }: EyProps) {
   return (
     <section id="ey-why" className="ey-why bg-ey-cream py-16 lg:pt-[113px] lg:pb-[123px]">
       <div className="ey-container grid gap-10 lg:grid-cols-[477px_minmax(0,1fr)] lg:gap-x-[60px]">
-        <div className="ey-why__media relative order-1 lg:-ml-1 lg:mt-[10px]">
+        {/* Desktop: the photo stays pinned below the sticky navbar (86px + gap) while the cards scroll past, until the section ends. */}
+        <div className="ey-why__media relative order-1 lg:sticky lg:top-[110px] lg:-ml-1 lg:mt-[10px] lg:self-start">
           <div className="ey-why__frame relative aspect-[358/300] overflow-hidden lg:aspect-[477/568] rounded-[40px] rounded-tr-[200px] border-8 border-white bg-ey-photo shadow-ey-soft">
-            <EyPhoto image={w.photo} sizes="(min-width: 1024px) 477px, 100vw" />
+            <EyPhoto image={w.photo} sizes="(min-width: 1024px) 860px, 100vw" />
             <span className="ey-pill absolute bottom-5 left-5">{w.photoPill}</span>
           </div>
           <Doodle name="leaf" className="absolute top-[82%] -right-1 h-[50px] w-[50px]" />

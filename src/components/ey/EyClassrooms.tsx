@@ -3,6 +3,19 @@ import { Doodle } from "./EyDoodles";
 import { EyEyebrow, EyHeadingText, EyPhoto } from "./EyShared";
 
 /*
+ * Width each photo is drawn at, for the browser to pick a sharp enough file.
+ * Landscape photos fill tall tiles by cropping, so they are drawn wider than
+ * the tile: about 1.5 × the tile's height.
+ */
+const TILE_SIZES = [
+  "(min-width: 1024px) 1040px, 100vw",
+  "(min-width: 1024px) 344px, 75vw",
+  "(min-width: 1024px) 344px, 75vw",
+  "(min-width: 1024px) 680px, 75vw",
+  "(min-width: 1024px) 680px, 75vw",
+];
+
+/*
  * Five photos as in the 1440 frame: a tall one on the left (big bottom-left
  * curve), two short ones on top right, two tall ones below (the last with a
  * big bottom-right curve).
@@ -30,8 +43,9 @@ export function EyClassrooms({ content }: EyProps) {
         <ul className="ey-classrooms__grid mt-8 grid grid-cols-2 gap-4 lg:mt-[57px] lg:grid-cols-[447px_344px_344px] lg:gap-x-4 lg:gap-y-4">
           {c.photos.map((photo, i) => (
             <li key={photo.label} className={`ey-classroom ey-frame ${SHAPES[i]}`}>
-              <EyPhoto image={photo} sizes="(min-width: 1024px) 447px, 50vw" />
-              <span className="ey-pill absolute bottom-[18px] left-[18px]">{photo.label}</span>
+              <EyPhoto image={photo} sizes={TILE_SIZES[i]} />
+              {/* The first photo's big bottom-left curve would clip a pill on the left, so its pill sits on the right. */}
+              <span className={`ey-pill absolute bottom-[18px] ${i === 0 ? "right-[18px]" : "left-[18px]"}`}>{photo.label}</span>
             </li>
           ))}
         </ul>

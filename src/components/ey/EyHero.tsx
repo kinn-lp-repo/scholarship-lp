@@ -2,7 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import type { EyProps } from "./EyPage";
 import { Doodle } from "./EyDoodles";
 import { EyEnquiryForm } from "./EyEnquiryForm";
-import { EyPhoto, EyStars, TONES, TONE_INK } from "./EyShared";
+import { EyPhoto, TONES, TONE_INK } from "./EyShared";
 
 export function EyHero({ content }: EyProps) {
   const { hero, form } = content;
@@ -22,15 +22,8 @@ export function EyHero({ content }: EyProps) {
             <p className="ey-hero__body ey-lead mt-4 lg:mt-[17px] lg:max-w-[540px] lg:text-[19px]">{hero.body}</p>
 
             <dl className="ey-hero__stats mt-6 flex flex-wrap items-center gap-y-3 lg:mt-[33px] lg:flex-nowrap lg:whitespace-nowrap">
-              <div className="flex items-center gap-2 pr-4 max-lg:basis-full lg:pr-[19px]">
-                <dt className="ey-display text-[20px] font-semibold text-ey-ink lg:text-[22px]">{hero.rating.value}</dt>
-                <dd className="flex items-center gap-2">
-                  <EyStars className="h-3" />
-                  <span className="text-[13px] text-ey-body lg:text-[14px]">{hero.rating.text}</span>
-                </dd>
-              </div>
               {hero.stats.map((s, i) => (
-                <div key={s.label} className={`flex items-center gap-2 border-l border-ey-line px-4 lg:px-[19px] ${i === 0 ? "max-lg:basis-auto max-lg:border-l-0 max-lg:pl-0" : ""}`}>
+                <div key={s.label} className={`flex items-center gap-2 px-4 lg:px-[19px] ${i === 0 ? "pl-0 lg:pl-0" : "border-l border-ey-line"}`}>
                   <dt className="ey-display text-[20px] font-semibold text-ey-ink lg:text-[22px]">{s.value}</dt>
                   <dd className="text-[13px] text-ey-body lg:text-[14px]">{s.label}</dd>
                 </div>
@@ -51,7 +44,7 @@ export function EyHero({ content }: EyProps) {
             <Doodle name="sun" className="absolute -top-[62px] right-[10px] h-[70px] w-[70px] lg:right-[20px] lg:h-[88px] lg:w-[88px]" />
             <div className="ey-hero__visual relative lg:flex lg:min-h-[440px] lg:flex-1 lg:flex-col">
               <div className="ey-hero__frame relative aspect-[358/346] overflow-hidden lg:aspect-auto lg:flex-1 rounded-t-[259px] rounded-b-[40px] border-8 border-white bg-ey-photo shadow-ey-soft">
-                <EyPhoto image={hero.photo} sizes="(min-width: 1024px) 518px, 100vw" priority />
+                <EyPhoto image={hero.photo} sizes="(min-width: 1024px) 900px, 100vw" priority />
                 <span className="ey-pill absolute right-6 bottom-6 hidden lg:inline-flex">{hero.photoPill}</span>
               </div>
               <p className="ey-hero__age ey-display absolute top-[10%] -right-1 inline-flex h-[50px] items-center rounded-full bg-ey-badge px-[18px] text-[19px] font-semibold text-ey-brown shadow-ey-soft lg:top-[63px] lg:-right-[4px]">

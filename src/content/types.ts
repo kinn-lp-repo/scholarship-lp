@@ -44,10 +44,13 @@ export type CbseProgramme = {
 /**
  * Copy for the CBSE design (Figma "Landing Pages - DPS & PGOS - 1-10 CBSE/
  * Cambridge", nodes 6-2 desktop and 6-1669 mobile). Both frames share copy and
- * section order. `competitive` and `boarding` are optional sections: leave them
- * out for a branch that does not offer them.
+ * section order. `competitive`, `testimonials` and `boarding` are optional
+ * sections: leave them out for a branch that does not offer them (or, for
+ * testimonials, has no approved parent reviews yet).
  */
 export type CbseContent = {
+  /** Page title and meta description; without it the page uses the default built in src/content/programs.ts. */
+  meta?: { title: string; description: string };
   contact: ContactContent & { whatsappHref: string };
   nav: { enquire: string };
   hero: {
@@ -102,12 +105,12 @@ export type CbseContent = {
     caption: string;
     title: string;
     rows: { label: string; text: string }[];
-    students: { name: string; sub: string; score: string }[];
+    /** Five student scorecards under the rows. Leave out (or empty) to hide the row until names and scores are confirmed. */
+    students?: { name: string; sub: string; score: string }[];
   };
-  testimonials: {
+  testimonials?: {
     featured: { quote: string; name: string; meta: string };
     video: { poster: string; alt: string; caption: string };
-    rating: { value: string; source: string };
     more: { quote: string; by: string }[];
   };
   boarding?: {
@@ -149,6 +152,22 @@ export type CieProgramme = {
   ideal: string;
 };
 
+/** A stretch of the journey road outside the three Cambridge stages, with its own stops. */
+export type JourneyExtraStage = {
+  title: string;
+  /** Shown beside the ages in the phone list, e.g. "Nursery to UKG". */
+  pill: string;
+  ages: string;
+  legend: string;
+  milestone: string;
+  icon: LucideIcon;
+  /** The hover card on the desktop road: a line of text and a round photo. */
+  text: string;
+  photo: CieImage;
+  /** One stop per class: `key` is unique on the road, `label` fits in the circle ("LKG", "11"), `name` is read out and shown when picked ("LKG", "Grade 11"). */
+  stops: { key: string; label: string; name: string }[];
+};
+
 export type CieContent = {
   contact: ContactContent & { whatsappHref: string };
   nav: {
@@ -167,7 +186,6 @@ export type CieContent = {
     stats: Stat[];
     photo: CieImage;
     photoBadge: string;
-    rating: { title: string; text: string; avatars: CieImage[] };
     visit: { title: string; text: string; slots: string[]; cta: string };
     form: { title: string; subtitle: string; note: string };
   };
@@ -195,8 +213,12 @@ export type CieContent = {
     }[];
     /** Flags at the end of each stage (two Checkpoints, then IGCSE exams). */
     flags: [string, string, string];
-    start: { label: string; value: string };
-    end: { label: string; value: string };
+    /** Labels at the two ends of the road. Left out on the Early Years pages. */
+    start?: { label: string; value: string };
+    end?: { label: string; value: string };
+    /** Extra stops before Grade 1 (the branch's Early Years classes) and after Grade 10 (Grades 11 and 12). Early Years pages only. */
+    before?: JourneyExtraStage;
+    after?: JourneyExtraStage;
     legend: { flags: string; stops: string };
     /** `text` shows until a grade is picked on the road. */
     join: { title: string; text: string };
@@ -244,7 +266,6 @@ export type CieContent = {
     photo: CieImage;
     /** Optional link for the play button (e.g. a YouTube video). Without it the button is decorative. */
     videoHref?: string;
-    rating: { value: string; text: string };
   };
   /** Boarding. Leave out for a branch without a residential facility. */
   boarding?: CieHeading & {
@@ -269,7 +290,12 @@ export type CieContent = {
 /* ---- Early Years design --------------------------------------------------- */
 
 /** A photo under /public. A missing file shows the design's grey placeholder with an image icon. */
-export type EyImage = { src: string; alt: string };
+export type EyImage = {
+  src: string;
+  alt: string;
+  /** Which part of the photo to keep when it is cropped to its frame (CSS object-position, e.g. "right center"). Default: centre. */
+  position?: string;
+};
 
 /** Heading with a green (or blue) second half, e.g. "Loved by" + "parents". */
 export type EyHeading = { title: string; accent: string };
@@ -281,6 +307,8 @@ export type EyHeading = { title: string; accent: string };
  * position. Built per school by src/content/template-ey.ts.
  */
 export type EyContent = {
+  /** Page title and meta description; without it the page uses the default built in src/content/programs.ts. */
+  meta?: { title: string; description: string };
   contact: ContactContent;
   nav: { links: { label: string; href: string }[]; cta: string };
   hero: {
@@ -289,7 +317,6 @@ export type EyContent = {
     title: [string, string];
     accent: string;
     body: string;
-    rating: { value: string; text: string };
     stats: Stat[];
     form: { title: string; subtitle: string; button: string; note: string };
     photo: EyImage;
@@ -305,6 +332,8 @@ export type EyContent = {
     /** 3 cards: Nursery, LKG, UKG. */
     cards: { name: string; age: string; tagline: string; points: string[] }[];
   };
+  /** "The Cambridge pathway" after "Our programmes" (for now the /cie page's copy on every branch). Leave out to hide it. */
+  pathway?: CieContent["journey"];
   why: EyHeading & {
     eyebrow: string;
     body: string;
@@ -319,6 +348,8 @@ export type EyContent = {
     photo: EyImage;
     photoPill: string;
     badge: string;
+    /** Label above each step, numbered ("Step 1"). An empty string hides it, for steps that are not a sequence. */
+    stepLabel?: string;
     /** 6 steps. */
     steps: { icon: LucideIcon; title: string; text: string }[];
     teach: { title: string; cards: { icon: LucideIcon; title: string; text: string }[] };
@@ -334,9 +365,8 @@ export type EyContent = {
   parents: EyHeading & {
     eyebrow: string;
     body: string;
-    rating: { value: string; text: string };
-    /** 3 video testimonials. */
-    cards: { poster: EyImage; videoHref?: string; quote: string; name: string; meta: string }[];
+    /** Parent voices, text only, shown as a carousel (at least 5): quote, parent's name, and their child's class (`meta`). */
+    cards: { quote: string; name: string; meta: string }[];
   };
   classrooms: EyHeading & {
     eyebrow: string;

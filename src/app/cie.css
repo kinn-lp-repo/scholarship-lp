@@ -260,6 +260,16 @@ button.cie-grade[aria-pressed="true"] {
   translate: 0 0;
 }
 
+/* The extra stretches on the Early Years pages: Early Years classes before Grade 1, Grades 11 and 12 after Grade 10. */
+.cie-journey__canvas:has(.cie-grade[data-stage="before"]:is(:hover, :focus-visible, [aria-pressed="true"])) [data-stage-card="before"],
+.cie-journey__canvas:has(.cie-journey__card--float[data-stage-card="before"]:hover) [data-stage-card="before"],
+.cie-journey__canvas:has(.cie-grade[data-stage="after"]:is(:hover, :focus-visible, [aria-pressed="true"])) [data-stage-card="after"],
+.cie-journey__canvas:has(.cie-journey__card--float[data-stage-card="after"]:hover) [data-stage-card="after"] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cie-journey__card--float,
   .cie-road__connector {

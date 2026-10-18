@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { MapPin } from "lucide-react";
 
-/** Plain data per stage (no icons), so a server component can pass it. */
-export type PickerStage = { title: string; ages: string; grades: number[]; milestone: string };
+/** Plain data per stage (no icons), so a server component can pass it. Each stop has the key of its `data-grade` element and the name shown when it is picked. */
+export type PickerStage = { title: string; ages: string; milestone: string; stops: { key: string; name: string }[] };
 
 type Props = {
   stages: PickerStage[];
@@ -19,7 +19,7 @@ type Props = {
  * next milestone in the "Where does my child join?" card.
  */
 export function CieGradePicker({ stages, join, children }: Props) {
-  const [grade, setGrade] = useState<number | null>(null);
+  const [grade, setGrade] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
 
   // Visitors who prefer reduced motion get the bus parked at grade 1 (the road's SMIL animation is paused).
@@ -34,13 +34,13 @@ export function CieGradePicker({ stages, join, children }: Props) {
   // Mark the picked grade (on the road and in the list) for styling and assistive tech.
   useEffect(() => {
     root.current?.querySelectorAll<HTMLElement | SVGElement>("[data-grade]").forEach((el) => {
-      el.setAttribute("aria-pressed", String(Number(el.getAttribute("data-grade")) === grade));
+      el.setAttribute("aria-pressed", String(el.getAttribute("data-grade") === grade));
     });
   }, [grade]);
 
   const pick = (target: EventTarget) => {
     const el = (target as Element).closest?.("[data-grade]");
-    if (el) setGrade(Number(el.getAttribute("data-grade")));
+    if (el) setGrade(el.getAttribute("data-grade"));
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if ((e.key === "Enter" || e.key === " ") && (e.target as Element).closest?.("[data-grade]")) {
@@ -49,7 +49,8 @@ export function CieGradePicker({ stages, join, children }: Props) {
     }
   };
 
-  const stage = grade ? stages.find((s) => s.grades.includes(grade)) : undefined;
+  const stage = grade ? stages.find((s) => s.stops.some((st) => st.key === grade)) : undefined;
+  const picked = stage?.stops.find((st) => st.key === grade);
 
   return (
     <div ref={root} className="cie-grade-picker" onClick={(e: MouseEvent) => pick(e.target)} onKeyDown={onKeyDown}>
@@ -60,7 +61,7 @@ export function CieGradePicker({ stages, join, children }: Props) {
         </span>
         <div aria-live="polite">
           <p className="cie-journey__join-title cie-display text-[17px] leading-tight font-bold tracking-[-0.02em] text-cie-ink lg:text-[18px]">
-            {stage && grade ? `Grade ${grade}: ${stage.title}` : join.title}
+            {stage && picked ? `${picked.name}: ${stage.title}` : join.title}
           </p>
           <p className="cie-journey__join-text mt-1 text-[14.5px] leading-snug text-cie-body lg:text-[14px]">
             {stage ? `${stage.ages}. Next milestone: ${stage.milestone}.` : join.text}

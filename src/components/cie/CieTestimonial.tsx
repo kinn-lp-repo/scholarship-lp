@@ -1,6 +1,6 @@
 import { CirclePlay } from "lucide-react";
 import type { CieContent } from "@/content/types";
-import { CieEyebrow, CiePhoto, CieStars } from "./CieShared";
+import { CieEyebrow, CiePhoto } from "./CieShared";
 
 export function CieTestimonial({ content }: { content: CieContent }) {
   const { testimonial } = content;
@@ -33,13 +33,6 @@ export function CieTestimonial({ content }: { content: CieContent }) {
           <p className="cie-testimonial__by mt-5 text-[16px] text-cie-body lg:mt-[22px] lg:text-[17px]">
             <span className="font-bold text-cie-ink">{testimonial.name}</span> · {testimonial.meta}
           </p>
-          <div className="cie-testimonial__rating mt-6 inline-flex items-center gap-4 rounded-[20px] bg-white py-4 pr-7 pl-6 shadow-cie-soft lg:mt-[32px]">
-            <span className="cie-display text-[40px] leading-none font-extrabold tracking-[-0.05em] text-cie-ink">{testimonial.rating.value}</span>
-            <span>
-              <CieStars className="h-[14px]" />
-              <span className="mt-1 block text-[13.5px] font-semibold text-cie-body">{testimonial.rating.text}</span>
-            </span>
-          </div>
         </div>
       </div>
     </section>

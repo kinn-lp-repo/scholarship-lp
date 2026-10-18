@@ -30,9 +30,9 @@ type Props = {
   submitInGrid?: boolean;
 };
 
-function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
+function Field({ id, label, error, hint, className = "", children }: { id: string; label: string; error?: string; hint?: string; className?: string; children: ReactNode }) {
   return (
-    <div className={`cbse-form__field ${error ? "cbse-form__field--invalid" : ""}`}>
+    <div className={`cbse-form__field ${error ? "cbse-form__field--invalid" : ""} ${className}`}>
       <label htmlFor={id} className="cbse-label">
         {label}
       </label>
@@ -51,10 +51,10 @@ function Field({ id, label, error, hint, children }: { id: string; label: string
   );
 }
 
-/** A select with a single fixed value, mirroring the design; not submitted with the lead. */
+/** A select with a single fixed value, mirroring the design; not submitted with the lead. Desktop only: hidden on phones and tablets. */
 function FixedSelect({ id, label, value, icon: Icon }: { id: string; label: string; value: string; icon: LucideIcon }) {
   return (
-    <Field id={id} label={label}>
+    <Field id={id} label={label} className="max-lg:hidden">
       <div className="cbse-field">
         <Icon className="cbse-field__icon" strokeWidth={1.75} aria-hidden="true" />
         <select id={id} defaultValue={value} className="cbse-input cbse-input--select">

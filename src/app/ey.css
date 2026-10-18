@@ -208,3 +208,42 @@
 .ey-mbar__item--book {
   @apply bg-ey-green text-white;
 }
+
+/*
+ * "The Cambridge pathway" on the Early Years pages (EyPathway) is the /cie
+ * page's section. Inside `.ey-pathway` its Cambridge colours and fonts are
+ * mapped to the Early Years palette, so the road, grades and cards match the
+ * rest of the page without a second copy of the section.
+ */
+.ey-pathway {
+  --font-cie-display: var(--font-ey-display);
+  --font-cie-text: var(--font-ey-text);
+  --color-cie-ink: var(--color-ey-ink);
+  --color-cie-teal: var(--color-ey-green);
+  --color-cie-body: var(--color-ey-body);
+  --color-cie-muted: #8a948f;
+  --color-cie-red: #ef7d74;
+  --color-cie-red-dark: #e0645b;
+  --color-cie-line: var(--color-ey-line);
+  --color-cie-mint-50: #eef8f2;
+  --color-cie-mint-100: #d6f4e2;
+  --color-cie-mint-200: #c4ecd4; /* first stage of the road */
+  --color-cie-mint-300: var(--color-ey-mint); /* second stage */
+  --color-cie-mint-400: #6fcf98; /* stops, trees */
+  --color-cie-aqua: #3fb57a;
+  --color-cie-aqua-600: var(--color-ey-green);
+  --color-cie-yellow: #ffbe3d;
+  --color-cie-yellow-200: var(--color-ey-yellow); /* third stage */
+  --color-cie-yellow-600: #e0a52a;
+  --color-cie-cream: var(--color-ey-cream);
+  --color-cie-gold: var(--color-ey-brown);
+  --color-cie-sky: #d9eafc;
+  --color-cie-sky-ink: var(--color-ey-blue);
+  --color-cie-blush: #fde3df;
+  --color-cie-salmon: #f08c85;
+  --shadow-cie-card: var(--shadow-ey-card);
+  --shadow-cie-soft: var(--shadow-ey-soft);
+  --shadow-cie-pill: 0 6px 18px -8px rgb(35 48 42 / 0.2);
+  font-family: var(--font-ey-text);
+  color: var(--color-ey-ink);
+}

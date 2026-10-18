@@ -11,13 +11,13 @@ const YEAR = "2027–28";
 
 export function buildPlaceholderContent(page: Page): PlaceholderContent {
   const { school, program } = page;
-  const affiliation = program.slug === "cie" ? "Cambridge International School" : `CBSE Affiliation No. ${school.affiliationNo ?? "[XXXXXXX]"}`;
+  const affiliation = program.slug === "cie" ? "Cambridge International School" : school.affiliationNo ? `CBSE Affiliation No. ${school.affiliationNo}` : "";
   return {
     contact: { ...school.contact },
     eyebrow: `${program.name} admissions open for ${YEAR}, ${program.gradesLabel}`,
     title: `${program.name} at ${school.name}`,
     note: "This landing page is under development. The enquiry form below is live and already limited to this programme's curriculum and grades.",
     form: { title: "Book your child's seat", subtitle: "Share a few details and our admissions team will call you back." },
-    footer: { text: `${affiliation}. © 2026 ${school.name}.` },
+    footer: { text: `${affiliation ? `${affiliation}. ` : ""}© 2026 ${school.name}.` },
   };
 }

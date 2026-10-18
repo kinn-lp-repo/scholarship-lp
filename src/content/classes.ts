@@ -46,6 +46,13 @@ export type BranchClasses = {
   branchId: number;
   /** false → the ids below are placeholders, not the CRM's. */
   verified: boolean;
+  /**
+   * Where this branch's leads go. "digitalcaampus" (default): the DigitalCaampus
+   * lead API, with the CRM ids below. "webhook": the branch's own lead webhook
+   * (LEAD_WEBHOOK_URL_<SCHOOL>), which takes curriculum and class by name, so
+   * the ids below are only used inside this site.
+   */
+  delivery?: "digitalcaampus" | "webhook";
   /** CRM admission type sent with every lead (1 = Non-Residential; no Pallavi branch has a hostel). */
   admissionTypeId: number;
   curricula: Curriculum[];
@@ -96,12 +103,13 @@ export function gradeNumber(className: string) {
   return 0;
 }
 
-/** The CRM names Early Years classes differently per branch; 1 = Nursery, 2 = LKG/PP1, 3 = UKG/PP2, 0 = not Early Years. */
-const EY_STAGE: Record<string, number> = { NUR: 1, "EY - 1": 1, LKG: 2, PP1: 2, "EY - 2": 2, UKG: 3, PP2: 3, "EY - 3": 3 };
+/** The CRM names Early Years classes differently per branch; 1 = Play Group, 2 = Nursery/EY-1, 3 = LKG/PP1/EY-2, 4 = UKG/PP2/EY-3, 0 = not Early Years. */
+const EY_STAGE: Record<string, number> = { PG: 1, NUR: 2, "EY - 1": 2, LKG: 3, PP1: 3, "EY - 2": 3, UKG: 4, PP2: 4, "EY - 3": 4 };
 export const eyStage = (className: string) => EY_STAGE[className] ?? 0;
 
 /** Dropdown label per Early Years class name: the branch's own term, with the familiar one alongside. */
 const EY_LABEL: Record<string, string> = {
+  PG: "Play Group",
   NUR: "Nursery",
   LKG: "LKG",
   UKG: "UKG",
@@ -139,7 +147,7 @@ function classSortKey(className: string) {
 /** The branch's curricula that have at least one grade this programme offers, in the branch's order. */
 export function pageCurricula(school: SchoolSlug, program: Pick<Program, "curriculumKinds" | "includesClass">): Curriculum[] {
   const rows = CLASSES[school];
-  return BRANCH_CLASSES[school].curricula.filter((c) => program.curriculumKinds.includes(c.kind) && rows.some((r) => r.curriculumId === c.id && program.includesClass(r.className)));
+  return BRANCH_CLASSES[school].curricula.filter((c) => program.curriculumKinds.includes(c.kind) && rows.some((r) => r.curriculumId === c.id && program.includesClass(r.className, r.kind)));
 }
 
 /** Options for the Curriculum select, labelled with the CRM's curriculum names at this branch. */
@@ -154,7 +162,7 @@ export function curriculumOptions(school: SchoolSlug, ids: readonly number[]) {
 /** Grades for one curriculum at one branch, limited to the landing page's programme. */
 export function classOptions(school: SchoolSlug, curriculumId: number, program: Pick<Program, "includesClass">) {
   return CLASSES[school]
-    .filter((c) => c.curriculumId === curriculumId && program.includesClass(c.className))
+    .filter((c) => c.curriculumId === curriculumId && program.includesClass(c.className, c.kind))
     .sort((a, b) => classSortKey(a.className) - classSortKey(b.className))
     .map((c) => ({ value: String(c.id), label: classLabel(c.className) }));
 }

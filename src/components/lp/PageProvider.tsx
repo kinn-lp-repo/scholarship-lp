@@ -25,6 +25,11 @@ export function PageProvider({ page, children }: { page: PageInfo; children: Rea
   return <PageContext.Provider value={page}>{children}</PageContext.Provider>;
 }
 
+/** The current page, or null outside a landing page. */
+export function useOptionalPageInfo(): PageInfo | null {
+  return useContext(PageContext);
+}
+
 export function usePageInfo(): PageInfo {
   const info = useContext(PageContext);
   if (!info) throw new Error("usePageInfo must be used inside a PageProvider");

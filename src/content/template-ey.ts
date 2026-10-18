@@ -8,11 +8,14 @@
  * for the Pallavi Group; here each page carries its school's name, area,
  * logo and contact details, and its form is fixed to that campus. Group facts
  * (since 1994, 30+ years, 25+ schools, the campus list) stay as in the design;
- * the per-school rating is a [bracketed] placeholder. Override any section in
+ * the design's Google rating is left out. Override any section in
  * the school's page file (src/content/pages/<school>/ey.ts).
  *
- * Photos are looked up under /public/images/<school>/ey/; a missing file shows
- * the design's grey placeholder instead.
+ * Photos live in /public/images/ey/ (web-sized copies of public/images/photos),
+ * see EY_PHOTOS. The original shoot (uniforms, campus) is Gandipet's and is
+ * used on /gandipet/ey only; every other branch uses the five photos added in
+ * October 2026, chosen in sectionPhotos() and in each page's classroom deck.
+ * A missing file shows the design's grey placeholder instead.
  */
 import {
   BookOpen,
@@ -26,20 +29,175 @@ import {
   Lock,
   Music,
   Phone,
+  Puzzle,
+  School,
   Star,
   Users,
 } from "lucide-react";
 import type { Page } from "./programs";
-import type { EyContent } from "./types";
+import type { EyContent, EyImage } from "./types";
+import { CIE_JOURNEY } from "./template-cie";
+import { BRANCH_CLASSES, classLabel, eyStage } from "./classes";
+import type { SchoolSlug } from "./schools";
+
+/** Short label for an Early Years class in a road stop ("NUR", "LKG", "EY-1"). */
+const shortEyLabel = (className: string) => className.replace(/\s+/g, "");
+
+/**
+ * The branch's Early Years classes, from its class master (the same classes
+ * as the form's dropdown), one per stage in order: NUR/LKG/UKG at most PMS
+ * branches, EY-1/EY-2/EY-3 at Gandipet, PP1/PP2 at Saroornagar.
+ */
+function eyStops(school: SchoolSlug) {
+  const seen = new Set<number>();
+  return BRANCH_CLASSES[school].rows
+    .map(([, , className]) => className)
+    .filter((c) => eyStage(c) > 0)
+    .sort((a, b) => eyStage(a) - eyStage(b))
+    .filter((c) => !seen.has(eyStage(c)) && seen.add(eyStage(c)))
+    .map((c) => ({ key: `ey-${eyStage(c)}`, label: shortEyLabel(c), name: classLabel(c) }));
+}
+
+/**
+ * "The Cambridge pathway" on an Early Years page: the /cie page's road, with
+ * the branch's Early Years classes before Grade 1 and Grades 11 and 12 after
+ * Grade 10, and without the "Before" / "Next" labels at the ends.
+ *
+ * IGCSE appears only where the branch runs Cambridge (today Gandipet). Every
+ * other branch shows Grades 9 and 10 as "Secondary" with board exams, and the
+ * road leads to Senior Secondary instead of IGCSE.
+ *
+ * Hidden on every Early Years page for now (2026-10-16): see SHOW_PATHWAY.
+ */
+const SHOW_PATHWAY = false;
+
+function eyPathway(school: SchoolSlug): EyContent["pathway"] {
+  const stops = eyStops(school);
+  const { start: _start, end: _end, ...cambridge } = CIE_JOURNEY;
+  void _start;
+  void _end;
+  const runsCambridge = BRANCH_CLASSES[school].curricula.some((c) => c.kind === "cie");
+  const journey: typeof cambridge = runsCambridge
+    ? cambridge
+    : {
+        ...cambridge,
+        accent: "Grade 1 to Senior Secondary",
+        stages: [
+          cambridge.stages[0],
+          cambridge.stages[1],
+          {
+            ...cambridge.stages[2],
+            title: "Secondary",
+            text: "Deeper subjects and preparation for the Grade 10 board exams.",
+            legend: "Secondary",
+            milestone: "Board exams in Grade 10",
+          },
+        ],
+        flags: [cambridge.flags[0], cambridge.flags[1], "Board exams"],
+        legend: { ...cambridge.legend, flags: "Checkpoint and board exam milestones" },
+      };
+  return {
+    ...journey,
+    before: {
+      title: "Early Years",
+      pill: stops.length > 1 ? `${stops[0].label}–${stops[stops.length - 1].label}` : (stops[0]?.label ?? "Early Years"),
+      ages: "Ages 3–6",
+      legend: "Early Years",
+      milestone: "Ready for Grade 1",
+      icon: Puzzle,
+      text: "Learning through play, first letters and numbers, ready for Grade 1.",
+      photo: sectionPhotos(school).hero,
+      stops,
+    },
+    after: {
+      title: "Senior Secondary",
+      pill: "Grades 11–12",
+      ages: "Ages 16–18",
+      legend: "Senior Secondary",
+      milestone: "Board exams in Grade 12",
+      icon: School,
+      text: "Streams, deeper subjects and preparation for the Grade 12 board exams.",
+      photo: { src: "/images/cie/stage-3.jpg", alt: "Students studying together" },
+      stops: [
+        { key: "11", label: "11", name: "Grade 11" },
+        { key: "12", label: "12", name: "Grade 12" },
+      ],
+    },
+  };
+}
 
 const YEAR = "2027–28";
+
+/** The group's Early Years photos (public/images/ey/), by what they show. */
+export const EY_PHOTOS = {
+  joyfulLearning: "/images/ey/joyful-learning.jpg", // boy with bead strings, arms up (portrait)
+  puppetPlay: "/images/ey/puppet-play.jpg", // girl playing with a puppet (portrait)
+  circleTime: "/images/ey/circle-time.jpg", // teacher reading to a group
+  teacherWriting: "/images/ey/teacher-writing.jpeg", // teacher helping a girl write
+  teacherPictureCard: "/images/ey/teacher-picture-card.jpg", // teacher showing a picture card
+  classroomBlocks: "/images/ey/classroom-blocks.jpg", // boys building at a classroom table
+  artDrawing: "/images/ey/art-drawing.jpg", // children drawing at a table
+  blocksPlay: "/images/ey/blocks-play.jpg", // girls with building blocks
+  beadsPlay: "/images/ey/beads-play.jpg", // children threading beads on a play mat
+  readingCorner: "/images/ey/reading-corner.jpg", // children reading by the bookshelves
+  storyReading: "/images/ey/story-reading.jpg", // girl reading a storybook
+  tricycles: "/images/ey/tricycles.jpg", // children riding tricycles
+  sensorySand: "/images/ey/sensory-sand.jpeg", // girls at the sand tray
+  // October 2026 additions (public/images/photos, saved for the web here)
+  sortingAndBuilding: "/images/ey/sorting-and-building.jpg", // three children sorting and building with blocks (portrait)
+  girlWoodenBlocks: "/images/ey/girl-wooden-blocks.jpg", // a girl building with wooden blocks (portrait)
+  learningTogether: "/images/ey/learning-together.jpg", // a teacher with two children at a table (portrait)
+  warmClassroomMoment: "/images/ey/warm-classroom-moment.jpg", // two teachers with a girl, stacking rings and books (portrait)
+  whiteboardLesson: "/images/ey/whiteboard-lesson.jpg", // a teacher and children at the whiteboard, shapes and letters (landscape)
+} as const;
+
+type SectionPhotos = {
+  hero: EyImage;
+  heroPill: string;
+  why: EyImage;
+  whyPill: string;
+  day: EyImage;
+  dayPill: string;
+  safety: EyImage;
+  safetyPill: string;
+};
+
+/**
+ * The photos in the hero, "Why parents choose", "A happy day" and safety
+ * sections. Every branch uses the set added in October 2026; Gandipet keeps
+ * the original shoot. (The classroom deck is per school, in its page file.)
+ */
+function sectionPhotos(school: SchoolSlug): SectionPhotos {
+  if (school === "gandipet") {
+    return {
+      hero: { src: EY_PHOTOS.joyfulLearning, alt: "A happy child playing with bead strings" },
+      heroPill: "Learning through play",
+      why: { src: EY_PHOTOS.puppetPlay, alt: "A girl playing with a puppet in class" },
+      whyPill: "Happy children in class",
+      day: { src: EY_PHOTOS.circleTime, alt: "Circle time with the teacher" },
+      dayPill: "Circle time with the teacher",
+      safety: { src: EY_PHOTOS.teacherWriting, alt: "A teacher helping a child write" },
+      safetyPill: "Little ones with their teacher",
+    };
+  }
+  return {
+    hero: { src: EY_PHOTOS.sortingAndBuilding, alt: "Three children sorting and building with colourful blocks" },
+    heroPill: "Learning through play",
+    why: { src: EY_PHOTOS.girlWoodenBlocks, alt: "A girl building a tower with wooden blocks" },
+    whyPill: "Happy children in class",
+    day: { src: EY_PHOTOS.learningTogether, alt: "A teacher learning together with two children at a table" },
+    dayPill: "Learning with the teacher",
+    safety: { src: EY_PHOTOS.warmClassroomMoment, alt: "Two teachers with a smiling girl in the classroom" },
+    safetyPill: "Little ones with their teacher",
+  };
+}
 
 /** The Pallavi campuses listed in the design's "A Pallavi campus near you" section. */
 const CAMPUSES = ["Bowenpally", "Alwal", "Boduppal", "Tirumalagiri", "Gandipet", "Bachupally", "Keesara", "Saroornagar", "Singapore Township", "Sagar Road", "Thumukunta"];
 
 export function buildEyContent(page: Page): EyContent {
   const { school } = page;
-  const img = (file: string) => `/images/${school.slug}/ey/${file}`;
+  const photos = sectionPhotos(school.slug);
 
   return {
     contact: { ...school.contact },
@@ -47,7 +205,7 @@ export function buildEyContent(page: Page): EyContent {
     nav: {
       links: [
         { label: "Programmes", href: "#ey-programmes" },
-        { label: "Our day", href: "#ey-day" },
+        { label: "How they learn", href: "#ey-day" },
         { label: "Safety", href: "#ey-safety" },
         { label: "Parents", href: "#ey-parents" },
         { label: "FAQs", href: "#ey-faqs" },
@@ -60,7 +218,6 @@ export function buildEyContent(page: Page): EyContent {
       title: ["A happy, safe start", "for "],
       accent: "your little one",
       body: `Play-way learning with caring teachers, on our safe campus in ${school.area}. Part of the Pallavi Group, trusted by families since 1994.`,
-      rating: { value: "[4.X]", text: "[000]+ Google reviews" },
       stats: [
         { value: "30+", label: "years of trust" },
         { value: "25+", label: "schools" },
@@ -71,8 +228,8 @@ export function buildEyContent(page: Page): EyContent {
         button: "Book my visit",
         note: "Your details are safe and only shared with our admissions team.",
       },
-      photo: { src: img("hero.jpg"), alt: "Children playing with their teacher" },
-      photoPill: "Children playing with their teacher",
+      photo: photos.hero,
+      photoPill: photos.heroPill,
       ageBadge: "3–6years",
       safeCard: { title: "Safe every step of the way", text: "CCTV, secure entry and live bus tracking" },
       tiles: [
@@ -95,13 +252,16 @@ export function buildEyContent(page: Page): EyContent {
       ],
     },
 
+    // The /cie page's Cambridge pathway with the branch's Early Years classes and Grades 11-12; a branch can set its own in its page file. Left out (hidden) while SHOW_PATHWAY is false.
+    pathway: SHOW_PATHWAY ? eyPathway(school.slug) : undefined,
+
     why: {
       eyebrow: "Why Pallavi",
       title: "Why parents choose",
       accent: "Pallavi",
       body: "30+ years of experience, built into every classroom for our youngest learners.",
-      photo: { src: img("why.jpg"), alt: "Happy children in class" },
-      photoPill: "Happy children in class",
+      photo: photos.why,
+      photoPill: photos.whyPill,
       cards: [
         { icon: Star, title: "Joyful play-way classrooms", text: "Every “why” and “how” is welcomed. Children discover, not memorise." },
         { icon: BookOpen, title: "Aligned with NEP 2020", text: "Classrooms that work like labs of imagination." },
@@ -115,8 +275,8 @@ export function buildEyContent(page: Page): EyContent {
       title: "A happy day",
       accent: "at Pallavi",
       body: "A gentle rhythm of play, learning and rest, planned by our Early Years teachers.",
-      photo: { src: img("day.jpg"), alt: "Circle time with the teacher" },
-      photoPill: "Circle time with the teacher",
+      photo: photos.day,
+      photoPill: photos.dayPill,
       badge: "A gentle, happy routine",
       steps: [
         { icon: Users, title: "Hello circle", text: "Songs, greetings and how we feel today." },
@@ -142,8 +302,8 @@ export function buildEyContent(page: Page): EyContent {
       title: "Your child’s safety",
       accent: "comes first",
       body: "The checks every parent asks about, in place at every Pallavi campus.",
-      photo: { src: img("safety.jpg"), alt: "Little ones with their teacher" },
-      photoPill: "Little ones with their teacher",
+      photo: photos.safety,
+      photoPill: photos.safetyPill,
       items: [
         { icon: Cctv, title: "CCTV on campus", text: "Classrooms, corridors and play areas." },
         { icon: Lock, title: "Secure entry", text: "Controlled gates and visitor checks." },
@@ -159,11 +319,10 @@ export function buildEyContent(page: Page): EyContent {
       title: "Loved by",
       accent: "parents",
       body: "Real words from families who chose Pallavi.",
-      rating: { value: "[4.X]", text: "Rated by [000]+ parents on Google" },
       cards: [
-        { poster: { src: img("parent-1.jpg"), alt: "Parent video" }, quote: "“My daughter runs into class every morning. The teachers know her so well.”", name: "[Mother's name]", meta: "Mother of an LKG child" },
-        { poster: { src: img("parent-2.jpg"), alt: "Parent video" }, quote: "“He was shy at first. Within weeks he was singing and making friends.”", name: "[Mother's name]", meta: "Mother of a Nursery child" },
-        { poster: { src: img("parent-3.jpg"), alt: "Parent video" }, quote: "“The safety, the care and the teachers made our decision easy.”", name: "[Mother's name]", meta: "Mother of a UKG child" },
+        { quote: "“My daughter runs into class every morning. The teachers know her so well.”", name: "[Mother's name]", meta: "Mother of an LKG child" },
+        { quote: "“He was shy at first. Within weeks he was singing and making friends.”", name: "[Mother's name]", meta: "Mother of a Nursery child" },
+        { quote: "“The safety, the care and the teachers made our decision easy.”", name: "[Mother's name]", meta: "Mother of a UKG child" },
       ],
     },
 
@@ -173,11 +332,11 @@ export function buildEyContent(page: Page): EyContent {
       accent: "classrooms",
       body: "Bright, calm spaces where children feel at home.",
       photos: [
-        { src: img("classroom-1.jpg"), alt: "Learning corners", label: "Learning corners" },
-        { src: img("classroom-2.jpg"), alt: "Sensory play", label: "Sensory play" },
-        { src: img("classroom-3.jpg"), alt: "Story nook", label: "Story nook" },
-        { src: img("classroom-4.jpg"), alt: "Art studio", label: "Art studio" },
-        { src: img("classroom-5.jpg"), alt: "Music room", label: "Music room" },
+        { src: EY_PHOTOS.readingCorner, alt: "Children reading by the bookshelves", label: "Learning corners" },
+        { src: EY_PHOTOS.sensorySand, alt: "Children at the sand tray", label: "Sensory play" },
+        { src: EY_PHOTOS.storyReading, alt: "A child reading a storybook", label: "Story nook" },
+        { src: EY_PHOTOS.artDrawing, alt: "Children drawing", label: "Art studio" },
+        { src: EY_PHOTOS.tricycles, alt: "Children riding tricycles", label: "Play time" },
       ],
     },
 

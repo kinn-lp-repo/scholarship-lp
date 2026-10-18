@@ -1,17 +1,17 @@
 /**
  * Class master for Pallavi Model School, Boduppal.
  *
- * PLACEHOLDER IDS: this branch is not in the CRM class sheet
- * ("class id's.xlsx", 2026-10-14). Replace `branchId`, `curricula` and
- * `rows` with the branch's CRM list when it arrives, then flip `verified` to
- * true. Until then every lead from this branch is logged with a warning and
- * the ids sent are NOT the CRM's.
+ * This branch is not on DigitalCaampus: its leads go to its own webhook
+ * (LEAD_WEBHOOK_URL_BODUPPAL, see src/app/api/enquiry/route.ts), which takes
+ * the curriculum and class by name ("CBSE", "Nursery", "Grade I"). The ids
+ * below are internal to this site and are never sent.
  */
 import type { BranchClasses } from "../classes";
 
 const boduppal: BranchClasses = {
   branchId: 0,
-  verified: false,
+  verified: true,
+  delivery: "webhook",
   admissionTypeId: 1,
   curricula: [{ id: 999, kind: "cbse", name: "CBSE" }],
   // prettier-ignore

@@ -1,4 +1,4 @@
-/* Geometry traced from the 1440 frame (544 × 446 px): mint blocks, white roads, a dashed 15 km ring and six stops round the campus. */
+/* Geometry traced from the 1440 frame (544 × 446 px): mint blocks, white roads, a dashed radius ring (labelled per page) and six stops round the campus. */
 const CX = 271;
 const CY = 225;
 const STOPS = [
@@ -13,7 +13,7 @@ const STOPS = [
 /** Bus routes round the campus. Desktop shows the full rectangle; mobile clips it to a rounded oval. */
 export function CbseRouteMap({ label, className = "" }: { label: string; className?: string }) {
   return (
-    <svg viewBox="0 0 544 446" role="img" aria-label="Bus routes within a 15 km radius of the campus" className={`cbse-map__svg block h-auto w-full ${className}`}>
+    <svg viewBox="0 0 544 446" role="img" aria-label={`Bus routes round the campus: ${label}`} className={`cbse-map__svg block h-auto w-full ${className}`}>
       <rect width="544" height="446" fill="var(--color-cbse-mint-100)" />
       {/* roads */}
       <g fill="#ffffff">

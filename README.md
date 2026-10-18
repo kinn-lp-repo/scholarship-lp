@@ -112,9 +112,13 @@ What the sheet implied for the pages:
 - **Gandipet's Cambridge classes are `CP - I` to `CP - V`** (Cambridge
   Primary), so `/gandipet/cie` lists Grades I–V only. Senior Secondary at
   Gandipet is CBSE only (no Cambridge XI/XII in the CRM).
-- **Not on the sheet: Boduppal and Keesara.** Their files still hold
-  placeholder ids (`verified: false`, curriculum 999, classes 9001+); the API
-  route logs a warning for each lead from them. Paste the CRM list when it arrives.
+- **Not on DigitalCaampus: Boduppal and Keesara.** Their leads go to each
+  branch's own webhook (`delivery: "webhook"` in the class file;
+  `LEAD_WEBHOOK_URL_BODUPPAL`, `LEAD_WEBHOOK_URL_KEESARA`) as
+  `{ parent_name, student_name, phone, email, curriculum, class, area }`:
+  phone with its dialling code (`+919876543210`), curriculum and class by name
+  (`CBSE`, `Nursery`, `Grade I`), area = the visitor's locality when they
+  allowed location. The ids in those two files are internal and never sent.
 - **Gaps in the sheet, kept as they are:** Sagar Road has no Grade X and
   Saroornagar no Nursery; Tirumalagiri has a `CR` class that no page offers.
   Duplicate rows (Gandipet `XII - SCI` 245/265, Thumukunta `VIII` 302/305)
@@ -124,12 +128,11 @@ What the sheet implied for the pages:
 
 ### Contact details, logos, affiliation numbers
 
-Phones, emails, addresses and map links in `src/content/schools.ts` were taken
-from each branch's own website on 2026-09-28. Logos in
-`public/images/logos/` are the schools' green site logos. Affiliation numbers
-come from a third-party CBSE directory matched by address (Alwal, Boduppal,
-Bowenpally, Saroornagar; Gandipet's likely match is not entered) and must be
-confirmed against CBSE SARAS; the other branches show `[XXXXXXX]`.
+Phones, emails and CBSE affiliation numbers in `src/content/schools.ts` come
+from the group's school contact sheet (2026-10-15); addresses and map links
+from each branch's own website. Tirumalagiri and Sagar Road have no CBSE
+affiliation, so their pages leave it out of the trust bar and footer. Logos
+are SVGs in `public/images/logos/` (see `public/images/README.md`).
 
 ## Enquiry form and leads
 
@@ -212,11 +215,15 @@ the rare case it needs the visitor to click.
   `src/app/[school]/layout.tsx`; the root index page loads none. The events are the group's
   site-wide "PGOS Events System" (same names and fields as the script used on
   the Pallavi websites, so the same GTM triggers work): `eventsSystemLoaded`
-  on load; `pgosFormSubmitted` when an enquiry form is submitted, with
+  on load; `<program>-pgosFormSubmitted` when an enquiry form is submitted, with
   `formId` (e.g. `cbse-hero-form`), `formType` (`main_enquiry`), `formSource`
-  (`hero`, `cta`) and the form's field values (selects send their
-  option text); `mobevenT` and `emaiLevenT` for phone and email clicks, with
-  `phoneNumber`/`emailAddress`, `elementText`, `pageUrl`, `pageTitle`. Every
+  (`hero`, `cta`), `program` and the form's field values (selects send their
+  option text); `<program>-mobevenT` and `<program>-emaiLevenT` for phone and
+  email clicks, with `phoneNumber`/`emailAddress`, `elementText`, `pageUrl`,
+  `pageTitle`, `program`. `<program>` is the page's programme slug, so each
+  curriculum fires its own events: `ey-pgosFormSubmitted`, `cbse-mobevenT`,
+  `cie-emaiLevenT`, `ss-…` (/pk-alwal fires `ey-`). GTM triggers must use these
+  names. Every
   event has a `timestamp`; each push also fires a `customEventTracked` DOM
   event and `window.PGOSEvents.track` is exposed. Pushed from the React
   components (`useEnquiryForm`, `CbseTrackedLink`, `LpBootstrap`) rather than
@@ -278,53 +285,76 @@ host: `out/alwal/cbse/index.html` is served at `/alwal/cbse/`,
 A static host has no server, so two things differ from `npm run build`:
 
 - **The enquiry form needs an endpoint.** `/api/enquiry` is not part of the
-  export. Set `NEXT_PUBLIC_ENQUIRY_ENDPOINT` in `.env.local` **before**
-  building to the URL of a running copy of this app's route. On that host set
-  `ENQUIRY_ALLOWED_ORIGINS` to the static site's origin.
+  export. Set `NEXT_PUBLIC_ENQUIRY_ENDPOINT` **before** building (in
+  `.env.local`, or the host's build environment) to the **lead gateway**:
+  `https://leads.<domain>/sites/pallavi/enquiry`. The gateway
+  (`../lead-gateway`) holds the CRM tokens, stores every lead the moment it
+  arrives and forwards it with retries, so a slow or unreachable CRM never
+  loses a lead and the pages hold no secret. Its `PALLAVI_ALLOWED_ORIGINS`
+  must list the static site's origin. (A running copy of this app's own
+  `/api/enquiry` works too for a quick test; set `ENQUIRY_ALLOWED_ORIGINS`
+  on that host.)
 - **Images are served as-is** (`images.unoptimized`), and the site uses
   trailing-slash URLs (`/alwal/cbse/`). Point ad campaigns at the slash form.
 
+This is what AWS Amplify deploys: `amplify.yml` runs `npm run build:static`
+and publishes `out/`. Setup, environment variables, the 404 rule and the
+custom domain are in [docs/deploy-amplify.md](docs/deploy-amplify.md).
+
 ## Deployment (GitHub Actions)
+
+The preferred deployment is the static export on AWS Amplify with the lead
+gateway (see "Static build" above and [docs/deploy-amplify.md](docs/deploy-amplify.md)).
+What follows is the alternative: the Next.js server build on EC2, with the
+enquiry route inside the app.
+
+Setting up the server from scratch (EC2, Node, pm2, nginx, HTTPS, secrets,
+first deploy, troubleshooting) is in [docs/deploy-ec2.md](docs/deploy-ec2.md).
 
 `.github/workflows/deploy.yml` runs on every push to `dev` (and on pull
 requests, build only). It type-checks, lints, builds the standalone server
-(`STANDALONE_BUILD=1 npm run build`), checks that no server secret ended up
-in the built pages, then copies `.next/standalone` to the server over SSH,
-writes the server's `.env` from the secrets and restarts the app with pm2.
+(`STANDALONE_BUILD=1 npm run build`), starts that server once in the runner
+and requests a few pages and the enquiry route (smoke test), checks that no
+server secret ended up in the built pages, then copies `.next/standalone` to
+the server over SSH, writes the server's `.env` from the secrets, restarts the
+app with pm2 and checks the site answers on its port. The original photos in
+`public/images/photos` are left out of the deployed build.
 
 Repository secrets (Settings → Secrets and variables → Actions):
 
 | Secret | Used for |
 | --- | --- |
 | `LEAD_API_URL`, `LEAD_API_AUTH_TOKEN` | the lead API (required; optional `LEAD_API_AUTH_TOKEN_<SCHOOL>` per branch) |
+| `LEAD_WEBHOOK_URL_BODUPPAL`, `LEAD_WEBHOOK_URL_KEESARA` | those two branches' own lead webhooks (the build warns when missing; their enquiries fail without them) |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Turnstile (required; the site key is built into the pages) |
 | `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` | the server (`ssh-keyscan -p <port> <host>` for the known-hosts value) |
-| `EC2_TARGET_DIR`, `PM2_APP_NAME` | optional; default `/var/www/pallavi-group-lps` and `pallavi-lps` |
+| `EC2_TARGET_DIR`, `PM2_APP_NAME`, `APP_PORT` | optional; default `/var/www/pallavi-group-lps`, `pallavi-lps` and `3000` |
 | `LEAD_API_SOURCE`, `LEAD_CHANNEL_ID`, `LEAD_SOURCE_ID`, `LEAD_SOURCE_NAME`, `ENQUIRY_ALLOWED_ORIGINS` | optional overrides |
 
-The build fails early with a clear error when a required secret is missing.
-The server needs Node 22+ and pm2; a reverse proxy (nginx) in front of port
-3000 serves the site. The workflow was written against the same EC2 + SSH
-setup as the DPS sites and has not been run yet: confirm the host, directory
-and process name before the first deploy.
+The build fails early with a clear error when a required secret is missing,
+and the deploy job checks the server has Node 20.9+ (Next.js 16's minimum;
+22 LTS recommended) and pm2 before copying anything. A reverse proxy (nginx)
+in front of `APP_PORT` serves the site; run `pm2 startup` once on the server
+so the app comes back after a reboot. The workflow was written against the
+same EC2 + SSH setup as the DPS sites and has not been run yet: confirm the
+host, directory and process name before the first deploy.
 
 ## Before launch
 
-1. Paste the CRM class lists for Boduppal and Keesara into
-   `src/content/classes/<school>.ts` (they are not on the class sheet yet)
-   and set `verified: true`.
-2. Set the lead API token(s) and the Turnstile keys as GitHub secrets (and
-   in `.env.local` for local testing).
+1. Send one test enquiry per lead destination (a DigitalCaampus branch,
+   Boduppal, Keesara) and check it arrives with the right branch and grade.
+2. Set the lead API token(s), the Boduppal and Keesara webhook URLs and the
+   Turnstile keys as GitHub secrets (and in `.env.local` for local testing).
 3. Replace every `[bracketed]` placeholder in `src/content/pages/**` with the
    branch's copy; confirm affiliation numbers and contact details.
-6. Build the Early Years and Senior Secondary designs (see above); until then
-   those 12 pages are form-only placeholders and `noindex`.
+6. Build the Senior Secondary design (see above); until then the three `/ss`
+   pages are form-only placeholders and `noindex`.
 7. Replace the Cambridge photos in `public/images/cie/` (cropped from the
    Figma, which used stock and DPS placeholder images) with Gandipet's own,
    and confirm the hero's Saturday visit slots and the `[bracketed]` facts in
    `src/content/pages/gandipet/cie.ts`.
 4. Add campus photography per branch and the parent videos.
-5. Replace `src/app/favicon.ico` and `src/app/apple-icon.png` (still the DPS ones).
+5. Favicon, icon and apple icon are the Pallavi crest (from `public/images/logos/favicon.png`); regenerate all three if the crest changes.
 
 ## Early Years page (`/<school>/ey`)
 

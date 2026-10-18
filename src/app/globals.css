@@ -6,7 +6,7 @@
    Pallavi Group of Schools · admissions landing pages (shared UI)
    Tokens sampled from the Figma file "Landing Pages - DPS & PGOS", which the
    CBSE pages and the form-only placeholder use. All custom classes are
-   prefixed `cbse-`. The Cambridge design has its own tokens, in ./cie.css (`cie-`).
+   prefixed `cbse-`. The Cambridge design has its own tokens in ./cie.css (`cie-`).
 --------------------------------------------------------------------------- */
 
 @theme {

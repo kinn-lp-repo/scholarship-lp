@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
       }
     : {
         ...(isStandalone ? { output: "standalone" as const } : {}),
+        // The Early Years photos are served at quality 90 (EyPhoto); everything else uses the default 75.
+        images: { qualities: [75, 90] },
         // Landing pages live under /<school>/<program> (src/content/programs.ts).
         // A bare school URL (/alwal) goes to that branch's first programme.
         // (Redirects need a server; the static build writes out/<school>/index.html instead.)

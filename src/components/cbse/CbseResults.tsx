@@ -23,16 +23,18 @@ export function CbseResults({ content }: SectionProps) {
           </div>
         </div>
 
-        <ul className="cbse-results__students mt-[56px] grid grid-cols-2 gap-x-5 gap-y-5 lg:mt-[60px] lg:grid-cols-5 lg:gap-0">
-          {RESULTS.students.map((s, i) => (
-            <li key={i} className="cbse-results__student flex flex-col lg:items-center lg:text-center">
-              <span aria-hidden="true" className={`cbse-results__student-avatar block h-24 w-24 rounded-full lg:h-32 lg:w-32 ${i % 2 === 1 ? "bg-cbse-mint-300" : "bg-cbse-mint-200"}`} />
-              <span className="cbse-results__student-name mt-2.5 text-[15px] font-semibold text-cbse-ink lg:mt-[14px]">{s.name}</span>
-              <span className="cbse-results__student-sub mt-0.5 text-[14px] text-cbse-body lg:mt-2 lg:text-[13px]">{s.sub}</span>
-              <span className="cbse-results__student-score cbse-display mt-1.5 text-[24px] font-bold text-cbse-green lg:mt-2 lg:text-[22px]">{s.score}</span>
-            </li>
-          ))}
-        </ul>
+        {RESULTS.students && RESULTS.students.length > 0 && (
+          <ul className="cbse-results__students mt-[56px] grid grid-cols-2 gap-x-5 gap-y-5 lg:mt-[60px] lg:grid-cols-5 lg:gap-0">
+            {RESULTS.students.map((s, i) => (
+              <li key={i} className="cbse-results__student flex flex-col lg:items-center lg:text-center">
+                <span aria-hidden="true" className={`cbse-results__student-avatar block h-24 w-24 rounded-full lg:h-32 lg:w-32 ${i % 2 === 1 ? "bg-cbse-mint-300" : "bg-cbse-mint-200"}`} />
+                <span className="cbse-results__student-name mt-2.5 text-[15px] font-semibold text-cbse-ink lg:mt-[14px]">{s.name}</span>
+                <span className="cbse-results__student-sub mt-0.5 text-[14px] text-cbse-body lg:mt-2 lg:text-[13px]">{s.sub}</span>
+                <span className="cbse-results__student-score cbse-display mt-1.5 text-[24px] font-bold text-cbse-green lg:mt-2 lg:text-[22px]">{s.score}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

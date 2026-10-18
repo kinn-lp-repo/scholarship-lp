@@ -34,7 +34,7 @@ export function CiePage({ page, content }: CieProps) {
       <main className="cie-main flex-1">
         <CieHero page={page} content={content} />
         <CieTrust content={content} />
-        <CieJourney content={content} />
+        <CieJourney journey={content.journey} />
         <CieCompetitive content={content} />
         <CieLearning content={content} />
         <CieMilestones content={content} />

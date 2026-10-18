@@ -35,8 +35,13 @@ export type Program = {
   curriculumKinds: CurriculumKind[];
   /** "Grades 1 to 10": used in the hero, CTA and metadata. */
   gradesLabel: string;
-  /** Only class rows whose CRM name passes are shown in the Grade dropdown. */
-  includesClass: (className: string) => boolean;
+  /**
+   * Only class rows that pass are shown in the Grade dropdown, by CRM class
+   * name and the kind of curriculum they sit under. A curriculum of kind "ey"
+   * is an Early Years school's own list (Alwal's Pallavi Kids branch), which
+   * the Early Years page offers in full, Play Group to Grade II.
+   */
+  includesClass: (className: string, kind: CurriculumKind) => boolean;
 };
 
 export { gradeNumber } from "./classes";
@@ -65,7 +70,7 @@ export const PROGRAMS: Record<ProgramSlug, Program> = {
     label: "Early Years",
     curriculumKinds: ["cbse", "cie", "ey"],
     gradesLabel: "Nursery to UKG",
-    includesClass: (c) => eyStage(c) > 0,
+    includesClass: (c, kind) => kind === "ey" || eyStage(c) > 0,
   },
   ss: {
     slug: "ss",

@@ -40,7 +40,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${bricolage.variable} ${instrument.variable} ${serifItalic.variable} h-full antialiased`}>
+    <html
+      lang="en-IN"
+      className={`${bricolage.variable} ${instrument.variable} ${serifItalic.variable} h-full antialiased`}
+      // Browser extensions (QuillBot adds data-qb-installed) inject attributes on <html> before React hydrates; ignore those mismatches on this element only.
+      suppressHydrationWarning
+    >
       <body className="cbse-body flex min-h-full flex-col">
         {/* Each branch's GTM container is loaded by src/app/[school]/layout.tsx. */}
         {children}

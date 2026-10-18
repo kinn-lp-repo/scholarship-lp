@@ -93,7 +93,7 @@ export function EyEnquiryForm({ id, source, layout, title, subtitle, button, not
   );
   /** A select with one fixed value, mirroring the design; not part of the lead. */
   const fixedSelect = (key: string, label: string, Icon: LucideIcon, value: string) => (
-    <Field id={f(key)} label={label}>
+    <Field id={f(key)} label={label} className="max-lg:hidden">
       <div className="ey-field">
         <Icon className="ey-field__icon" strokeWidth={1.6} aria-hidden="true" />
         <select id={f(key)} defaultValue={value} className="ey-input ey-input--select">
@@ -140,6 +140,7 @@ export function EyEnquiryForm({ id, source, layout, title, subtitle, button, not
         <Field id={f("classId")} label="Programme" error={errors.classId}>
           {selectInput("classId", GraduationCap, programmes, "Select", [], { required: true, disabled: !values.curriculumId })}
         </Field>
+        {/* Campus is fixed per page and not sent with the lead; shown on desktop only (hidden on phones and tablets). */}
         {fixedSelect("campus", "Campus", MapPin, form.campus)}
 
         {/* Hidden: locality (city), latitude and longitude, captured automatically only if the visitor allows location. */}

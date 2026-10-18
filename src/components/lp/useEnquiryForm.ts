@@ -230,8 +230,8 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
       return;
     }
 
-    // GTM: pgosFormSubmitted at submit time with the field values, as the group's events script does.
-    if (formRef.current) trackFormSubmitted(formRef.current, { formId: id, source });
+    // GTM: <program>-pgosFormSubmitted (e.g. ey-pgosFormSubmitted) at submit time with the field values, as the group's events script does.
+    if (formRef.current) trackFormSubmitted(formRef.current, { formId: id, source, program: page.program });
 
     setStatus("submitting");
     setSubmitError(null);

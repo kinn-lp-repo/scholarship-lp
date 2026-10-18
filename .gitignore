@@ -44,3 +44,7 @@ next-env.d.ts
 
 AGENTS.md
 CLAUDE.md
+
+content
+# Original photo files (150+ MB); the pages use the web-sized copies in public/images/ey
+/public/images/photos/

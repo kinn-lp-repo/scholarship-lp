@@ -38,13 +38,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const page = getPage(school, program);
   if (!page) return {};
   const built = BUILT[page.program.slug];
+  // A page's content file can set its own title and description (the Early Years pages do).
+  const content = getContent(page.school.slug, page.program.slug);
+  const meta = ("meta" in content && content.meta) || page.meta;
   return {
-    title: page.meta.title,
-    description: page.meta.description,
+    title: meta.title,
+    description: meta.description,
     alternates: { canonical: page.path },
     openGraph: {
-      title: page.meta.title,
-      description: page.meta.description,
+      title: meta.title,
+      description: meta.description,
       type: "website",
       locale: "en_IN",
       url: page.path,

@@ -6,15 +6,18 @@
  * (the events script used on the group's websites), so the same GTM
  * triggers work on these pages:
  *
- *   eventsSystemLoaded  once per page load, when the tracking is ready
- *   pgosFormSubmitted   an enquiry form was submitted: formId, formType,
- *                       formSource and the form's field values (select
- *                       fields carry the option text, e.g. "Grade I")
- *   formSubmit          any other form (none on these pages)
- *   mobevenT            a tel: link was clicked: phoneNumber, elementText,
- *                       pageUrl, pageTitle
- *   emaiLevenT          a mailto: link was clicked: emailAddress,
- *                       elementText, pageUrl, pageTitle
+ *   eventsSystemLoaded         once per page load, when the tracking is ready
+ *   <program>-pgosFormSubmitted an enquiry form was submitted: formId, formType,
+ *                              formSource, program and the form's field values
+ *                              (select fields carry the option text, e.g. "Grade I")
+ *   <program>-mobevenT         a tel: link was clicked: phoneNumber, elementText,
+ *                              pageUrl, pageTitle, program
+ *   <program>-emaiLevenT       a mailto: link was clicked: emailAddress,
+ *                              elementText, pageUrl, pageTitle, program
+ *
+ * <program> is the landing page's programme slug, so each curriculum fires its
+ * own event: ey-pgosFormSubmitted, cbse-mobevenT, cie-emaiLevenT, ss-… (the
+ * Senior Secondary placeholder pages). /pk-alwal is an Early Years page (ey-).
  *
  * Every event carries an ISO `timestamp`. Each push also dispatches a
  * `customEventTracked` DOM event (detail: { eventName, eventData }) for any
@@ -65,9 +68,12 @@ export function extractFormData(form: HTMLFormElement): Record<string, string> {
   return data;
 }
 
+/** The event name for a page's programme: "ey" + "mobevenT" → "ey-mobevenT". */
+const programEvent = (program: string, name: string) => `${program}-${name}`;
+
 /** An enquiry form was submitted (fired on submit, as the site script does, once the fields are valid). */
-export function trackFormSubmitted(form: HTMLFormElement, { formId, source }: { formId: string; source: string }) {
-  trackEvent("pgosFormSubmitted", { formId, formType: "main_enquiry", formSource: source, ...extractFormData(form) });
+export function trackFormSubmitted(form: HTMLFormElement, { formId, source, program }: { formId: string; source: string; program: string }) {
+  trackEvent(programEvent(program, "pgosFormSubmitted"), { formId, formType: "main_enquiry", formSource: source, program, ...extractFormData(form) });
 }
 
 function linkContext(link: HTMLAnchorElement) {
@@ -75,13 +81,13 @@ function linkContext(link: HTMLAnchorElement) {
 }
 
 /** A tel: link was clicked. */
-export function trackPhoneClick(link: HTMLAnchorElement) {
-  trackEvent("mobevenT", { phoneNumber: link.getAttribute("href")?.replace(/^tel:/, "") ?? "", ...linkContext(link) });
+export function trackPhoneClick(link: HTMLAnchorElement, program: string) {
+  trackEvent(programEvent(program, "mobevenT"), { phoneNumber: link.getAttribute("href")?.replace(/^tel:/, "") ?? "", ...linkContext(link), program });
 }
 
 /** A mailto: link was clicked. */
-export function trackEmailClick(link: HTMLAnchorElement) {
-  trackEvent("emaiLevenT", { emailAddress: link.getAttribute("href")?.replace(/^mailto:/, "") ?? "", ...linkContext(link) });
+export function trackEmailClick(link: HTMLAnchorElement, program: string) {
+  trackEvent(programEvent(program, "emaiLevenT"), { emailAddress: link.getAttribute("href")?.replace(/^mailto:/, "") ?? "", ...linkContext(link), program });
 }
 
 let installed = false;

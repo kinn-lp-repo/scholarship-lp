@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BRANCH_CLASSES, findClass } from "@/content/classes";
+import { BRANCH_CLASSES, classLabel, findClass } from "@/content/classes";
 import { getPage } from "@/content/programs";
 
 /**
@@ -23,6 +23,11 @@ import { getPage } from "@/content/programs";
  *   LEAD_SOURCE_ID            leadSourceId (fixed, default 1; the API rejects leads without it)
  *   LEAD_SOURCE_NAME          leadSourceName when the URL has no utm_source (default "Website");
  *                             the CRM rejects leads without a source name
+ *   LEAD_WEBHOOK_URL_<SCHOOL> Lead webhook of a branch that is not on DigitalCaampus
+ *                             (`delivery: "webhook"` in its class master: Boduppal,
+ *                             Keesara). Its leads go there instead, as
+ *                             { parent_name, student_name, phone, email,
+ *                             curriculum, class, area }.
  *   TURNSTILE_SECRET_KEY      Cloudflare Turnstile secret. When set, every lead
  *                             must carry a valid token; when unset (local
  *                             development) the check is skipped with a warning.
@@ -79,6 +84,58 @@ function present<T extends Record<string, string>>(obj: T): Partial<T> {
 
 function bad(error: string, status = 422) {
   return NextResponse.json({ ok: false, error }, { status });
+}
+
+/** Body of a branch lead webhook (branches with `delivery: "webhook"` in their class master). */
+type WebhookLead = {
+  parent_name: string;
+  student_name: string;
+  phone: string;
+  email: string;
+  curriculum: string;
+  class: string;
+  area: string;
+};
+
+/**
+ * Sends the lead to the branch's own webhook, LEAD_WEBHOOK_URL_<SCHOOL>. The
+ * URL carries the webhook's key, so it lives in the environment, never in the
+ * code or the browser.
+ */
+async function deliverToWebhook(tag: string, school: string, lead: WebhookLead, source: string): Promise<Response> {
+  const name = `LEAD_WEBHOOK_URL_${school.toUpperCase()}`;
+  const url = process.env[name];
+  const summary = JSON.stringify({ curriculum: lead.curriculum, class: lead.class, source });
+  if (!url) {
+    if (process.env.NODE_ENV === "production") {
+      console.error(`${tag} ${name} is not set; lead not delivered`, summary);
+      return bad("The enquiry service is not configured. Please call us instead.", 503);
+    }
+    console.info(`${tag} (dev, no ${name}) would send:`, JSON.stringify(lead));
+    return NextResponse.json({ ok: true });
+  }
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(lead),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const text = await res.text();
+    if (res.status === 409) {
+      console.info(`${tag} duplicate (webhook)`, summary, text.slice(0, 200));
+      return NextResponse.json({ ok: true, duplicate: true });
+    }
+    if (!res.ok) {
+      console.error(`${tag} lead webhook error`, res.status, text.slice(0, 500));
+      return bad("We could not save your enquiry right now. Please call us instead.", 502);
+    }
+    console.info(`${tag} delivered (webhook)`, summary);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error(`${tag} lead webhook unreachable`, err instanceof Error ? err.message : err);
+    return bad("We could not reach the enquiry service. Please call us instead.", 502);
+  }
 }
 
 /** The branch's own token when configured (LEAD_API_AUTH_TOKEN_ALWAL), else the shared one. */
@@ -192,10 +249,10 @@ async function handleEnquiry(request: Request): Promise<Response> {
   if (!cls || cls.curriculumId !== curriculumId) {
     return bad("Please select the curriculum and grade.");
   }
-  if (!page.curriculumIds.includes(cls.curriculumId) || !page.program.includesClass(cls.className)) {
+  if (!page.curriculumIds.includes(cls.curriculumId) || !page.program.includesClass(cls.className, cls.kind)) {
     return bad("This grade is not offered on this page. Please select another.");
   }
-  if (!branch.verified) {
+  if (!branch.verified && branch.delivery !== "webhook") {
     console.warn(`${tag} class ids for ${page.school.slug} are placeholders (src/content/classes/${page.school.slug}.ts); classId ${cls.id} is not the CRM's`);
   }
 
@@ -207,6 +264,20 @@ async function handleEnquiry(request: Request): Promise<Response> {
   }
 
   const hasLocation = COORD_RE.test(latitude) && COORD_RE.test(longitude);
+
+  if (branch.delivery === "webhook") {
+    return deliverToWebhook(tag, page.school.slug, {
+      parent_name: parentName,
+      student_name: studentName,
+      // Dialling code and number together, e.g. +919876543210.
+      phone: `${countryCode}${national}`,
+      email,
+      curriculum: cls.curriculum,
+      class: classLabel(cls.className),
+      // The visitor's locality, when they allowed location; empty otherwise.
+      area: hasLocation ? city : "",
+    }, clean(body.source, 10));
+  }
 
   const payload: LeadPayload = {
     AuthToken: authTokenFor(page.school.slug),

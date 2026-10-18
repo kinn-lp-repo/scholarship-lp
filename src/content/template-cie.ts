@@ -43,6 +43,61 @@ const YEAR = "2027–28";
 
 const img = (file: string) => `/images/cie/${file}`;
 
+/**
+ * "The Cambridge pathway" (Grade 1 to IGCSE). The same for every page that
+ * shows it: the /cie page, and every Early Years page, which shows it after
+ * "Our programmes" (src/content/template-ey.ts) until each branch has its own.
+ */
+export const CIE_JOURNEY: CieContent["journey"] = {
+  eyebrow: "The Cambridge pathway",
+  title: "One journey,",
+  accent: "Grade 1 to IGCSE",
+  body: "Follow the road: three Cambridge stages, a milestone at the end of each, and progress checked every single year.",
+  stages: [
+    {
+      pill: "Grades 1–5",
+      ages: "Ages 5–11",
+      title: "Cambridge Primary",
+      text: "Strong foundations in English, Maths and Science.",
+      legend: "Cambridge Primary",
+      icon: BookOpen,
+      grades: [1, 2, 3, 4, 5],
+      milestone: "Checkpoint at the end of Grade 5",
+      photo: { src: img("stage-1.jpg"), alt: "Children at work in class" },
+    },
+    {
+      pill: "Grades 6–8",
+      ages: "Ages 11–14",
+      title: "Cambridge Lower Secondary",
+      text: "Deeper subject knowledge and independent thinking.",
+      legend: "Lower Secondary",
+      icon: FlaskConical,
+      grades: [6, 7, 8],
+      milestone: "Checkpoint at the end of Grade 8",
+      photo: { src: img("stage-2.jpg"), alt: "Students working together" },
+    },
+    {
+      pill: "Grades 9–10",
+      ages: "Ages 14–16",
+      title: "Cambridge IGCSE",
+      text: "A world-recognised qualification for university.",
+      legend: "IGCSE",
+      icon: GraduationCap,
+      grades: [9, 10],
+      milestone: "Cambridge IGCSE exams in Grade 10",
+      photo: { src: img("stage-3.jpg"), alt: "Students studying together" },
+    },
+  ],
+  flags: ["Checkpoint", "Checkpoint", "IGCSE exams"],
+  start: { label: "Before: Early Years", value: "Ages 3–5" },
+  end: { label: "Next: AS & A Level", value: "Ages 16–19" },
+  legend: { flags: "Checkpoint and IGCSE milestones", stops: "Progression Tests every year" },
+  join: {
+    title: "Where does my child join?",
+    text: "Tap a grade on the road to see your child’s stage, age and next milestone.",
+  },
+};
+
 export function buildCieContent(page: Page): CieContent {
   const { school, program } = page;
   const digits = school.contact.phoneHref.replace(/\D/g, "");
@@ -82,15 +137,6 @@ export function buildCieContent(page: Page): CieContent {
       ],
       photo: { src: img("hero-children.jpg"), alt: "Children running out of school, smiling" },
       photoBadge: `Admissions open for ${program.gradesLabel}`,
-      rating: {
-        title: "[4.X] on Google",
-        text: "from [000]+ parents",
-        avatars: [
-          { src: img("avatar-1.jpg"), alt: "" },
-          { src: img("avatar-2.jpg"), alt: "" },
-          { src: img("avatar-3.jpg"), alt: "" },
-        ],
-      },
       // Confirm the day and slots with the branch before launch.
       visit: { title: "Visit us this Saturday", text: "Campus tours with a Cambridge lesson", slots: ["10:00 AM", "12:00 PM"], cta: "Book a slot" },
       form: {
@@ -111,55 +157,7 @@ export function buildCieContent(page: Page): CieContent {
       { icon: Bus, text: "[XX] GPS-tracked buses" },
     ],
 
-    journey: {
-      eyebrow: "The Cambridge pathway",
-      title: "One journey,",
-      accent: "Grade 1 to IGCSE",
-      body: "Follow the road: three Cambridge stages, a milestone at the end of each, and progress checked every single year.",
-      stages: [
-        {
-          pill: "Grades 1–5",
-          ages: "Ages 5–11",
-          title: "Cambridge Primary",
-          text: "Strong foundations in English, Maths and Science.",
-          legend: "Cambridge Primary",
-          icon: BookOpen,
-          grades: [1, 2, 3, 4, 5],
-          milestone: "Checkpoint at the end of Grade 5",
-          photo: { src: img("stage-1.jpg"), alt: "Children at work in class" },
-        },
-        {
-          pill: "Grades 6–8",
-          ages: "Ages 11–14",
-          title: "Cambridge Lower Secondary",
-          text: "Deeper subject knowledge and independent thinking.",
-          legend: "Lower Secondary",
-          icon: FlaskConical,
-          grades: [6, 7, 8],
-          milestone: "Checkpoint at the end of Grade 8",
-          photo: { src: img("stage-2.jpg"), alt: "Students working together" },
-        },
-        {
-          pill: "Grades 9–10",
-          ages: "Ages 14–16",
-          title: "Cambridge IGCSE",
-          text: "A world-recognised qualification for university.",
-          legend: "IGCSE",
-          icon: GraduationCap,
-          grades: [9, 10],
-          milestone: "Cambridge IGCSE exams in Grade 10",
-          photo: { src: img("stage-3.jpg"), alt: "Students studying together" },
-        },
-      ],
-      flags: ["Checkpoint", "Checkpoint", "IGCSE exams"],
-      start: { label: "Before: Early Years", value: "Ages 3–5" },
-      end: { label: "Next: AS & A Level", value: "Ages 16–19" },
-      legend: { flags: "Checkpoint and IGCSE milestones", stops: "Progression Tests every year" },
-      join: {
-        title: "Where does my child join?",
-        text: "Tap a grade on the road to see your child’s stage, age and next milestone.",
-      },
-    },
+    journey: CIE_JOURNEY,
 
     competitive: {
       eyebrow: "Competitive exam preparation",
@@ -281,7 +279,6 @@ export function buildCieContent(page: Page): CieContent {
       name: "[Parent name]",
       meta: "Grade [X] parent",
       photo: { src: img("parent-video.jpg"), alt: "A parent smiling" },
-      rating: { value: "[4.X]", text: "[000]+ Google reviews" },
     },
 
     boarding: {

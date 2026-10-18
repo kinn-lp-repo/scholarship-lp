@@ -31,7 +31,9 @@ export function EyHeadingText({ heading, className = "", accentClass = "ey-accen
 }
 
 /**
- * A photo that fills its (relative, overflow-hidden) parent. While the file
+ * A photo that fills its (relative, overflow-hidden) parent, optimised at
+ * quality 90 (allowed in next.config.ts). `sizes` must be the width the photo is
+ * drawn at, which for a landscape photo in a tall frame is wider than the frame. While the file
  * is missing from /public the design's grey placeholder with an image icon is
  * shown instead.
  */
@@ -43,10 +45,10 @@ export function EyPhoto({ image, sizes, priority = false }: { image: EyImage; si
       </span>
     );
   }
-  return <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} className="ey-photo__img object-cover" />;
+  return <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} quality={90} className="ey-photo__img object-cover" style={image.position ? { objectPosition: image.position } : undefined} />;
 }
 
-/** The school's logo (public/images/logos/<slug>.png); its name as a wordmark while the file is missing. */
+/** The school's logo (public/images/logos/<slug>.svg); its name as a wordmark while the file is missing. */
 export function EyLogo({ school, priority = false, className = "" }: { school: School; priority?: boolean; className?: string }) {
   return (
     <a href="#top" className={`ey-logo inline-flex min-w-0 items-center ${className}`} aria-label={school.name}>
@@ -57,23 +59,14 @@ export function EyLogo({ school, priority = false, className = "" }: { school: S
           width={school.logo.width}
           height={school.logo.height}
           priority={priority}
-          className="ey-logo__img h-auto max-h-9 w-auto max-w-full object-contain object-left lg:max-h-11"
+          // A fixed height and the declared ratio: the SVG logos carry only a viewBox, so with h-auto/w-auto they collapsed to 0×0.
+          // Near-square logos (Pallavi Kidz on /pk-alwal) get more height than the wide school logos.
+          style={{ aspectRatio: `${school.logo.width} / ${school.logo.height}` }}
+          className={`ey-logo__img w-auto max-w-full object-contain object-left ${school.logo.width / school.logo.height < 2 ? "h-14 lg:h-[72px]" : "h-11 lg:h-[58px]"}`}
         />
       ) : (
         <span className="ey-logo__wordmark ey-display text-lg leading-tight font-semibold text-ey-green lg:text-xl">{school.name}</span>
       )}
     </a>
-  );
-}
-
-export function EyStars({ className = "" }: { className?: string }) {
-  return (
-    <span className={`ey-stars inline-flex gap-[3px] text-[#ffbe3d] ${className}`} aria-hidden="true">
-      {Array.from({ length: 5 }, (_, i) => (
-        <svg key={i} viewBox="0 0 20 20" className="h-full w-auto fill-current">
-          <path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z" />
-        </svg>
-      ))}
-    </span>
   );
 }

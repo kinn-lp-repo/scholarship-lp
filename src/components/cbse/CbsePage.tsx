@@ -23,8 +23,9 @@ export type SectionProps = { page: Page; content: CbseContent };
  * Figma prototype "Landing Pages - DPS & PGOS - 1-10 CBSE/ Cambridge": node 6-2
  * (1440 frame) from lg up, node 6-1669 (390 frame) below; both frames share
  * copy and order. All copy comes from `content`
- * (src/content/pages/<school>/cbse.ts). The IIT Foundation / JEE & NEET and
- * Boarding sections render only when the page's content includes them.
+ * (src/content/pages/<school>/cbse.ts). The IIT Foundation / JEE & NEET,
+ * Testimonials and Boarding sections render only when the page's content
+ * includes them.
  */
 export function CbsePage({ page, content }: SectionProps) {
   return (
@@ -39,7 +40,7 @@ export function CbsePage({ page, content }: SectionProps) {
         <CbseSports page={page} content={content} />
         <CbseSafety page={page} content={content} />
         <CbseResults page={page} content={content} />
-        <CbseTestimonials page={page} content={content} />
+        {content.testimonials && <CbseTestimonials page={page} content={content} />}
         {content.boarding && <CbseBoarding page={page} content={content} />}
         <CbseSteps page={page} content={content} />
         <CbseCta page={page} content={content} />

@@ -1,10 +1,8 @@
-import Image from "next/image";
-import { ArrowRight, Calendar, Plus } from "lucide-react";
+import { ArrowRight, Calendar } from "lucide-react";
 import type { CieProps } from "./CiePage";
-import { CiePhoto, CieStars } from "./CieShared";
+import { CiePhoto } from "./CieShared";
 import { CieEnquiryForm } from "./CieEnquiryForm";
 import { CbseTrackedLink } from "@/components/cbse/CbseTrackedLink";
-import { hasPublicFile } from "@/lib/public-file";
 
 /* Wave edges traced from the 1440 frame (y in hero coordinates). */
 const WAVE_LIGHT =
@@ -82,24 +80,6 @@ export function CieHero({ page, content }: CieProps) {
               </span>
               {hero.photoBadge}
             </p>
-
-            <div className="cie-hero__rating relative order-3 mt-3.5 flex items-center gap-4 rounded-[24px] bg-white px-5 py-[18px] shadow-cie-card lg:absolute lg:mt-0 lg:top-[359px] lg:-right-[14px] lg:h-[91px] lg:min-w-[289px] lg:gap-[18px] lg:rounded-[22px] lg:pr-5 lg:pl-6">
-              <div className="cie-hero__avatars flex items-center" aria-hidden="true">
-                {hero.rating.avatars.map((a) => (
-                  <span key={a.src} className="cie-hero__avatar relative -mr-0.5 h-[22px] w-[22px] overflow-hidden rounded-full bg-cie-mint-100 lg:mr-[3px] lg:h-6 lg:w-6">
-                    {hasPublicFile(a.src) && <Image src={a.src} alt="" fill sizes="24px" className="object-cover" />}
-                  </span>
-                ))}
-                <span className="cie-hero__avatar-more ml-1 flex h-[26px] w-[26px] items-center justify-center rounded-full bg-cie-ink text-white/60 lg:ml-0 lg:h-[30px] lg:w-[30px]">
-                  <Plus className="h-3 w-3" strokeWidth={2} />
-                </span>
-              </div>
-              <div className="cie-hero__rating-text">
-                <CieStars className="h-4 lg:h-[13px]" />
-                <p className="cie-hero__rating-title cie-display mt-0.5 text-[17px] whitespace-nowrap leading-tight font-bold tracking-[-0.02em] text-cie-ink lg:mt-[3px] lg:text-[18px]">{hero.rating.title}</p>
-                <p className="cie-hero__rating-sub mt-0.5 text-[12px] whitespace-nowrap text-cie-body lg:mt-1 lg:text-[13.5px]">{hero.rating.text}</p>
-              </div>
-            </div>
 
             <div className="cie-hero__visit relative order-2 mt-3.5 rounded-[24px] bg-white p-[18px] shadow-cie-card lg:absolute lg:mt-0 lg:w-[330px] lg:top-[430px] lg:-left-10 lg:h-[126px] lg:rounded-3xl lg:px-[18px] lg:pt-[18px] lg:pb-4">
               <div className="flex items-start gap-3 lg:gap-3">

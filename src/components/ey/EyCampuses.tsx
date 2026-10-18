@@ -84,18 +84,19 @@ export function EyCampuses({ content }: EyProps) {
           <EyEyebrow>{c.eyebrow}</EyEyebrow>
           <EyHeadingText heading={c} className="mt-3 lg:mt-[10px]" />
           <p className="ey-lead mt-3 lg:mt-[17px]">{c.body}</p>
-          <ul className="ey-campuses__chips mt-8 flex max-w-[500px] flex-wrap gap-x-2 gap-y-[9px] lg:mt-[57px]">
-            {c.chips.map((chip) => (
-              <li key={chip} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-[14px] text-[14px] text-ey-ink shadow-[0_6px_16px_-10px_rgb(35_48_42/0.25)]">
-                <MapPin className="h-4 w-4 text-[#f08c85]" strokeWidth={1.75} aria-hidden="true" />
-                {chip}
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className="ey-campuses__media lg:mt-[-6px]">
+        <div className="ey-campuses__media order-3 lg:order-none lg:mt-[-6px]">
           <CampusMap />
         </div>
+        {/* Location chips span the full container width (both columns) on desktop; on phones they sit between the text and the map. */}
+        <ul className="ey-campuses__chips order-2 -mt-2 flex flex-wrap gap-x-2 gap-y-[9px] lg:order-none lg:col-span-2 lg:mt-[17px]">
+          {c.chips.map((chip) => (
+            <li key={chip} className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-[14px] text-[14px] text-ey-ink shadow-[0_6px_16px_-10px_rgb(35_48_42/0.25)]">
+              <MapPin className="h-4 w-4 text-[#f08c85]" strokeWidth={1.75} aria-hidden="true" />
+              {chip}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

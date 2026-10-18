@@ -1,21 +1,12 @@
 import Image from "next/image";
-import { Play, Star } from "lucide-react";
+import { Play } from "lucide-react";
 import type { SectionProps } from "./CbsePage";
 import { hasPublicFile } from "@/lib/public-file";
 
-function Stars({ rating }: { rating: string }) {
-  return (
-    <span role="img" className="cbse-stars flex gap-1.5 text-cbse-ink lg:gap-2 lg:text-cbse-gold" aria-label={`Rated ${rating} out of 5`}>
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star key={i} className="h-[18px] w-[18px] lg:h-[22px] lg:w-[22px]" strokeWidth={1.5} aria-hidden="true" />
-      ))}
-    </span>
-  );
-}
-
 export function CbseTestimonials({ content }: SectionProps) {
   const { testimonials: TESTIMONIALS } = content;
-  const { featured, video, rating, more } = TESTIMONIALS;
+  if (!TESTIMONIALS) return null;
+  const { featured, video, more } = TESTIMONIALS;
   // The design's mint placeholder shows until the poster is added under /public.
   const poster = hasPublicFile(video.poster);
   return (
@@ -44,14 +35,7 @@ export function CbseTestimonials({ content }: SectionProps) {
         </div>
 
         <aside className="cbse-testimonials__side">
-          <div className="cbse-testimonials__rating flex items-center gap-[22px] lg:block">
-            <p className="cbse-testimonials__score cbse-display text-[48px] leading-none font-bold tracking-[-0.03em] text-cbse-ink lg:text-[56px]">{rating.value}</p>
-            <div className="lg:mt-[18px]">
-              <Stars rating={rating.value} />
-              <p className="cbse-testimonials__source mt-2 text-[13px] text-cbse-body lg:mt-3.5">{rating.source}</p>
-            </div>
-          </div>
-          <ul className="cbse-testimonials__more mt-9 border-t border-cbse-line lg:mt-[41px]">
+          <ul className="cbse-testimonials__more">
             {more.map((t, i) => (
               <li key={t.by} className={`cbse-testimonials__more-item py-[28px] lg:pt-[30px] lg:pb-[40px] ${i < more.length - 1 ? "border-b border-cbse-line" : ""}`}>
                 <p className="cbse-testimonials__more-quote text-[17px] leading-[1.6] text-cbse-ink lg:text-[15px] lg:leading-[25px]">{t.quote}</p>

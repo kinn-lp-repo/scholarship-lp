@@ -11,6 +11,9 @@
  * The design's optional Boarding and IIT Foundation / Integrated JEE & NEET
  * sections are left out: no branch has a residential facility, and the
  * programmes are not confirmed. A page can add `boarding` / `competitive`.
+ * Testimonials are included here with [bracketed] quotes; a page whose brief
+ * has no approved parent reviews yet sets `testimonials: undefined` (Keesara,
+ * Boduppal) and the section stays off.
  *
  * The other programmes have their own designs and content shapes: Cambridge
  * International in src/content/template-cie.ts; Early Years and Senior
@@ -77,7 +80,8 @@ const STAGES: CbseContent["pedagogy"]["stages"] = [
 export function buildCbseContent(page: Page): CbseContent {
   const { school, program } = page;
   const img = (file: string) => `/images/${school.slug}/cbse/${file}`;
-  const affiliationNo = school.affiliationNo ?? "[XXXXXXX]";
+  // Tirumalagiri and Sagar Road have no CBSE affiliation: their trust bar and footer leave it out.
+  const affiliationNo = school.affiliationNo;
   const digits = school.contact.phoneHref.replace(/\D/g, "");
 
   return {
@@ -121,7 +125,9 @@ export function buildCbseContent(page: Page): CbseContent {
     gradeRuler: GRADE_RULER,
 
     trust: [
-      { icon: BadgeCheck, title: "CBSE affiliated", text: `Affiliation No. ${affiliationNo}` },
+      affiliationNo
+        ? { icon: BadgeCheck, title: "CBSE affiliated", text: `Affiliation No. ${affiliationNo}` }
+        : { icon: BadgeCheck, title: "Since 1994", text: "Part of the Pallavi Group" },
       { icon: Award, title: "[Accreditation]", text: "[Quality standard or award]" },
       { icon: Trophy, title: "[Ranking or award]", text: "[Who awarded it, which year]" },
       { icon: Leaf, title: "[Campus award]", text: "[Green or safety certification]" },
@@ -218,7 +224,6 @@ export function buildCbseContent(page: Page): CbseContent {
         meta: "[Parent of a Grade X student]",
       },
       video: { poster: img("parent-video-poster.jpg"), alt: "Parent video testimonial", caption: "Parent video testimonial, 2 min" },
-      rating: { value: "[4.X]", source: "[000]+ reviews on Google" },
       more: [
         { quote: "“[Short parent quote.]”", by: "[Parent name], Grade [X] parent" },
         { quote: "“[Short student quote.]”", by: "[Student name], Grade [X]" },
@@ -244,7 +249,7 @@ export function buildCbseContent(page: Page): CbseContent {
     },
 
     footer: {
-      text: `CBSE Affiliation No. ${affiliationNo}. © 2026 ${school.name}.`,
+      text: `${affiliationNo ? `CBSE Affiliation No. ${affiliationNo}. ` : ""}© 2026 ${school.name}.`,
     },
 
     stickyBar: { call: "Call", whatsapp: "WhatsApp", enquire: "Enquire" },

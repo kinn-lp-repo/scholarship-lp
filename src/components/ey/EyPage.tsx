@@ -4,6 +4,7 @@ import { fredoka, figtree } from "./fonts";
 import { EyNavbar } from "./EyNavbar";
 import { EyHero } from "./EyHero";
 import { EyProgrammes } from "./EyProgrammes";
+import { EyPathway } from "./EyPathway";
 import { EyWhy } from "./EyWhy";
 import { EyDay } from "./EyDay";
 import { EySafety } from "./EySafety";
@@ -31,6 +32,7 @@ export function EyPage({ page, content }: EyProps) {
       <main className="ey-main flex-1">
         <EyHero page={page} content={content} />
         <EyProgrammes page={page} content={content} />
+        <EyPathway page={page} content={content} />
         <EyWhy page={page} content={content} />
         <EyDay page={page} content={content} />
         <EySafety page={page} content={content} />

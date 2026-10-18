@@ -48,11 +48,11 @@ export type School = {
   city: string;
   path: `/${SchoolSlug}`;
   contact: Contact;
-  /** Under /public (public/images/logos/<slug>.png, 128px high). When the file is missing the navbar shows a text wordmark instead. */
+  /** Under /public (public/images/logos/, see LOGOS below). When the file is missing the navbar shows a text wordmark instead. */
   logo: { src: string; width: number; height: number };
   /** Official website, if known. */
   website?: string;
-  /** CBSE affiliation number, if known; shown in the trust bar and footer. */
+  /** CBSE affiliation number; shown in the trust bar and footer. Unset for a branch without CBSE affiliation. */
   affiliationNo?: string;
 };
 
@@ -60,10 +60,10 @@ export type School = {
 type SchoolSeed = Pick<School, "slug" | "gtmId" | "code" | "brand" | "area" | "city" | "contact" | "website" | "affiliationNo">;
 
 /**
- * Contact details were taken from each school's own website on 2026-09-28
- * (contact / admissions pages). Affiliation numbers come from a third-party
- * CBSE directory matched by address, not from the schools, so confirm them
- * against CBSE SARAS before launch; branches without one show a placeholder.
+ * Phones, emails and CBSE affiliation numbers are from the group's school
+ * contact sheet (2026-10-15); addresses and map links from each school's own
+ * website. Tirumalagiri and Sagar Road have no CBSE affiliation, so their
+ * pages leave the affiliation out.
  */
 const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   alwal: {
@@ -74,7 +74,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
     area: "Alwal",
     city: "Hyderabad",
     website: "https://pmsalwal.com/",
-    affiliationNo: "3630095",
+    affiliationNo: "3630045",
     contact: {
       phoneDisplay: "72860 94427",
       phoneHref: "tel:+917286094427",
@@ -114,7 +114,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
       phoneDisplay: "70329 93299",
       phoneHref: "tel:+917032993299",
       phone2Display: "87907 40044",
-      email: "admissions_bwp@pallavimodelschools.org",
+      email: "grievance_bwp@pallavimodelschools.org",
       address: "9-1-51/5, Arevalli Enclave, Parkview Enclave, Bowenpally, Secunderabad, Telangana 500009",
       mapsHref: "https://maps.app.goo.gl/iVkpUFRKTaRS3285A",
     },
@@ -128,9 +128,9 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
     city: "Hyderabad",
     website: "https://pmstirumalagiri.com/",
     contact: {
-      phoneDisplay: "72888 20006",
-      phoneHref: "tel:+917288820006",
-      phone2Display: "90148 58950",
+      phoneDisplay: "90148 58950",
+      phoneHref: "tel:+919014858950",
+      phone2Display: "72888 20006",
       email: "admissions_tmlg@pallavimodelschools.org",
       address: "Ward No. 7, Lal Bazaar, Tirumalagiri, Secunderabad, Telangana 500015",
       mapsHref: "https://maps.app.goo.gl/RPQijY2GewYgw1W3A",
@@ -144,11 +144,12 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
     area: "Keesara",
     city: "Hyderabad",
     website: "https://piskeesara.com/",
+    affiliationNo: "3630444",
     contact: {
       phoneDisplay: "76600 02459",
       phoneHref: "tel:+917660002459",
       phone2Display: "76600 02460",
-      email: "admissions_keesara@pallavimodelschools.org",
+      email: "admissionskeesara@pallavimodelschools.org",
       address: "Plot No. 4-98, Ahmedguda, Keesara Mandal, Hyderabad, Telangana 501301",
       mapsHref: "https://maps.app.goo.gl/7Zn9dDtgwxrFmSwu7",
     },
@@ -161,11 +162,12 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
     area: "Gandipet",
     city: "Hyderabad",
     website: "https://pallaviinternationalschool.com/",
+    affiliationNo: "3630333",
     contact: {
       phoneDisplay: "70933 31170",
       phoneHref: "tel:+917093331170",
-      phone2Display: "79977 88843",
-      email: "admissions.gandipet@pallavimodelschools.org",
+      phone2Display: "70321 22218, 77999 07292",
+      email: "admissions@pallaviinternationalschool.com",
       address: "786, Himayath Nagar, Gandipet X Road, Moinabad Mandal, Hyderabad, Telangana 500075",
       mapsHref: "https://maps.google.com/?q=Pallavi+International+School+Gandipet",
     },
@@ -182,8 +184,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
     contact: {
       phoneDisplay: "91001 88822",
       phoneHref: "tel:+919100188822",
-      phone2Display: "77997 58575",
-      email: "infopais@pallavimodelschools.org",
+      email: "admissionspais@pallavimodelschools.org",
       address: "Beside Aware Global Hospitals, Bairamalguda, Saroornagar, Hyderabad, Telangana 500035",
       mapsHref: "https://maps.app.goo.gl/K8sM9W3dHBUHAMmA9",
     },
@@ -197,9 +198,8 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
     city: "Hyderabad",
     website: "https://pissagarroad.org/",
     contact: {
-      phoneDisplay: "88970 21999",
-      phoneHref: "tel:+918897021999",
-      phone2Display: "83742 90999",
+      phoneDisplay: "73866 34100",
+      phoneHref: "tel:+917386634100",
       email: "admissions_sagarroad@pallaviinternationalschool.com",
       address: "Hyderabad–Nagarjuna Sagar Highway, Chintapally Guda, Ibrahimpatnam, Hyderabad, Telangana 501510",
       mapsHref: "https://maps.app.goo.gl/FFRsKxsYLpE4ji8T7",
@@ -213,6 +213,7 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
     area: "Thumukunta",
     city: "Hyderabad",
     website: "https://pisthumukunta.com/",
+    affiliationNo: "3630212",
     contact: {
       phoneDisplay: "80191 96363",
       phoneHref: "tel:+918019196363",
@@ -223,29 +224,36 @@ const SEEDS: Record<SchoolSlug, SchoolSeed> = {
   },
 };
 
-/** Pixel size of public/images/logos/<slug>.png (the schools' own green logos, trimmed and scaled to 128px high). */
-const LOGO_SIZES: Record<SchoolSlug, [width: number, height: number]> = {
-  alwal: [661, 128],
-  boduppal: [837, 128],
-  bowenpally: [818, 128],
-  tirumalagiri: [718, 128],
-  keesara: [942, 128],
-  gandipet: [1016, 128],
-  saroornagar: [1140, 128],
-  sagarroad: [646, 128],
-  thumukunta: [940, 128],
+/**
+ * Each branch's logo under public/images/logos/, with its intrinsic size (the
+ * SVG viewBox), which sets the logo's aspect ratio. Logos are SVG only. Each
+ * viewBox is cropped to the artwork plus a 3-unit margin, so the logo fills
+ * the navbar height instead of carrying the file's empty edges.
+ * Sagar Road and Thumukunta have no SVG yet: their pages show the school name
+ * as text until the file is added (then set its viewBox size here).
+ */
+const LOGOS: Record<SchoolSlug, [file: string, width: number, height: number]> = {
+  alwal: ["alwal.svg", 703, 141],
+  boduppal: ["boduppal.svg", 703, 141],
+  bowenpally: ["bowenpally.svg", 703, 141],
+  tirumalagiri: ["tirumalagiri.svg", 703, 141],
+  keesara: ["keesara.svg", 734, 116],
+  gandipet: ["gandipet.svg", 748, 89],
+  saroornagar: ["saroornagar.svg", 740, 118],
+  sagarroad: ["sagarroad.svg", 720, 150],
+  thumukunta: ["thumukunta.svg", 720, 150],
 };
 
 export const SCHOOLS: Record<SchoolSlug, School> = Object.fromEntries(
   SCHOOL_SLUGS.map((slug) => {
     const seed = SEEDS[slug];
-    const [width, height] = LOGO_SIZES[slug];
+    const [file, width, height] = LOGOS[slug];
     const school: School = {
       ...seed,
       name: `${BRAND_NAMES[seed.brand]}, ${seed.area}`,
       shortName: `${seed.brand} ${seed.area}`,
       path: `/${slug}`,
-      logo: { src: `/images/logos/${slug}.png`, width, height },
+      logo: { src: `/images/logos/${file}`, width, height },
     };
     return [slug, school];
   }),

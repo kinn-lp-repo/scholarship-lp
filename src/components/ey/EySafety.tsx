@@ -14,7 +14,7 @@ export function EySafety({ content }: EyProps) {
           <Doodle name="cloud" className="absolute top-[29px] right-[47px] h-[58px] w-[102px]" />
           <div className="ey-safety__media relative order-2 lg:order-1 lg:mt-[50px]">
             <div className="ey-safety__frame relative aspect-[322/270] overflow-hidden lg:aspect-[404/488] rounded-t-[202px] rounded-b-[36px] border-8 border-white bg-ey-photo">
-              <EyPhoto image={s.photo} sizes="(min-width: 1024px) 404px, 100vw" />
+              <EyPhoto image={s.photo} sizes="(min-width: 1024px) 740px, 100vw" />
               <span className="ey-pill absolute bottom-[19px] left-5">{s.photoPill}</span>
             </div>
           </div>

@@ -97,7 +97,7 @@ export function CieEnquiryForm({ id, source, title, subtitle, note, fixed, layou
   );
 
   const fixedSelect = (name: "campus", label: string, Icon: LucideIcon, value: string) => (
-    <Field id={f(name)} label={label}>
+    <Field id={f(name)} label={label} className="max-lg:hidden">
       <div className="cie-field">
         <Icon className="cie-field__icon" strokeWidth={1.75} aria-hidden="true" />
         <select id={f(name)} defaultValue={value} className="cie-input cie-input--select">
@@ -172,7 +172,7 @@ export function CieEnquiryForm({ id, source, title, subtitle, note, fixed, layou
           {selectInput("classId", GraduationCap, classes, "Select grade", [], { required: true, disabled: !values.curriculumId })}
         </Field>
 
-        {/* The page belongs to one branch, so the campus is fixed; it is shown for reassurance and not sent. */}
+        {/* The page belongs to one branch, so the campus is fixed; it is shown for reassurance (desktop only) and not sent. */}
         {fixedSelect("campus", "Campus", MapPin, fixed.location)}
 
         {/* Wide card: the button fills the rest of the second row (two cells, or one when Curriculum is shown) instead of a row of its own. */}

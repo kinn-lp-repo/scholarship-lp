@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PAGES } from "@/content/programs";
 import { SCHOOLS, SCHOOL_SLUGS } from "@/content/schools";
 
@@ -33,6 +34,13 @@ export default function IndexPage() {
                     </a>
                   </li>
                 ))}
+                {slug === "alwal" && (
+                  <li>
+                    <Link href="/pk-alwal" className="cbse-chip cbse-chip--mint hover:bg-cbse-mint-100">
+                      Early Years (/pk-alwal)
+                    </Link>
+                  </li>
+                )}
               </ul>
             </li>
           );
