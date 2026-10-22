@@ -57,8 +57,6 @@ export function CbseCompetitive({ content }: SectionProps) {
             photo={COMPETITIVE.image}
             className="h-[200px] w-full lg:h-[240px]"
             sizes="(min-width: 1024px) 380px, 100vw"
-            pillClassName="bottom-2.5 left-2.5 right-2.5 lg:right-auto lg:bottom-4 lg:left-4 max-lg:h-[26px] max-lg:px-2 max-lg:text-[11px] max-lg:[&_svg]:hidden"
-            pillIcon
           />
         </div>
 

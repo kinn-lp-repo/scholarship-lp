@@ -11,7 +11,7 @@ export function CbsePedagogy({ content }: SectionProps) {
             <h2 className="cbse-pedagogy__title cbse-h2 lg:max-w-[640px]">{PEDAGOGY.title}</h2>
             <p className="cbse-pedagogy__body cbse-lead mt-7 lg:mt-[34px] lg:max-w-[660px]">{PEDAGOGY.body}</p>
           </div>
-          <CbsePhoto photo={PEDAGOGY.image} shape="arch" className="h-[360px] w-full" sizes="(min-width: 1024px) 436px, 100vw" pillClassName="bottom-4 left-4 max-lg:bottom-1.5 max-lg:left-1.5 max-lg:h-[30px] max-lg:px-3 max-lg:text-[12px] max-lg:[&_svg]:hidden" />
+          <CbsePhoto photo={PEDAGOGY.image} shape="arch" className="h-[360px] w-full" sizes="(min-width: 1024px) 436px, 100vw" />
         </div>
 
         {/* NEP stages: gold dots on a dark rule */}

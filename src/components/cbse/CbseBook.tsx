@@ -1,4 +1,5 @@
 import type { CbseContent } from "@/content/types";
+import type { CSSProperties } from "react";
 import type { SectionProps } from "./CbsePage";
 import { CbseEnquiryForm } from "./CbseEnquiryForm";
 
@@ -9,24 +10,28 @@ const BAND = ["bg-cbse-mint-100", "bg-cbse-mint-200", "bg-cbse-mint-300", "bg-cb
 function GradeRuler({ ruler: GRADE_RULER }: { ruler: CbseContent["gradeRuler"] }) {
   /* One column per grade, so the ruler fits any grade range (stage spans must add up to the number of grades). */
   const columns = { gridTemplateColumns: `repeat(${GRADE_RULER.grades.length}, minmax(0, 1fr))` };
+  const mobileWidth = Math.max(512, GRADE_RULER.grades.length * 64);
+  const mobileScale = { "--ruler-mobile-width": `${mobileWidth}px` } as CSSProperties;
   const last = GRADE_RULER.grades.length - 1;
   return (
-    <div className="cbse-ruler">
-      <ol className="cbse-ruler__stages grid border-t-2 border-cbse-ink" style={columns}>
-        {GRADE_RULER.stages.map((s, i) => (
-          <li key={s.label} className={`cbse-ruler__stage flex h-[22px] items-center justify-center text-[8px] font-semibold text-cbse-green lg:h-6 lg:text-[13px] ${BAND[i]}`} style={span(s.span)}>
-            {s.label}
-          </li>
-        ))}
-      </ol>
-      <ol className="cbse-ruler__grades grid" style={columns} aria-label="Grades">
-        {GRADE_RULER.grades.map((g, i) => (
-          <li key={g} className="cbse-ruler__grade flex flex-col items-center">
-            <span aria-hidden="true" className="cbse-ruler__tick h-3 w-px bg-cbse-ink lg:mt-0" />
-            <span className={`cbse-ruler__grade-label mt-2.5 text-[9px] lg:mt-[11px] lg:text-[13px] ${i === 0 || i === last ? "font-semibold text-cbse-ink" : "text-cbse-body"}`}>{g}</span>
-          </li>
-        ))}
-      </ol>
+    <div className="cbse-ruler -mx-5 snap-x snap-mandatory overflow-x-auto px-5 pb-3 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+      <div className="w-[var(--ruler-mobile-width)] snap-start lg:w-full" style={mobileScale}>
+        <ol className="cbse-ruler__stages grid border-t-2 border-cbse-ink" style={columns}>
+          {GRADE_RULER.stages.map((s, i) => (
+            <li key={s.label} className={`cbse-ruler__stage flex h-[26px] items-center justify-center text-[11px] font-semibold text-cbse-green lg:h-6 lg:text-[13px] ${BAND[i]}`} style={span(s.span)}>
+              {s.label}
+            </li>
+          ))}
+        </ol>
+        <ol className="cbse-ruler__grades grid" style={columns} aria-label="Grades">
+          {GRADE_RULER.grades.map((g, i) => (
+            <li key={g} className="cbse-ruler__grade flex flex-col items-center">
+              <span aria-hidden="true" className="cbse-ruler__tick h-3 w-px bg-cbse-ink lg:mt-0" />
+              <span className={`cbse-ruler__grade-label mt-2.5 text-[12px] lg:mt-[11px] lg:text-[13px] ${i === 0 || i === last ? "font-semibold text-cbse-ink" : "text-cbse-body"}`}>{g}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }

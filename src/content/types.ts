@@ -28,7 +28,7 @@ export type ContactContent = {
 /* ---- CBSE design ---------------------------------------------------------- */
 
 /** A photo under /public with its caption pill. A missing file shows the design's mint placeholder. */
-export type Photo = { src: string; alt: string; pill: string; icon: LucideIcon };
+export type Photo = { src: string; alt: string; pill: string; icon?: LucideIcon };
 
 /** IIT Foundation / Integrated JEE & NEET card. */
 export type CbseProgramme = {
@@ -60,7 +60,6 @@ export type CbseContent = {
     body: string;
     primary: string;
     stats: Stat[];
-    slides: { src: string; alt: string; tag: string; title: string }[];
   };
   book: { title: string; subtitle: string; badge: string };
   /** Display-only Campus select in the form (not part of the lead; the branch is known from the page). */

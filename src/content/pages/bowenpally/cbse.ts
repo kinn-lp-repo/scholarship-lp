@@ -56,11 +56,12 @@ import {
   Target,
   Trophy,
   Users,
-  Waves,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("bowenpally", "cbse");
 const base = buildCbseContent(page);
@@ -84,14 +85,6 @@ export default {
       { value: "Grades I–X", label: "CBSE, admissions 2027–28" },
       { value: "Since 1994", label: "established educational legacy" },
       { value: "1:30", label: "approx. student–teacher ratio" },
-    ],
-    slides: [
-      { src: img("classroom.jpg"), alt: "Students in a PMS Bowenpally smart classroom", tag: "Academics with practical application", title: "Smart classrooms with interactive and AI-enabled learning" },
-      { src: img("science-lab.jpg"), alt: "Students in the science laboratory", tag: "Academics with practical application", title: "Science and computer labs, library and activity spaces" },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", tag: "Sports, creativity and student leadership", title: "Swimming pool, cricket, volleyball, kabaddi and athletics" },
-      { src: img("student-council.jpg"), alt: "Student Council members addressing an assembly", tag: "Sports, creativity and student leadership", title: "MUN, Student Council, SLC and entrepreneurial club" },
-      { src: img("resource-room.jpg"), alt: "A teacher working with a student in the Resource Room", tag: "Caring teachers and personalised support", title: "Resource Room and NIOS-linked learning support" },
-      { src: img("foundation-course.jpg"), alt: "A teacher guiding students through a problem", tag: "Caring teachers and personalised support", title: "Integrated Foundation Course with experienced faculty" },
     ],
   },
 
@@ -131,17 +124,13 @@ export default {
       { icon: BookOpen, title: "Resource Room", text: "Dedicated resource-room support and NIOS-linked learning support." },
       { icon: Palette, title: "Creative learning", text: "Arts, activity room and Rumpus Room for student participation." },
     ],
-    gallery: [
-      { src: img("classroom.jpg"), alt: "A smart classroom with an interactive board", pill: "Smart classrooms", icon: Monitor },
-      { src: img("science-lab.jpg"), alt: "Students in the science laboratory", pill: "Science labs", icon: FlaskConical },
-      { src: img("activity-room.jpg"), alt: "Students at work in the activity room", pill: "Creative learning", icon: Palette },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "Learning that grows with every grade.",
     body: "CBSE Grades I–X with age-appropriate academic expectations, practical learning and progressive independence.",
-    image: { src: img("inquiry-learning.jpg"), alt: "Students working through a project with their teacher", pill: "Project and inquiry learning", icon: Lightbulb },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students working through a project with their teacher", pill: "Project and inquiry learning", icon: Lightbulb },
     stages: [
       { grades: "Grades 1–2", title: "Build foundations", text: "Literacy, numeracy, communication and confident classroom participation." },
       { grades: "Grades 3–5", title: "Strengthen concepts", text: "Projects, collaboration and practical activities deepen understanding." },
@@ -172,11 +161,7 @@ export default {
       { name: "Fitness and participation", role: "Every child gets a turn" },
       { name: "Inter-school and clusters", role: "Competition beyond the campus" },
     ],
-    gallery: [
-      { src: img("cricket.jpg"), alt: "Students at cricket practice", pill: "Sports practice", icon: Trophy },
-      { src: img("volleyball.jpg"), alt: "Students playing volleyball", pill: "Teamwork", icon: Users },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", pill: "Fitness and participation", icon: Waves },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

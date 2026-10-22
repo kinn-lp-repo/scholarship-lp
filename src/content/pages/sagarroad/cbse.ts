@@ -42,14 +42,12 @@
  */
 import {
   BookOpen,
-  Bot,
   Bus,
   Calculator,
   CalendarDays,
   Check,
   Crosshair,
   Drama,
-  Flag,
   FlaskConical,
   Globe,
   Handshake,
@@ -67,12 +65,13 @@ import {
   Puzzle,
   ShieldCheck,
   Target,
-  Trophy,
   Users,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("sagarroad", "cbse");
 const base = buildCbseContent(page);
@@ -96,14 +95,6 @@ export default {
       { value: "Activity-based", label: "CBSE learning" },
       { value: "3 programmes", label: "WordsWorth, Eduten and Logiquids" },
       { value: "Student voice", label: "and leadership" },
-    ],
-    slides: [
-      { src: img("classroom.jpg"), alt: "Students in a spacious PIS Sagar Road classroom", tag: "Activity-based CBSE learning", title: "Spacious, well-ventilated classrooms" },
-      { src: img("speaking-walls.jpg"), alt: "Students at a speaking wall in a learning corridor", tag: "Activity-based CBSE learning", title: "Speaking walls and bright learning corridors" },
-      { src: img("wordsworth.jpg"), alt: "Students at a WordsWorth speaking activity", tag: "WordsWorth, Eduten and Logiquids", title: "English communication, vocabulary and speaking" },
-      { src: img("eduten.jpg"), alt: "Students at digital Mathematics practice", tag: "WordsWorth, Eduten and Logiquids", title: "Personalised digital Mathematics and logical reasoning" },
-      { src: img("assembly.jpg"), alt: "Students leading a school assembly", tag: "Student voice and leadership", title: "SLC, student-led assemblies and house roles" },
-      { src: img("clubs.jpg"), alt: "Students at a signature club session", tag: "Student voice and leadership", title: "Radio Pallavi, MUN and signature clubs" },
     ],
   },
 
@@ -143,17 +134,13 @@ export default {
       { icon: Palette, title: "Bright learning corridors", text: "Student work, creativity and achievements are displayed throughout the campus." },
       { icon: Monitor, title: "Technology-enabled learning", text: "ICT-supported teaching, digital projects, coding and robotics experiences." },
     ],
-    gallery: [
-      { src: img("classroom.jpg"), alt: "A spacious, well-ventilated classroom", pill: "Spacious classrooms", icon: Users },
-      { src: img("speaking-walls.jpg"), alt: "A speaking wall in a learning corridor", pill: "Speaking walls", icon: Lightbulb },
-      { src: img("robotics.jpg"), alt: "Students at a coding and robotics session", pill: "Coding and robotics", icon: Bot },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "Strong academics. Practical understanding.",
     body: "At PIS Sagar Road, hands-on CBSE learning, stronger communication and opportunities to lead help each child put knowledge into practice. Classroom support is 30:1 for Grades I–III and 35:1 for Grades IV–IX.",
-    image: { src: img("learning-by-doing.jpg"), alt: "Students at an experiment-based lesson", pill: "Learning by doing", icon: FlaskConical },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students at an experiment-based lesson", pill: "Learning by doing", icon: FlaskConical },
     stages: [
       { grades: "Grades 1–3", title: "Foundations", text: "Foundational literacy, numeracy, communication and hands-on exploration." },
       { grades: "Grades 4–5", title: "Concepts", text: "Deeper conceptual learning, projects and independent expression." },
@@ -184,11 +171,7 @@ export default {
       { name: "Skating and pickleball", role: "Movement, balance and play" },
       { name: "Taekwondo, shooting and fencing", role: "Focus, discipline and control" },
     ],
-    gallery: [
-      { src: img("skating.jpg"), alt: "Students at skating practice", pill: "Sports practice", icon: Trophy },
-      { src: img("pickleball.jpg"), alt: "Students playing pickleball", pill: "Teamwork", icon: Users },
-      { src: img("competition.jpg"), alt: "Students at an inter-house competition", pill: "Competitions", icon: Flag },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

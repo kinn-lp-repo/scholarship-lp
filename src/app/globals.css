@@ -385,7 +385,7 @@ body {
 
   /* Mobile quick-action bar */
   .cbse-mbar {
-    @apply fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-cbse-line bg-white lg:hidden;
+    @apply fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 border-t border-cbse-line bg-white lg:hidden;
   }
 
   .cbse-mbar__item {
@@ -395,18 +395,4 @@ body {
   .cbse-mbar__item--enquire {
     @apply bg-cbse-gold text-cbse-ink;
   }
-}
-
-/* CBSE hero: the active progress segment fills over one slide interval. */
-@keyframes cbse-fill {
-  from {
-    width: 0;
-  }
-  to {
-    width: 100%;
-  }
-}
-
-.cbse-hero__fill {
-  animation: cbse-fill linear forwards;
 }

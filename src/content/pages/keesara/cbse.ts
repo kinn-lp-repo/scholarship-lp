@@ -45,17 +45,17 @@ import {
   Monitor,
   ShieldCheck,
   Target,
-  Trophy,
   Users,
   Waves,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("keesara", "cbse");
 const base = buildCbseContent(page);
-const img = (file: string) => `/images/keesara/cbse/${file}`;
 
 export default {
   ...base,
@@ -75,14 +75,6 @@ export default {
       { value: "30+ years", label: "of educational legacy" },
       { value: "4.5 acres", label: "of campus in Keesara" },
       { value: "30:1", label: "student–teacher ratio" },
-    ],
-    slides: [
-      { src: img("classroom.jpg"), alt: "Students in a PIS Keesara classroom", tag: "Classroom learning", title: "Concept clarity in every lesson" },
-      { src: img("stem-robotics.jpg"), alt: "Students building a robot in the STEM lab", tag: "STEM and robotics", title: "Logical thinking, hands on" },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", tag: "Swimming", title: "From their first swim" },
-      { src: img("sports.jpg"), alt: "Students on the sports ground", tag: "Sports", title: "Practise, participate, compete" },
-      { src: img("creative-activities.jpg"), alt: "Students at an art and music activity", tag: "Creative activities", title: "Art, music and the stage" },
-      { src: img("campus.jpg"), alt: "The PIS Keesara campus", tag: "Campus life", title: "4.5 acres in Keesara" },
     ],
   },
 
@@ -111,17 +103,13 @@ export default {
       { icon: Bot, title: "STEM and robotics spaces", text: "Facilities that support technology-based activities, analytical thinking and innovation." },
       { icon: Waves, title: "Sports grounds and swimming pool", text: "Dedicated facilities for outdoor sports, swimming and physical development." },
     ],
-    gallery: [
-      { src: img("classroom.jpg"), alt: "A smart classroom with an interactive panel", pill: "Smart classrooms", icon: Monitor },
-      { src: img("science-lab.jpg"), alt: "Students in the science laboratory", pill: "Science labs", icon: FlaskConical },
-      { src: img("swimming.jpg"), alt: "The swimming pool", pill: "Swimming pool", icon: Waves },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "When students understand how something works, they remember more than the answer.",
     body: "CBSE learning at PIS Keesara combines concept clarity, practical experiments, discussions and technology-enabled lessons. Strong reading and numeracy, classroom experiments, creative activities and collaborative projects give students in Grades I–V something new to try every day, and the confidence to build on it.",
-    image: { src: img("experiments.jpg"), alt: "Students doing a classroom experiment with their teacher", pill: "Science through experience", icon: Microscope },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students doing a classroom experiment with their teacher", pill: "Science through experience", icon: Microscope },
     stages: [
       { grades: "Grades 1–2", title: "Foundational", text: "Reading programmes, storytelling and number activities build comprehension, vocabulary and early numeracy." },
       { grades: "Grades 3–5", title: "Preparatory", text: "Puzzles, simple experiments, guided projects and group work strengthen reasoning, observation and teamwork." },
@@ -152,11 +140,7 @@ export default {
       { name: "Teamwork", role: "Playing for a team, not just yourself" },
       { name: "Resilience", role: "Learning from every match" },
     ],
-    gallery: [
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", pill: "Swimming", icon: Waves },
-      { src: img("cricket.jpg"), alt: "Students playing cricket", pill: "Cricket", icon: Trophy },
-      { src: img("football.jpg"), alt: "Students playing football", pill: "Football", icon: Trophy },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

@@ -51,11 +51,12 @@ import {
   Target,
   Trophy,
   Users,
-  Waves,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("alwal", "cbse");
 const base = buildCbseContent(page);
@@ -79,14 +80,6 @@ export default {
       { value: "Grades I–X", label: "CBSE, admissions 2027–28" },
       { value: "100%", label: "CBSE board pass percentage" },
       { value: "1:30", label: "approx. student–teacher ratio" },
-    ],
-    slides: [
-      { src: img("classroom.jpg"), alt: "Students at a smart board in a PMS Alwal classroom", tag: "Academics with practical application", title: "Digital classrooms with smart boards" },
-      { src: img("science-lab.jpg"), alt: "Students in the science laboratory", tag: "Academics with practical application", title: "Physics, Chemistry, Biology and computer labs" },
-      { src: img("ncc.jpg"), alt: "NCC cadets on parade", tag: "Sports, creativity and student leadership", title: "NCC, clubs and student representatives" },
-      { src: img("cricket.jpg"), alt: "Students at cricket practice", tag: "Sports, creativity and student leadership", title: "Cricket, football, swimming and eight more sports" },
-      { src: img("mentoring.jpg"), alt: "A teacher working with a small group of students", tag: "Caring teachers and personalised support", title: "Individualised mentoring and support classes" },
-      { src: img("library.jpg"), alt: "Students in the library", tag: "Caring teachers and personalised support", title: "Library, STEM projects and innovation" },
     ],
   },
 
@@ -126,17 +119,13 @@ export default {
       { icon: Library, title: "Library and innovation", text: "A well-equipped library and opportunities for STEM projects and innovation." },
       { icon: Megaphone, title: "Student leadership", text: "Platforms for NCC, clubs, student representatives and community initiatives." },
     ],
-    gallery: [
-      { src: img("classroom.jpg"), alt: "A digital classroom with a smart board", pill: "Digital classrooms", icon: Monitor },
-      { src: img("science-lab.jpg"), alt: "Students in the science laboratory", pill: "Science labs", icon: FlaskConical },
-      { src: img("library.jpg"), alt: "Students reading in the library", pill: "Library", icon: Library },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "Learning that grows with every grade.",
     body: "CBSE Grades I–X with age-appropriate academic expectations, practical learning and progressive independence.",
-    image: { src: img("concept-learning.jpg"), alt: "Students working through a hands-on activity with their teacher", pill: "Concept-based learning", icon: Lightbulb },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students working through a hands-on activity with their teacher", pill: "Concept-based learning", icon: Lightbulb },
     stages: [
       { grades: "Grades 1–2", title: "Build foundations", text: "Literacy, numeracy, communication and confident classroom participation." },
       { grades: "Grades 3–5", title: "Strengthen concepts", text: "Projects, collaboration and practical activities deepen understanding." },
@@ -167,11 +156,7 @@ export default {
       { name: "Fitness and participation", role: "Every child gets a turn" },
       { name: "CBSE clusters", role: "Competition at cluster level" },
     ],
-    gallery: [
-      { src: img("cricket.jpg"), alt: "Students at cricket practice", pill: "Sports practice", icon: Trophy },
-      { src: img("football.jpg"), alt: "Students playing football", pill: "Teamwork", icon: Users },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", pill: "Fitness and participation", icon: Waves },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

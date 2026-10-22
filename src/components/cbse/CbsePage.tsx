@@ -10,7 +10,6 @@ import { CbseSports } from "./CbseSports";
 import { CbseSafety } from "./CbseSafety";
 import { CbseResults } from "./CbseResults";
 import { CbseTestimonials } from "./CbseTestimonials";
-import { CbseBoarding } from "./CbseBoarding";
 import { CbseSteps } from "./CbseSteps";
 import { CbseCta } from "./CbseCta";
 import { CbseFooter } from "./CbseFooter";
@@ -41,7 +40,6 @@ export function CbsePage({ page, content }: SectionProps) {
         <CbseSafety page={page} content={content} />
         <CbseResults page={page} content={content} />
         {content.testimonials && <CbseTestimonials page={page} content={content} />}
-        {content.boarding && <CbseBoarding page={page} content={content} />}
         <CbseSteps page={page} content={content} />
         <CbseCta page={page} content={content} />
       </main>

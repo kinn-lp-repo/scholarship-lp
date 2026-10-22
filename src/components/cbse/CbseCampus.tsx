@@ -1,6 +1,7 @@
 import type { SectionProps } from "./CbsePage";
 import { CbseIconList } from "./CbseIconList";
 import { CbsePhoto } from "./CbsePhoto";
+import { CbseCampusMobileSlider } from "./CbseCampusMobileSlider";
 
 /* Desktop gallery sizes from the 1440 frame (arch, rounded rectangle, arch), bottoms aligned. */
 const DESKTOP = [
@@ -40,20 +41,7 @@ export function CbseCampus({ content }: SectionProps) {
           ))}
         </div>
 
-        {/* Mobile: three narrow arches */}
-        <div className="cbse-campus__gallery-mobile grid grid-cols-3 gap-2.5 pt-14 pb-[70px] lg:hidden">
-          {ACRES.gallery.map((photo) => (
-            <CbsePhoto
-              key={photo.pill}
-              photo={photo}
-              shape="arch"
-              className="h-[220px]"
-              pillIcon={false}
-              pillClassName="inset-x-1.5 bottom-1.5 h-[22px] px-2 text-[10px]"
-              sizes="33vw"
-            />
-          ))}
-        </div>
+        <CbseCampusMobileSlider photos={ACRES.gallery} />
       </div>
     </section>
   );

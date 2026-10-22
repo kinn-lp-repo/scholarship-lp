@@ -60,12 +60,13 @@ import {
   Monitor,
   Puzzle,
   Target,
-  Trophy,
   Users,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("saroornagar", "cbse");
 const base = buildCbseContent(page);
@@ -89,14 +90,6 @@ export default {
       { value: "100%", label: "Class X board results" },
       { value: "3 acres", label: "of campus" },
       { value: "Radio Pallavi", label: "and Candicon, student-led platforms" },
-    ],
-    slides: [
-      { src: img("classroom.jpg"), alt: "Students in a classroom with an interactive IDP panel", tag: "100% Class X board results", title: "Interactive IDP panels in every classroom from Grades III–X" },
-      { src: img("campus.jpg"), alt: "The PAIS Saroornagar campus", tag: "3-acre campus", title: "A spacious, green campus with air-conditioned classrooms" },
-      { src: img("radio.jpg"), alt: "Students presenting on Radio Pallavi", tag: "Radio Pallavi & Candicon", title: "Student-led radio and candid conversations" },
-      { src: img("science-lab.jpg"), alt: "Students in the composite science lab", tag: "100% Class X board results", title: "A composite science lab and a well-equipped computer lab" },
-      { src: img("cricket.jpg"), alt: "Students on the cricket ground", tag: "3-acre campus", title: "Cricket ground, skating rink, Taekwondo and yoga facilities" },
-      { src: img("assembly.jpg"), alt: "Students at a class assembly", tag: "Radio Pallavi & Candicon", title: "Everyday class assemblies, library, AV and dance rooms" },
     ],
   },
 
@@ -136,17 +129,13 @@ export default {
       { icon: FlaskConical, title: "Science and computer labs", text: "A composite science lab and well-equipped computer lab." },
       { icon: Library, title: "Library and creative spaces", text: "Library, AV room, dance room and spaces for co-curricular activities." },
     ],
-    gallery: [
-      { src: img("campus.jpg"), alt: "The green campus", pill: "3-acre campus", icon: Leaf },
-      { src: img("classroom.jpg"), alt: "A classroom with an interactive IDP panel", pill: "Interactive IDP panels", icon: Monitor },
-      { src: img("science-lab.jpg"), alt: "Students in the composite science lab", pill: "Science and computer labs", icon: FlaskConical },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "Strong academics. Practical understanding.",
     body: "At PAIS Saroornagar, consistent CBSE academics, everyday class assemblies, student-led radio and individual support help learners build confidence.",
-    image: { src: img("learning.jpg"), alt: "Students at a hands-on project with their teacher", pill: "Learning by doing", icon: Puzzle },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students at a hands-on project with their teacher", pill: "Learning by doing", icon: Puzzle },
     stages: [
       { grades: "Grades 1–3", title: "Foundations", text: "Foundational literacy, numeracy, communication and hands-on exploration." },
       { grades: "Grades 4–5", title: "Concepts", text: "Deeper conceptual learning, projects and independent expression." },
@@ -177,11 +166,7 @@ export default {
       { name: "Skipping and Surya Namaskar", role: "Fitness, coordination, mindfulness and discipline" },
       { name: "NCC", role: "Discipline and teamwork" },
     ],
-    gallery: [
-      { src: img("cricket.jpg"), alt: "Students on the cricket ground", pill: "Cricket ground", icon: Trophy },
-      { src: img("skating.jpg"), alt: "Students at the skating rink", pill: "Skating rink", icon: Trophy },
-      { src: img("taekwondo.jpg"), alt: "Students at Taekwondo practice", pill: "Taekwondo", icon: Target },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

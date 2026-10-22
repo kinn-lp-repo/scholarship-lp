@@ -54,11 +54,12 @@ import {
   Target,
   Trophy,
   Users,
-  Waves,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("thumukunta", "cbse");
 const base = buildCbseContent(page);
@@ -82,14 +83,6 @@ export default {
       { value: "3 acres", label: "of green campus" },
       { value: "20:1", label: "student–teacher ratio" },
       { value: "Clay & flute", label: "classes in the school routine" },
-    ],
-    slides: [
-      { src: img("campus.jpg"), alt: "The green grounds of the PIS Thumukunta campus", tag: "3-acre green campus", title: "Open grounds for learning and movement" },
-      { src: img("classroom.jpg"), alt: "Students in a digital classroom", tag: "20:1 student–teacher ratio", title: "Digital classrooms, personal attention" },
-      { src: img("clay.jpg"), alt: "Students at a clay sculpting session", tag: "Clay sculpting & flute classes", title: "Creative practice inside the timetable" },
-      { src: img("basketball.jpg"), alt: "Students at basketball coaching", tag: "Acharya Academy coaching", title: "Basketball, football, skating, cricket and throwball" },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", tag: "Competition-standard pool", title: "Swimming on campus" },
-      { src: img("robotics.jpg"), alt: "Students at a robotics activity", tag: "EduKnox and Eduten", title: "Robotics, AI, STEM and digital Mathematics" },
     ],
   },
 
@@ -128,17 +121,13 @@ export default {
       { icon: Palette, title: "Creative learning spaces", text: "Clay sculpting, flute classes and artistic expression." },
       { icon: Library, title: "Science and library spaces", text: "Science learning areas, a library and practical academic experiences." },
     ],
-    gallery: [
-      { src: img("campus.jpg"), alt: "The green campus", pill: "Green campus", icon: Leaf },
-      { src: img("classroom.jpg"), alt: "A digital classroom", pill: "Digital classrooms", icon: Monitor },
-      { src: img("clay.jpg"), alt: "Students sculpting with clay", pill: "Clay sculpting", icon: Palette },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "Strong academics. Practical understanding.",
     body: "At PIS Thumukunta, a 3-acre green campus brings together CBSE academics, personalised learning, creative practice and structured sports coaching, with a 20:1 student–teacher ratio.",
-    image: { src: img("hands-on.jpg"), alt: "Students at an activity-based lesson", pill: "Hands-on academics", icon: Leaf },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students at an activity-based lesson", pill: "Hands-on academics", icon: Leaf },
     stages: [
       { grades: "Grades 1–3", title: "Foundations", text: "Foundational literacy, numeracy, communication and hands-on exploration." },
       { grades: "Grades 4–5", title: "Concepts", text: "Deeper conceptual learning, projects and independent expression." },
@@ -168,11 +157,7 @@ export default {
       { name: "Teamwork", role: "House and inter-school competitions" },
       { name: "Fitness", role: "Yoga, skating and Taekwondo" },
     ],
-    gallery: [
-      { src: img("basketball.jpg"), alt: "Students at basketball coaching", pill: "Acharya Academy", icon: Trophy },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", pill: "Swimming", icon: Waves },
-      { src: img("football.jpg"), alt: "Students playing football", pill: "Teamwork", icon: Users },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

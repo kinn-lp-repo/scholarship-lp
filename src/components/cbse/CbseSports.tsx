@@ -1,12 +1,5 @@
 import type { SectionProps } from "./CbsePage";
-import { CbsePhoto } from "./CbsePhoto";
-
-/* Desktop gallery sizes from the 1440 frame (arch, rounded rectangle, arch), bottoms aligned. */
-const DESKTOP = [
-  { shape: "arch", w: 316, h: 360 },
-  { shape: "rounded", w: 496, h: 280 },
-  { shape: "arch", w: 316, h: 400 },
-] as const;
+import { CbseSportsSlider } from "./CbseSportsSlider";
 
 export function CbseSports({ content }: SectionProps) {
   const { sports: SPORTS } = content;
@@ -39,17 +32,7 @@ export function CbseSports({ content }: SectionProps) {
           ))}
         </dl>
 
-        <div className="cbse-sports__gallery hidden items-end justify-between gap-5 pt-[52px] lg:flex">
-          {SPORTS.gallery.map((photo, i) => (
-            <CbsePhoto key={photo.pill} photo={photo} shape={DESKTOP[i].shape} className="shrink-0" style={{ width: DESKTOP[i].w, height: DESKTOP[i].h }} sizes={`${DESKTOP[i].w}px`} />
-          ))}
-        </div>
-
-        <div className="cbse-sports__gallery-mobile grid grid-cols-3 gap-2.5 pt-14 lg:hidden">
-          {SPORTS.gallery.map((photo) => (
-            <CbsePhoto key={photo.pill} photo={photo} shape="arch" className="h-[220px]" pillIcon={false} pillClassName="inset-x-1.5 bottom-1.5 h-[22px] px-2 text-[10px]" sizes="33vw" />
-          ))}
-        </div>
+        <CbseSportsSlider photos={SPORTS.gallery.map(({ src, alt, pill }) => ({ src, alt, pill }))} />
       </div>
     </section>
   );

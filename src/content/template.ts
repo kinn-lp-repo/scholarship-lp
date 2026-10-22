@@ -53,6 +53,7 @@ import {
 } from "lucide-react";
 import type { Page } from "./programs";
 import type { CbseContent } from "./types";
+import { PGOS_SPORTS_GALLERY } from "./cbse-sports-images";
 
 const YEAR = "2027–28";
 
@@ -103,14 +104,6 @@ export function buildCbseContent(page: Page): CbseContent {
         { value: "[XX] years", label: `of ${school.shortName}` },
         { value: "[X,XXX]", label: "families trust us" },
         { value: "1:[XX]", label: "teacher to student" },
-      ],
-      slides: [
-        { src: img("classroom.jpg"), alt: `Students in a ${school.shortName} classroom`, tag: "Learning", title: "Classrooms built for questions" },
-        { src: img("science-lab.jpg"), alt: "Students in the science lab", tag: "Labs", title: "Robotics, AI and STEM labs" },
-        { src: img("library.jpg"), alt: "Students reading in the library", tag: "Library", title: "A well-stocked library" },
-        { src: img("football.jpg"), alt: "Students on the sports ground", tag: "Sports", title: "More than [XX] sports" },
-        { src: img("swimming.jpg"), alt: "Students at sport", tag: "Sports", title: "Coached to compete" },
-        { src: img("campus.jpg"), alt: `The ${school.shortName} campus`, tag: "Campus life", title: `A campus in ${school.area}` },
       ],
     },
 
@@ -181,11 +174,7 @@ export function buildCbseContent(page: Page): CbseContent {
         { name: "[Academy 3]", role: "[Sport] coaching" },
         { name: "[Academy 4]", role: "[Sport] coaching" },
       ],
-      gallery: [
-        { src: img("football.jpg"), alt: "Football", pill: "[Sport 1]", icon: ImageIcon },
-        { src: img("swimming.jpg"), alt: "Swimming pool", pill: "[Sport 2]", icon: ImageIcon },
-        { src: img("sport-3.jpg"), alt: "Sport", pill: "[Sport 3]", icon: ImageIcon },
-      ],
+      gallery: PGOS_SPORTS_GALLERY,
     },
 
     safety: {

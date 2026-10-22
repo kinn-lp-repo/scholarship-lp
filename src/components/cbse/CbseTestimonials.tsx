@@ -30,7 +30,6 @@ export function CbseTestimonials({ content }: SectionProps) {
                 <Play className="ml-1 h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
               </span>
             </button>
-            <span className="cbse-pill absolute bottom-[14px] left-2 h-7 px-2 text-[11px] text-cbse-ink lg:bottom-5 lg:left-5 lg:h-9 lg:px-4 lg:text-[13px]">{video.caption}</span>
           </div>
         </div>
 

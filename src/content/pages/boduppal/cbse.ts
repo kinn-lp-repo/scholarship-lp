@@ -52,11 +52,12 @@ import {
   Target,
   Trophy,
   Users,
-  Waves,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("boduppal", "cbse");
 const base = buildCbseContent(page);
@@ -80,14 +81,6 @@ export default {
       { value: "1:25", label: "teacher to student" },
       { value: "15 km", label: "school transport radius" },
       { value: "Full-time nurse", label: "and MI room on campus" },
-    ],
-    slides: [
-      { src: img("classroom.jpg"), alt: "Students in a PMS Boduppal smart classroom", tag: "Classroom learning", title: "Smart classrooms and panel boards" },
-      { src: img("robotics.jpg"), alt: "Students at a robotics lesson", tag: "Robotics and AI", title: "Coding, robotics and digital skills" },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", tag: "Swimming", title: "A pool on campus" },
-      { src: img("cricket.jpg"), alt: "Students at cricket practice", tag: "Cricket", title: "Coached by the Cricket Academy of Pathans" },
-      { src: img("arts.jpg"), alt: "Students performing on stage", tag: "Arts and culture", title: "Stage, music and celebrations" },
-      { src: img("campus.jpg"), alt: "The PMS Boduppal campus", tag: "Campus life", title: "Next to Krishna Temple, Boduppal" },
     ],
   },
 
@@ -127,17 +120,13 @@ export default {
       { icon: Bot, title: "Robotics and AV rooms", text: "Dedicated spaces for technology-enabled lessons, demonstrations and projects." },
       { icon: Library, title: "Library and activity rooms", text: "Spaces for reading, creative work, collaborative learning and co-curricular activities." },
     ],
-    gallery: [
-      { src: img("classroom.jpg"), alt: "A smart classroom with a panel board", pill: "Smart classrooms", icon: Monitor },
-      { src: img("science-lab.jpg"), alt: "Students in the science laboratory", pill: "Science labs", icon: FlaskConical },
-      { src: img("library.jpg"), alt: "Students reading in the library", pill: "Library", icon: Library },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "From learning a concept to knowing how to use it.",
     body: "Learning progresses from strong primary foundations to independent thinking and practical application. What students learn today should help them tomorrow, so practical experiences build skills they can use beyond examinations.",
-    image: { src: img("experiential.jpg"), alt: "Students at a hands-on activity with their teacher", pill: "Experiential learning", icon: FlaskConical },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students at a hands-on activity with their teacher", pill: "Experiential learning", icon: FlaskConical },
     stages: [
       { grades: "Grades 1–2", title: "Foundation", text: "Reading, numeracy, guided activities and classroom discussions strengthen foundational skills and learning habits." },
       { grades: "Grades 3–5", title: "Build", text: "Reading, numeracy, experiments and collaborative activities strengthen foundational knowledge and conceptual clarity." },
@@ -168,11 +157,7 @@ export default {
       { name: "Discipline", role: "Regular practice and training" },
       { name: "Self-expression", role: "Arts and cultural programmes" },
     ],
-    gallery: [
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", pill: "Swimming", icon: Waves },
-      { src: img("cricket.jpg"), alt: "Students at cricket practice", pill: "Cricket", icon: Trophy },
-      { src: img("football.jpg"), alt: "Students playing football", pill: "Football", icon: Trophy },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

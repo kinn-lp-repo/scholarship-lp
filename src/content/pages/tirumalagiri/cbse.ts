@@ -37,7 +37,6 @@
  * mint placeholder shows until a file is added.
  */
 import {
-  Award,
   BadgeCheck,
   Bot,
   Bus,
@@ -47,7 +46,6 @@ import {
   Check,
   Coins,
   Crosshair,
-  Flag,
   FlaskConical,
   Globe,
   HeartPulse,
@@ -60,12 +58,13 @@ import {
   Puzzle,
   ShieldCheck,
   Target,
-  Trophy,
   Users,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("tirumalagiri", "cbse");
 const base = buildCbseContent(page);
@@ -89,14 +88,6 @@ export default {
       { value: "30+ years", label: "of group educational experience" },
       { value: "6D", label: "Learning Experience: Learn, Play, Create, Innovate, Experience, Grow" },
       { value: "1:25", label: "student–teacher ratio" },
-    ],
-    slides: [
-      { src: img("classroom.jpg"), alt: "Students in a PMS Tirumalagiri smart classroom", tag: "30+ years of group educational experience", title: "Smart classrooms for blended, collaborative learning" },
-      { src: img("labs.jpg"), alt: "Students in the science laboratory", tag: "6D Learning Experience", title: "Science and computer labs" },
-      { src: img("library.jpg"), alt: "Students in the library", tag: "1:25 student–teacher ratio", title: "A library and spaces for arts and robotics" },
-      { src: img("basketball.jpg"), alt: "Students playing basketball", tag: "30+ years of group educational experience", title: "Basketball, skating, Taekwondo, table tennis, chess and carrom" },
-      { src: img("nurse.jpg"), alt: "The school nurse with a student", tag: "6D Learning Experience", title: "A full-time nurse and access to wellbeing support" },
-      { src: img("eduten.jpg"), alt: "Students at a digital Mathematics session", tag: "1:25 student–teacher ratio", title: "Eduten, EduKnox and LogIQids" },
     ],
   },
 
@@ -135,17 +126,13 @@ export default {
       { icon: Library, title: "Library and activity spaces", text: "A well-stocked library and spaces for arts, robotics and experiential learning." },
       { icon: HeartPulse, title: "Student health", text: "Full-time nurse and access to wellbeing support." },
     ],
-    gallery: [
-      { src: img("classroom.jpg"), alt: "A smart classroom", pill: "Smart classrooms", icon: Monitor },
-      { src: img("labs.jpg"), alt: "Students in the science laboratory", pill: "Science and computer labs", icon: FlaskConical },
-      { src: img("library.jpg"), alt: "Students in the library", pill: "Library and activity spaces", icon: Library },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "Strong academics. Practical understanding.",
     body: "Our 6D Learning Experience invites children to Learn, Play, Create, Innovate, Experience and Grow, backed by experienced educators and personalised attention. A 1:25 student–teacher ratio supports every class.",
-    image: { src: img("six-d.jpg"), alt: "Students at a hands-on 6D learning activity", pill: "6D learning", icon: Lightbulb },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students at a hands-on 6D learning activity", pill: "6D learning", icon: Lightbulb },
     stages: [
       { grades: "Grades 1–3", title: "Foundations", text: "Foundational literacy, numeracy, communication and hands-on exploration." },
       { grades: "Grades 4–5", title: "Concepts", text: "Deeper conceptual learning, projects and independent expression." },
@@ -175,11 +162,7 @@ export default {
       { name: "Court and rink", role: "Basketball and skating" },
       { name: "Focus and discipline", role: "Taekwondo, table tennis, chess and carrom" },
     ],
-    gallery: [
-      { src: img("basketball.jpg"), alt: "Students playing basketball", pill: "Basketball", icon: Trophy },
-      { src: img("skating.jpg"), alt: "Students at skating practice", pill: "Skating", icon: Flag },
-      { src: img("taekwondo.jpg"), alt: "Students at a Taekwondo session", pill: "Taekwondo", icon: Award },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {

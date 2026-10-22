@@ -33,8 +33,6 @@ export function CbseBoarding({ content }: SectionProps) {
               shape="arch"
               className="h-full"
               sizes="(min-width: 1024px) 372px, 60vw"
-              pillClassName="bottom-2 left-2 max-lg:h-[26px] max-lg:px-2 max-lg:text-[11px] lg:bottom-4 lg:left-4"
-              pillIcon
             />
             <div className="grid grid-rows-2 gap-3">
               {[prep, gym].map((photo) => (
@@ -43,7 +41,6 @@ export function CbseBoarding({ content }: SectionProps) {
                   photo={photo}
                   className="h-full rounded-[18px]"
                   sizes="(min-width: 1024px) 248px, 35vw"
-                  pillClassName="bottom-2 left-2 right-2 max-lg:h-[22px] max-lg:px-2 max-lg:text-[10px] max-lg:[&_svg]:hidden lg:right-auto lg:bottom-4 lg:left-4"
                 />
               ))}
             </div>

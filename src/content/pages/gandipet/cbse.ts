@@ -61,11 +61,12 @@ import {
   Target,
   Trophy,
   Users,
-  Waves,
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
 import { requirePage } from "@/content/programs";
+import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
+import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
 
 const page = requirePage("gandipet", "cbse");
 const base = buildCbseContent(page);
@@ -89,14 +90,6 @@ export default {
       { value: "Grades I–X", label: "CBSE, admissions 2027–28" },
       { value: "11 acres", label: "academic, arts and sports facilities" },
       { value: "National", label: "Olympiad, mathematics and ideation achievements" },
-    ],
-    slides: [
-      { src: img("cognospace-lab.jpg"), alt: "Students working in the Cognospace Lab", tag: "Academics with practical application", title: "Cognospace Lab, science labs and OMG Lab" },
-      { src: img("library.jpg"), alt: "Students reading in one of the school libraries", tag: "Academics with practical application", title: "Two libraries and ICT-enabled lessons" },
-      { src: img("sports-arena.jpg"), alt: "Students in the indoor sports arena", tag: "Sports, creativity and student leadership", title: "Indoor sports arena, athletic grounds and archery backfields" },
-      { src: img("fashion-lab.jpg"), alt: "Students at work in the Fashion Lab", tag: "Sports, creativity and student leadership", title: "Fashion Lab, arts facilities, NCC and the Student Council" },
-      { src: img("wellbeing.jpg"), alt: "A counsellor in conversation with a student", tag: "Caring teachers and personalised support", title: "A Student Wellbeing Department that listens" },
-      { src: img("classroom.jpg"), alt: "A teacher guiding a small group of students in class", tag: "Caring teachers and personalised support", title: "Guidance matched to students’ strengths and needs" },
     ],
   },
 
@@ -136,17 +129,13 @@ export default {
       { icon: Library, title: "Libraries and creativity", text: "Two libraries, Fashion Lab and arts facilities." },
       { icon: Trophy, title: "Sports arena", text: "Indoor sports arena, athletic grounds, volleyball and archery backfields." },
     ],
-    gallery: [
-      { src: img("campus.jpg"), alt: "The 11-acre PIS Gandipet campus", pill: "Expansive campus", icon: Leaf },
-      { src: img("science-lab.jpg"), alt: "Students in the science laboratory", pill: "STEM and science", icon: FlaskConical },
-      { src: img("library.jpg"), alt: "Students reading in the library", pill: "Libraries and creativity", icon: Library },
-    ],
+    gallery: PGOS_WHY_GALLERY,
   },
 
   pedagogy: {
     title: "Learning that grows with every grade.",
     body: "CBSE Grades I–X with age-appropriate academic expectations, practical learning and progressive independence.",
-    image: { src: img("competency-learning.jpg"), alt: "Students working through a project with their teacher", pill: "Competency-based learning", icon: Lightbulb },
+    image: { src: PGOS_LEARNING_IMAGE_SRC, alt: "Students working through a project with their teacher", pill: "Competency-based learning", icon: Lightbulb },
     stages: [
       { grades: "Grades 1–2", title: "Build foundations", text: "Literacy, numeracy, communication and confident classroom participation." },
       { grades: "Grades 3–5", title: "Strengthen concepts", text: "Projects, collaboration and practical activities deepen understanding." },
@@ -177,11 +166,7 @@ export default {
       { name: "Sports practice", role: "Coaching across nine sports" },
       { name: "Fitness and participation", role: "Structured competition opportunities" },
     ],
-    gallery: [
-      { src: img("cricket.jpg"), alt: "Students at cricket practice", pill: "Sports practice", icon: Trophy },
-      { src: img("handball.jpg"), alt: "Students playing handball", pill: "Teamwork", icon: Users },
-      { src: img("swimming.jpg"), alt: "Students in the swimming pool", pill: "Fitness and participation", icon: Waves },
-    ],
+    gallery: PGOS_SPORTS_GALLERY,
   },
 
   safety: {
