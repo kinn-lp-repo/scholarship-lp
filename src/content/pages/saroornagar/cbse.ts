@@ -64,6 +64,7 @@ import {
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
+import { withCbsePhotos } from "@/content/cbse-photos";
 import { requirePage } from "@/content/programs";
 import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
 import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
@@ -72,7 +73,7 @@ const page = requirePage("saroornagar", "cbse");
 const base = buildCbseContent(page);
 const img = (file: string) => `/images/saroornagar/cbse/${file}`;
 
-export default {
+export default withCbsePhotos({
   ...base,
 
   meta: {
@@ -244,4 +245,7 @@ export default {
     call: `Call ${page.school.contact.phoneDisplay}`,
     form: { title: "Enquire for admissions 2027–28", subtitle: "Fill in your details and our admissions team will call you back." },
   },
-} satisfies CbseContent;
+} satisfies CbseContent, {
+  // Shared photos (src/content/cbse-photos.ts) shown until the branch's own file exists.
+  "kaushal-mela.jpg": "stemRobotics",
+});

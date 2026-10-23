@@ -5,14 +5,15 @@ import { PAGE_LIST } from "./src/content/programs";
 /**
  * Two build modes:
  *
- *   npm run build         Server build (.next). The enquiry form posts to the
- *                         built-in /api/enquiry route. With STANDALONE_BUILD=1
- *                         (the deploy workflow) it also writes
- *                         .next/standalone, a self-contained Node server.
+ *   npm run build         Server build (.next). With STANDALONE_BUILD=1 it
+ *                         also writes .next/standalone, a self-contained Node
+ *                         server.
  *   npm run build:static  Static export (out/). Plain HTML/CSS/JS for any web
- *                         host. There is no server, so the form posts to
- *                         NEXT_PUBLIC_ENQUIRY_ENDPOINT instead (see
- *                         scripts/build-static.mjs and .env.example).
+ *                         host (see scripts/build-static.mjs). This is what
+ *                         the deploy workflow ships.
+ *
+ * Either way the enquiry form posts to the lead gateway at /api/enquiry
+ * (src/lib/submitLead.ts); the build needs no CRM URL or token.
  */
 const isStaticExport = process.env.STATIC_EXPORT === "1";
 const isStandalone = process.env.STANDALONE_BUILD === "1";

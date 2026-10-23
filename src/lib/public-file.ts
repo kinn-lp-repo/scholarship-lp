@@ -10,3 +10,14 @@ export function hasPublicFile(src?: string) {
     return false;
   }
 }
+
+/**
+ * The photo to show for a slot: its own file when it exists, else its
+ * fallback (with the fallback's alt text) when that exists, else null (the
+ * design's placeholder). Server only.
+ */
+export function resolvePhoto(photo: { src?: string; alt: string; fallback?: { src: string; alt: string } }): { src: string; alt: string } | null {
+  if (photo.src && hasPublicFile(photo.src)) return { src: photo.src, alt: photo.alt };
+  if (photo.fallback && hasPublicFile(photo.fallback.src)) return photo.fallback;
+  return null;
+}

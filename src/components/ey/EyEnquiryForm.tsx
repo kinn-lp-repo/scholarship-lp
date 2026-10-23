@@ -43,7 +43,7 @@ function Field({ id, label, error, className = "", children }: { id: string; lab
 }
 
 export function EyEnquiryForm({ id, source, layout, title, subtitle, button, note, form }: Props) {
-  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
+  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source, fields: FIELDS });
   // The Programme options are the branch's own Early Years classes from the CRM (Nursery / LKG / UKG, or PP1 / PP2 where the school uses those names).
   const programmes = classes;
@@ -150,9 +150,6 @@ export function EyEnquiryForm({ id, source, layout, title, subtitle, button, not
         {/* Honeypot: hidden from people, filled by bots. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="ey-form__honeypot hidden" aria-hidden="true" />
       </div>
-
-      {/* Invisible Cloudflare Turnstile: runs on submit; shows a box only if Cloudflare needs a click. */}
-      <div ref={turnstileRef} className="ey-form__turnstile lp-turnstile" />
 
       {status === "error" && (
         <p className="ey-form__error mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">

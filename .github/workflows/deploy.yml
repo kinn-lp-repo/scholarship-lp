@@ -1,33 +1,21 @@
 # Build and deploy the Pallavi landing pages.
 #
-# The site needs a Node server (the enquiry form posts to /api/enquiry, which
-# holds the CRM token and verifies Turnstile), so the build is Next.js
-# "standalone" output, copied to the server over SSH and run with pm2.
+# Builds the static export (npm run build:static → out/) and copies it to the
+# landing-pages EC2, where nginx serves it from /var/www/pallavi for
+# pallavigroupofschools.org. The enquiry form posts to /api/enquiry on the same
+# domain; nginx passes that to the lead gateway (proxy-server repo), which
+# holds the CRM tokens. This repo needs no lead secret.
 #
 # Repository secrets (Settings → Secrets and variables → Actions):
-#   Lead API        LEAD_API_URL, LEAD_API_AUTH_TOKEN                        (required)
-#                   LEAD_API_AUTH_TOKEN_<SCHOOL> per branch                  (optional; see .env.example)
-#   Lead webhooks   LEAD_WEBHOOK_URL_BODUPPAL, LEAD_WEBHOOK_URL_KEESARA       (required for those two
-#                   branches: they are not on DigitalCaampus and their leads fail without them)
-#   Turnstile       TURNSTILE_SITE_KEY (public, built into the pages),       (required)
-#                   TURNSTILE_SECRET_KEY (server only)
-#   Server (SSH)    SSH_HOST, SSH_PORT, SSH_USERNAME, SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
-#                   (optional: EC2_TARGET_DIR, default /var/www/pallavi-group-lps;
-#                    PM2_APP_NAME, default pallavi-lps; APP_PORT, default 3000)
-#   Optional        LEAD_API_SOURCE, LEAD_CHANNEL_ID, LEAD_SOURCE_ID, LEAD_SOURCE_NAME,
-#                   ENQUIRY_ALLOWED_ORIGINS
+#   SSH_HOST          Elastic IP (or hostname) of the instance
+#   SSH_PORT          22 unless changed
+#   SSH_USERNAME      ubuntu
+#   SSH_PRIVATE_KEY   full contents of the instance's .pem key
+#   (optional) EC2_TARGET_DIR, default /var/www/pallavi
 #
-# What a run does: type-check, lint, build the standalone server, start it
-# once in the runner and request a few pages (smoke test), confirm no server
-# secret ended up in the pages, then rsync it to the server, write the
-# server's .env from the secrets, restart pm2 and check the site answers.
-#
-# public/images/photos (the original, multi-megabyte photos) is left out of
-# the deployed build; the pages use the web-sized copies in public/images/ey.
-#
-# Nothing secret is written into the repository or the build log: the lead
-# API token and the Turnstile secret reach the server only through the env
-# file written in the deploy job.
+# What a run does: type-check, lint, build the static export, check the
+# expected pages are in out/, then rsync out/ to the server (deleting files
+# that are no longer in the build) and request a page through nginx.
 name: Build and deploy
 
 on:
@@ -46,9 +34,6 @@ jobs:
   build:
     name: Check and build
     runs-on: ubuntu-latest
-    env:
-      # Public: inlined into the pages at build time.
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -62,122 +47,34 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Require the lead API and Turnstile secrets
-        env:
-          LEAD_API_URL: ${{ secrets.LEAD_API_URL }}
-          LEAD_API_AUTH_TOKEN: ${{ secrets.LEAD_API_AUTH_TOKEN }}
-          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          LEAD_WEBHOOK_URL_BODUPPAL: ${{ secrets.LEAD_WEBHOOK_URL_BODUPPAL }}
-          LEAD_WEBHOOK_URL_KEESARA: ${{ secrets.LEAD_WEBHOOK_URL_KEESARA }}
-        run: |
-          missing=0
-          for name in LEAD_API_URL LEAD_API_AUTH_TOKEN TURNSTILE_SITE_KEY TURNSTILE_SECRET_KEY; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Add repository secret $name."
-              missing=1
-            fi
-          done
-          [ "$missing" -eq 0 ]
-          # Boduppal and Keesara deliver to their own webhooks; the build still passes without them, loudly.
-          for name in LEAD_WEBHOOK_URL_BODUPPAL LEAD_WEBHOOK_URL_KEESARA; do
-            if [ -z "${!name}" ]; then
-              echo "::warning::Repository secret $name is not set: enquiries from that branch will fail until it is."
-            fi
-          done
-          # Cloudflare's test keys always pass; fine for a pull request, not for the live site.
-          case "$TURNSTILE_SITE_KEY" in
-            1x0000*|2x0000*|3x0000*) echo "::warning::TURNSTILE_SITE_KEY is a Cloudflare test key; the live site needs the real widget's key." ;;
-          esac
-
       - name: Type-check
         run: npm run typecheck
 
       - name: Lint
         run: npm run lint -- src --quiet
 
-      - name: Build (standalone server)
-        env:
-          STANDALONE_BUILD: "1"
-        run: |
-          npm run build
-          # Next writes server.js, its node_modules and /public into .next/standalone,
-          # but not the client assets; those go beside it under .next/static.
-          mkdir -p .next/standalone/.next/static
-          cp -r .next/static/. .next/standalone/.next/static/
-          # The original photos are source material (150+ MB); the pages use public/images/ey.
-          rm -rf .next/standalone/public/images/photos
-          du -sh .next/standalone .next/standalone/public
+      - name: Build (static export)
+        run: npm run build:static
 
-      - name: Smoke-test the standalone server
-        env:
-          PORT: "3999"
-          HOSTNAME: "127.0.0.1"
-          NODE_ENV: production
+      - name: Check the export
         run: |
-          (cd .next/standalone && node server.js > /tmp/server.log 2>&1 &)
-          for i in $(seq 1 30); do
-            curl -fsS -o /dev/null http://127.0.0.1:3999/pk-alwal && break
-            sleep 1
-          done
           fail=0
-          for path in /pk-alwal /alwal/ey /alwal/cbse /gandipet/cie /images/ey/whiteboard-lesson.jpg; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3999$path")
-            echo "$code $path"
-            [ "$code" = "200" ] || fail=1
+          for path in index.html 404.html pk-alwal/index.html alwal/index.html alwal/ey/index.html alwal/cbse/index.html gandipet/cie/index.html images/ey/whiteboard-lesson.jpg; do
+            if [ -f "out/$path" ]; then echo "ok   $path"; else echo "MISSING $path"; fail=1; fi
           done
-          # A bare school URL redirects to its first programme.
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3999/alwal)
-          echo "$code /alwal (expect 307)"
-          [ "$code" = "307" ] || fail=1
-          # The enquiry route is up and rejects an incomplete lead without calling the CRM.
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
-            -d '{"school":"alwal","program":"ey"}' http://127.0.0.1:3999/api/enquiry)
-          echo "$code POST /api/enquiry (expect 422)"
-          [ "$code" = "422" ] || fail=1
-          pkill -f 'node server.js' || true
-          if [ "$fail" -ne 0 ]; then
-            echo "::error::The standalone server did not answer as expected."
-            cat /tmp/server.log
-            exit 1
+          # No CRM address may end up in the pages.
+          if grep -rlE "AuthToken|scrm-api\.fly\.dev|hooks/lead" out --include=*.js --include=*.html; then
+            echo "::error::A CRM URL or token field was found in the exported pages."
+            fail=1
           fi
-
-      - name: Confirm no secret was built into the pages
-        env:
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          LEAD_API_AUTH_TOKEN: ${{ secrets.LEAD_API_AUTH_TOKEN }}
-          LEAD_API_AUTH_TOKEN_ALWAL: ${{ secrets.LEAD_API_AUTH_TOKEN_ALWAL }}
-          LEAD_API_AUTH_TOKEN_BODUPPAL: ${{ secrets.LEAD_API_AUTH_TOKEN_BODUPPAL }}
-          LEAD_API_AUTH_TOKEN_BOWENPALLY: ${{ secrets.LEAD_API_AUTH_TOKEN_BOWENPALLY }}
-          LEAD_API_AUTH_TOKEN_TIRUMALAGIRI: ${{ secrets.LEAD_API_AUTH_TOKEN_TIRUMALAGIRI }}
-          LEAD_API_AUTH_TOKEN_KEESARA: ${{ secrets.LEAD_API_AUTH_TOKEN_KEESARA }}
-          LEAD_API_AUTH_TOKEN_GANDIPET: ${{ secrets.LEAD_API_AUTH_TOKEN_GANDIPET }}
-          LEAD_API_AUTH_TOKEN_SAROORNAGAR: ${{ secrets.LEAD_API_AUTH_TOKEN_SAROORNAGAR }}
-          LEAD_API_AUTH_TOKEN_SAGARROAD: ${{ secrets.LEAD_API_AUTH_TOKEN_SAGARROAD }}
-          LEAD_API_AUTH_TOKEN_THUMUKUNTA: ${{ secrets.LEAD_API_AUTH_TOKEN_THUMUKUNTA }}
-          LEAD_WEBHOOK_URL_BODUPPAL: ${{ secrets.LEAD_WEBHOOK_URL_BODUPPAL }}
-          LEAD_WEBHOOK_URL_KEESARA: ${{ secrets.LEAD_WEBHOOK_URL_KEESARA }}
-        run: |
-          for name in TURNSTILE_SECRET_KEY LEAD_API_AUTH_TOKEN \
-                      LEAD_API_AUTH_TOKEN_ALWAL LEAD_API_AUTH_TOKEN_BODUPPAL LEAD_API_AUTH_TOKEN_BOWENPALLY \
-                      LEAD_API_AUTH_TOKEN_TIRUMALAGIRI LEAD_API_AUTH_TOKEN_KEESARA LEAD_API_AUTH_TOKEN_GANDIPET \
-                      LEAD_API_AUTH_TOKEN_SAROORNAGAR LEAD_API_AUTH_TOKEN_SAGARROAD LEAD_API_AUTH_TOKEN_THUMUKUNTA \
-                      LEAD_WEBHOOK_URL_BODUPPAL LEAD_WEBHOOK_URL_KEESARA; do
-            value="${!name}"
-            [ -n "$value" ] || continue
-            if grep -rqF -- "$value" .next/standalone/.next/static .next/standalone/.next/server/app 2>/dev/null; then
-              echo "::error::$name was found in the built pages."
-              exit 1
-            fi
-          done
-          echo "Secrets are not in the built pages."
+          du -sh out
+          [ "$fail" -eq 0 ]
 
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: standalone
-          path: .next/standalone
-          include-hidden-files: true
+          name: site
+          path: out
           retention-days: 3
 
   deploy:
@@ -188,120 +85,53 @@ jobs:
     env:
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_PORT: ${{ secrets.SSH_PORT }}
-      SSH_USER: ${{ secrets.SSH_USERNAME }}
-      DEPLOY_PATH: ${{ secrets.EC2_TARGET_DIR || '/var/www/pallavi-group-lps' }}
-      PM2_APP: ${{ secrets.PM2_APP_NAME || 'pallavi-lps' }}
-      APP_PORT: ${{ secrets.APP_PORT || '3000' }}
-      # Non-interactive SSH shells skip the login profile, so node and pm2 installed through nvm
-      # are not on PATH. Each remote command starts with this; harmless when Node is system-wide.
-      REMOTE_PRELUDE: '[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"; export PATH="$PATH:/usr/local/bin:$HOME/.npm-global/bin"'
+      SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+      DEPLOY_PATH: ${{ secrets.EC2_TARGET_DIR || '/var/www/pallavi' }}
     steps:
       - name: Download build
         uses: actions/download-artifact@v4
         with:
-          name: standalone
-          path: standalone
+          name: site
+          path: out
 
-      - name: Configure SSH
+      - name: Set up SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          for name in SSH_HOST SSH_PORT SSH_USER SSH_PRIVATE_KEY SSH_KNOWN_HOSTS; do
+          for name in SSH_HOST SSH_USERNAME SSH_PRIVATE_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::error::Add repository secret ${name/SSH_USER/SSH_USERNAME} (generate SSH_KNOWN_HOSTS with: ssh-keyscan -p <port> <host>)."
+              echo "::error::Add repository secret $name."
               exit 1
             fi
           done
           mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
           cat > ~/.ssh/config <<EOF
-          Host deploy
+          Host server
             HostName $SSH_HOST
-            Port $SSH_PORT
-            User $SSH_USER
-            IdentityFile ~/.ssh/id_deploy
+            Port ${SSH_PORT:-22}
+            User $SSH_USERNAME
+            IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
-            StrictHostKeyChecking yes
+            StrictHostKeyChecking accept-new
+            ServerAliveInterval 30
           EOF
 
-      - name: Check the server has Node 20.9+ and pm2
+      - name: Copy the site to the server
         run: |
-          ssh deploy "$REMOTE_PRELUDE"'; set -e
-            command -v node >/dev/null || { echo "::error::Node.js is not installed on the server (Next.js 16 needs Node 20.9 or newer)."; exit 1; }
-            node -e "const [a,b]=process.versions.node.split(\".\").map(Number); if (a<20||(a===20&&b<9)) { console.error(\"::error::Server Node \"+process.version+\" is too old; Next.js 16 needs 20.9+.\"); process.exit(1) }"
-            command -v pm2 >/dev/null || { echo "::error::pm2 is not installed on the server (npm i -g pm2)."; exit 1; }
-            echo "node $(node -v), pm2 $(pm2 -v)"'
-
-      - name: Write the server env file from secrets
-        env:
-          LEAD_API_URL: ${{ secrets.LEAD_API_URL }}
-          LEAD_API_AUTH_TOKEN: ${{ secrets.LEAD_API_AUTH_TOKEN }}
-          LEAD_API_AUTH_TOKEN_ALWAL: ${{ secrets.LEAD_API_AUTH_TOKEN_ALWAL }}
-          LEAD_API_AUTH_TOKEN_BODUPPAL: ${{ secrets.LEAD_API_AUTH_TOKEN_BODUPPAL }}
-          LEAD_API_AUTH_TOKEN_BOWENPALLY: ${{ secrets.LEAD_API_AUTH_TOKEN_BOWENPALLY }}
-          LEAD_API_AUTH_TOKEN_TIRUMALAGIRI: ${{ secrets.LEAD_API_AUTH_TOKEN_TIRUMALAGIRI }}
-          LEAD_API_AUTH_TOKEN_KEESARA: ${{ secrets.LEAD_API_AUTH_TOKEN_KEESARA }}
-          LEAD_API_AUTH_TOKEN_GANDIPET: ${{ secrets.LEAD_API_AUTH_TOKEN_GANDIPET }}
-          LEAD_API_AUTH_TOKEN_SAROORNAGAR: ${{ secrets.LEAD_API_AUTH_TOKEN_SAROORNAGAR }}
-          LEAD_API_AUTH_TOKEN_SAGARROAD: ${{ secrets.LEAD_API_AUTH_TOKEN_SAGARROAD }}
-          LEAD_API_AUTH_TOKEN_THUMUKUNTA: ${{ secrets.LEAD_API_AUTH_TOKEN_THUMUKUNTA }}
-          LEAD_API_SOURCE: ${{ secrets.LEAD_API_SOURCE }}
-          LEAD_CHANNEL_ID: ${{ secrets.LEAD_CHANNEL_ID }}
-          LEAD_SOURCE_ID: ${{ secrets.LEAD_SOURCE_ID }}
-          LEAD_SOURCE_NAME: ${{ secrets.LEAD_SOURCE_NAME }}
-          LEAD_WEBHOOK_URL_BODUPPAL: ${{ secrets.LEAD_WEBHOOK_URL_BODUPPAL }}
-          LEAD_WEBHOOK_URL_KEESARA: ${{ secrets.LEAD_WEBHOOK_URL_KEESARA }}
-          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
-          ENQUIRY_ALLOWED_ORIGINS: ${{ secrets.ENQUIRY_ALLOWED_ORIGINS }}
-        run: |
-          # Only the variables that have a value are written; the route has defaults for the rest.
-          : > server.env
-          for name in LEAD_API_URL LEAD_API_AUTH_TOKEN \
-                      LEAD_API_AUTH_TOKEN_ALWAL LEAD_API_AUTH_TOKEN_BODUPPAL LEAD_API_AUTH_TOKEN_BOWENPALLY \
-                      LEAD_API_AUTH_TOKEN_TIRUMALAGIRI LEAD_API_AUTH_TOKEN_KEESARA LEAD_API_AUTH_TOKEN_GANDIPET \
-                      LEAD_API_AUTH_TOKEN_SAROORNAGAR LEAD_API_AUTH_TOKEN_SAGARROAD LEAD_API_AUTH_TOKEN_THUMUKUNTA \
-                      LEAD_API_SOURCE LEAD_CHANNEL_ID LEAD_SOURCE_ID LEAD_SOURCE_NAME \
-                      LEAD_WEBHOOK_URL_BODUPPAL LEAD_WEBHOOK_URL_KEESARA \
-                      TURNSTILE_SECRET_KEY ENQUIRY_ALLOWED_ORIGINS; do
-            if [ -n "${!name}" ]; then
-              printf '%s=%s\n' "$name" "${!name}" >> server.env
-            fi
-          done
-          # The standalone server reads PORT and HOSTNAME; nginx proxies to 127.0.0.1:$APP_PORT.
-          printf 'NODE_ENV=production\nPORT=%s\nHOSTNAME=127.0.0.1\n' "$APP_PORT" >> server.env
-          chmod 600 server.env
-
-      - name: Copy the build to the server
-        run: |
-          ssh deploy "mkdir -p '$DEPLOY_PATH'"
-          rsync -az --delete --exclude '.env' \
-            -e "ssh -F $HOME/.ssh/config" \
-            standalone/ "deploy:$DEPLOY_PATH/"
-          rsync -az -e "ssh -F $HOME/.ssh/config" server.env "deploy:$DEPLOY_PATH/.env"
-          ssh deploy "chmod 600 '$DEPLOY_PATH/.env'"
-
-      - name: Restart the app (pm2)
-        run: |
-          ssh deploy "$REMOTE_PRELUDE; cd '$DEPLOY_PATH' && set -a && . ./.env && set +a && \
-            (pm2 restart '$PM2_APP' --update-env || pm2 start server.js --name '$PM2_APP' --update-env) && pm2 save"
+          ssh server "mkdir -p '$DEPLOY_PATH'"
+          rsync -az --delete --checksum out/ server:"$DEPLOY_PATH"/
 
       - name: Check the site answers
         run: |
-          ssh deploy "$REMOTE_PRELUDE; set -e
-            for i in \$(seq 1 30); do
-              if curl -fsS -o /dev/null http://127.0.0.1:$APP_PORT/pk-alwal; then
-                echo 'pk-alwal: 200'
-                curl -fsS -o /dev/null -w 'alwal/ey: %{http_code}\n' http://127.0.0.1:$APP_PORT/alwal/ey
-                curl -s -o /dev/null -w 'api/enquiry (expect 422): %{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{\"school\":\"alwal\",\"program\":\"ey\"}' http://127.0.0.1:$APP_PORT/api/enquiry
-                exit 0
-              fi
-              sleep 2
-            done
-            echo '::error::The app did not answer on port $APP_PORT after the restart. Last pm2 log lines:'
-            pm2 logs '$PM2_APP' --nostream --lines 40 || true
-            exit 1"
+          ssh server "set -e
+            for path in /alwal/cbse/ /pk-alwal/ /gandipet/cie/; do
+              code=\$(curl -s -o /dev/null -w '%{http_code}' --resolve pallavigroupofschools.org:443:127.0.0.1 https://pallavigroupofschools.org\$path)
+              echo \"\$code \$path\"
+              [ \"\$code\" = 200 ]
+            done"
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

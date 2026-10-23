@@ -1,11 +1,9 @@
 # AWS Amplify Hosting build spec: static export (npm run build:static → out/).
 #
-# The app must be created as a static ("WEB") app, not a Next.js SSR
-# ("WEB_COMPUTE") app; see docs/deploy-amplify.md. Environment variables to
-# set in the Amplify console (App settings → Environment variables):
-#   NEXT_PUBLIC_ENQUIRY_ENDPOINT   https://leads.<domain>/sites/pallavi/enquiry
-#   NEXT_PUBLIC_TURNSTILE_SITE_KEY the Cloudflare Turnstile site key
-# Both are public values baked into the pages; no secret is needed here.
+# Not the current deployment: the site is served from the landing-pages EC2
+# (.github/workflows/deploy.yml). The enquiry form posts to /api/enquiry, which
+# only that server passes to the lead gateway; on Amplify it would need a
+# rewrite rule from /api/enquiry to the gateway before the forms could work.
 version: 1
 frontend:
   phases:
@@ -18,8 +16,6 @@ frontend:
         - npm ci
     build:
       commands:
-        - test -n "$NEXT_PUBLIC_ENQUIRY_ENDPOINT" || { echo "NEXT_PUBLIC_ENQUIRY_ENDPOINT is not set in the Amplify environment variables; the enquiry form would have nowhere to post."; exit 1; }
-        - test -n "$NEXT_PUBLIC_TURNSTILE_SITE_KEY" || echo "WARNING: NEXT_PUBLIC_TURNSTILE_SITE_KEY is not set; forms will submit without the bot check."
         - npm run build:static
   artifacts:
     baseDirectory: out

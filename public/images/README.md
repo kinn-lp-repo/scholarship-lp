@@ -10,23 +10,33 @@ While a file is missing the navbar shows the school name as text instead.
 
 ## CBSE photos
 
-CBSE photos are per branch: drop them into `<school>/cbse/` (e.g.
-`alwal/cbse/library.jpg`). Every photo on the page renders the design's mint
-placeholder until the file exists, then switches to it automatically (no code
-change).
+Most CBSE photos are shared by every branch (the group's PGOS images, in
+`cbse/`):
 
-| File | Used in |
-| --- | --- |
-| `classroom.jpg`, `science-lab.jpg`, `library.jpg`, `football.jpg`, `swimming.jpg`, `campus.jpg` | Hero slideshow, in that order (captions in the page's `hero.slides`) |
-| `library.jpg`, `science-lab.jpg`, `campus-greens.jpg` | Gallery after the campus-size block |
-| `small-groups.jpg` | Academics section arch |
-| `football.jpg`, `swimming.jpg`, `sport-3.jpg` | Sports section (captions in `sports.gallery`) |
-| `parent-video-poster.jpg` | Testimonial video poster |
+| Files | Used in | Listed in |
+| --- | --- | --- |
+| `cbse/pgos_hero/*.webp` | Hero slideshow | `src/lib/cbse-hero-slides.ts` |
+| `cbse/pgos_why/*.png` | Gallery after the campus-size block | `src/lib/cbse-why-images.ts` |
+| `cbse/learning.png` | Academics section arch | `src/lib/cbse-why-images.ts` |
+| `cbse/pgos_sports/*.png` | Sports slider | `src/content/cbse-sports-images.ts` |
 
-The table is the template's set. A page whose copy names other photos lists
-its own files in its `src` fields: `keesara/cbse/` and `boduppal/cbse/` use
-e.g. `stem-robotics.jpg`, `cricket.jpg`, `experiments.jpg`,
-`principal-connect.jpg` (see `src/content/pages/<school>/cbse.ts`).
+The other photo slots (mostly the signature-programme photos, and the
+template's `parent-video-poster.jpg`) are per branch: drop them into
+`<school>/cbse/` under the file names in `src/content/pages/<school>/cbse.ts`.
+Each switches to the branch's file automatically once it exists (no code
+change). Until then a slot shows a **shared fallback** when one shows what its
+caption says, else the design's mint placeholder. The fallbacks are web-sized
+copies (1600px long edge) of originals in `photos/cbse/`, listed in
+`CBSE_PHOTOS` (`src/content/cbse-photos.ts`); each page that uses one ends
+with its map of branch file name → fallback.
+
+| Fallback | Original | Shows | Used for |
+| --- | --- | --- | --- |
+| `cbse/computer-lab.jpg` | `C0145T01.jpeg` (video still) | Students coding at computers | Eduten (Tirumalagiri, Sagar Road) |
+| `cbse/stem-robotics.jpg` | `B44246AD….png` (designed) | Students presenting a robotics project | Robotics / EduKnox (Alwal, Tirumalagiri, Thumukunta), Kaushal Mela (Saroornagar) |
+| `cbse/maths-activity.jpg` | `AADD1148….png` (designed) | A maths activity with counters | Foundation Course (Bowenpally), LogIQids (Tirumalagiri), Curiosity Foundation (Gandipet) |
+
+The other originals in `photos/cbse/` are not used.
 
 ## Cambridge photos
 

@@ -7,9 +7,9 @@
  *
  *   - out/<school>/index.html   "/alwal" → "/alwal/cbse/" (config redirects need a server)
  *
- * The export has no server, so /api/enquiry is not part of it. The form posts
- * to NEXT_PUBLIC_ENQUIRY_ENDPOINT instead; without it the form cannot deliver
- * leads, so the script warns loudly.
+ * The enquiry form posts to /api/enquiry on the same domain, which the web
+ * server passes to the lead gateway (src/lib/submitLead.ts); no CRM URL or
+ * token is needed to build.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -20,22 +20,11 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "out");
 
-// Same .env / .env.local resolution as next build, so the warning below is accurate.
 const require = createRequire(import.meta.url);
 const { loadEnvConfig } = require("@next/env");
 loadEnvConfig(root, false, { info() {}, warn: console.warn, error: console.error });
 
-const endpoint = process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT;
-if (!endpoint) {
-  console.warn(
-    "\n[build:static] NEXT_PUBLIC_ENQUIRY_ENDPOINT is not set.\n" +
-      "  The static export has no /api/enquiry, so the enquiry form will fail on a static host.\n" +
-      "  Set it in .env.local to the URL of a running copy of this app's /api/enquiry\n" +
-      "  (e.g. https://forms.example.com/api/enquiry) and rebuild.\n",
-  );
-} else {
-  console.log(`[build:static] enquiry form posts to ${endpoint}`);
-}
+console.log(`[build:static] enquiry forms post to ${process.env.NEXT_PUBLIC_ENQUIRY_URL || "/api/enquiry"}`);
 
 if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
 

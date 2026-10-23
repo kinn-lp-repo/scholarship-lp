@@ -5,17 +5,19 @@ import { FORM } from "@/content/form";
 import { classOptions, curriculumOptions, findClass } from "@/content/classes";
 import { PROGRAMS } from "@/content/programs";
 import { usePageInfo, type PageInfo } from "@/components/lp/PageProvider";
-import { TurnstileError, useTurnstile } from "@/components/lp/useTurnstile";
+import { isAllowedEmailDomain } from "@/lib/emailDomains";
 import { getAttribution, getVisitorLocation, type VisitorLocation } from "@/lib/geo";
 import { inGradeRange, useGradeRange, type GradeRange } from "@/lib/gradeFilter";
 import { trackFormSubmitted } from "@/lib/gtm";
+import { submitLead } from "@/lib/submitLead";
 
 /**
  * State, validation and submission for the enquiry form, shared by every
  * programme's design (CbseEnquiryForm, CieEnquiryForm, EyEnquiryForm). Each
  * design renders its own markup around what this hook returns; the lead
- * payload, validation rules, Turnstile check and GTM events stay identical on
- * every page.
+ * payload, validation rules and GTM events stay identical on every page. The
+ * lead goes to the lead gateway, which delivers it to the branch's CRM
+ * (src/lib/submitLead.ts).
  *
  * The page (school + programme) decides the ids: the Curriculum options are
  * the branch's CRM curricula that have grades for this programme, and the
@@ -31,13 +33,6 @@ export type Values = Record<FieldName, string> & { countryCode: string };
 export type Option = { value: string; label: string };
 
 export const ORDER: FieldName[] = ["studentName", "parentName", "phone", "email", "curriculumId", "classId"];
-
-/**
- * Where the lead is posted. The server build answers /api/enquiry itself; the
- * static export (npm run build:static) has no server, so set
- * NEXT_PUBLIC_ENQUIRY_ENDPOINT to a hosted copy of that route. Inlined at build time.
- */
-const ENQUIRY_ENDPOINT = process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT || "/api/enquiry";
 
 /*
  * Grade filter (?g=1to5, see src/lib/gradeFilter.ts): on top of the page's
@@ -128,6 +123,7 @@ export function validateField(name: FieldName, values: Values): string {
       if (!v) return "Please enter an email address.";
       if (v.length > 120) return "Email must be 120 characters or fewer.";
       if (!EMAIL_RE.test(v)) return "Enter a valid email address, like name@email.com.";
+      if (!isAllowedEmailDomain(v)) return "Given email domain is not allowed.";
       return "";
     }
     case "curriculumId":
@@ -138,11 +134,9 @@ export function validateField(name: FieldName, values: Values): string {
   }
 }
 
-const VERIFY_FAILED = "We could not verify your browser. Please try again, or call us instead.";
-
 /**
  * `fields`: the fields this form shows and requires (default: all of ORDER).
- * Fields left out are not validated and go to the API empty; the API treats
+ * Fields left out are not validated and go to the CRM empty; the CRM treats
  * the child's name and email as optional (the Early Years hero form asks for
  * the parent's name, mobile and programme only). The curriculum is always
  * validated: single-curriculum pages pre-select it.
@@ -168,7 +162,6 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [location, setLocation] = useState<VisitorLocation | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const turnstile = useTurnstile();
   const f = (name: string) => `${id}-${name}`;
 
   const isIndia = values.countryCode === "+91";
@@ -236,46 +229,32 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
     setStatus("submitting");
     setSubmitError(null);
     try {
-      // Invisible Turnstile: runs the challenge now and returns a single-use token.
-      const turnstileToken = await turnstile.getToken();
+      // Honeypot: bots fill the hidden "website" field, people don't. Bots see a success and nothing is sent.
       const honeypot = (formRef.current?.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
-      const attribution = getAttribution();
-      const res = await fetch(ENQUIRY_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          turnstileToken,
-          leadLatitude: location?.latitude ?? "",
-          leadLongitude: location?.longitude ?? "",
-          leadCity: location?.city ?? "",
-          utmSource: attribution.source,
-          utmMedium: attribution.medium,
-          utmCampaign: attribution.campaign,
-          gclid: attribution.gclid,
-          fbclid: attribution.fbclid,
-          website: honeypot,
-          source,
-          school: page.school,
-          program: page.program,
-          page: window.location.href,
-        }),
-      });
-      const json = (await res.json()) as { ok: boolean; duplicate?: boolean; error?: string };
-      if (!res.ok || !json.ok) throw new Error(json.error ?? "Something went wrong");
-      setDuplicate(Boolean(json.duplicate));
+      const result = honeypot.trim()
+        ? { duplicate: false }
+        : await submitLead({
+            school: page.school,
+            program: page.program,
+            source,
+            studentName: values.studentName,
+            parentName: values.parentName,
+            email: values.email,
+            countryCode: values.countryCode,
+            phone: values.phone,
+            curriculumId: Number(values.curriculumId),
+            classId: Number(values.classId),
+            attribution: getAttribution(),
+            location,
+          });
+      setDuplicate(result.duplicate);
       setStatus("success");
       setValues(initialValues(page, gradeRange));
       setErrors({});
       setTouched({});
     } catch (err) {
       setStatus("error");
-      if (err instanceof TurnstileError) {
-        console.warn("[enquiry] turnstile:", err.message);
-        setSubmitError(VERIFY_FAILED);
-      } else {
-        setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please call us instead.");
-      }
+      setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please call us instead.");
     }
   }
 
@@ -293,8 +272,6 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
     errors,
     location,
     formRef,
-    /** Attach to an empty <div> inside the form: the invisible Turnstile widget renders there. */
-    turnstileRef: turnstile.containerRef,
     f,
     aria,
     isIndia,

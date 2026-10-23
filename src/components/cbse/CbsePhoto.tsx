@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Photo } from "@/content/types";
-import { hasPublicFile } from "@/lib/public-file";
+import { resolvePhoto } from "@/lib/public-file";
 
 type Props = {
   photo: Photo;
@@ -11,10 +11,11 @@ type Props = {
   style?: React.CSSProperties;
 };
 
-/** A photo from the design; a mint placeholder shows until the file is added under /public. */
+/** A photo from the design; its shared fallback, or a mint placeholder, shows until the file is added under /public. */
 export function CbsePhoto({ photo, shape = "rounded", className = "", sizes = "(min-width: 1024px) 420px, 100vw", style }: Props) {
-  const img = hasPublicFile(photo.src) ? (
-    <Image src={photo.src} alt={photo.alt} fill sizes={sizes} className="cbse-photo__img object-cover" />
+  const shown = resolvePhoto(photo);
+  const img = shown ? (
+    <Image src={shown.src} alt={shown.alt} fill sizes={sizes} className="cbse-photo__img object-cover" />
   ) : (
     <span role="img" aria-label={photo.alt} className="cbse-photo__placeholder absolute inset-0" />
   );

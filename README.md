@@ -54,9 +54,8 @@ Secondary, Grades 11–12). `/` is a plain, `noindex` index of every page;
 | `src/components/cbse/*` | The CBSE design. Section components receive `content`; nothing in them is school-specific. |
 | `src/components/cie/*` | The Cambridge International design, built the same way. |
 | `src/components/lp/useEnquiryForm.ts` | Enquiry-form state, validation and submission, shared by every design's form. |
-| `src/components/lp/useTurnstile.ts` | Invisible Cloudflare Turnstile: loads the script, runs the challenge on submit, returns the token. |
+| `src/lib/submitLead.ts` | Sends the lead to the lead gateway at `/api/enquiry`, which delivers it to the branch's CRM (DigitalCaampus or the branch webhook). |
 | `src/components/lp/LpPlaceholder.tsx` | The temporary page for programmes without a design (school logo, title, working form). |
-| `src/app/api/enquiry/route.ts` | The lead endpoint, shared by all pages. |
 
 ### Adding or changing a page
 
@@ -113,8 +112,8 @@ What the sheet implied for the pages:
   Primary), so `/gandipet/cie` lists Grades I–V only. Senior Secondary at
   Gandipet is CBSE only (no Cambridge XI/XII in the CRM).
 - **Not on DigitalCaampus: Boduppal and Keesara.** Their leads go to each
-  branch's own webhook (`delivery: "webhook"` in the class file;
-  `LEAD_WEBHOOK_URL_BODUPPAL`, `LEAD_WEBHOOK_URL_KEESARA`) as
+  branch's own webhook (`delivery: "webhook"` in the class file; the gateway's
+  `PALLAVI_LEAD_WEBHOOK_URL_BODUPPAL`, `PALLAVI_LEAD_WEBHOOK_URL_KEESARA`) as
   `{ parent_name, student_name, phone, email, curriculum, class, area }`:
   phone with its dialling code (`+919876543210`), curriculum and class by name
   (`CBSE`, `Nursery`, `Grade I`), area = the visitor's locality when they
@@ -137,7 +136,10 @@ are SVGs in `public/images/logos/` (see `public/images/README.md`).
 ## Enquiry form and leads
 
 The integration follows `ENQUIRY_FORMS_INTEGRATION.md` (the DigitalCaampus
-lead API, as built for dpsnacharam.in), with the token kept server-side.
+lead API, as built for dpsnacharam.in). The browser posts the lead to
+`/api/enquiry` on the page's own domain; nginx passes it to the **lead
+gateway** (the `proxy-server` repo, site `pallavi`), which holds the CRM URL,
+tokens and webhook URLs, stores the lead and delivers it with retries.
 
 The form asks for parent name, child name, phone, email and grade, plus a
 display-only Location (or Campus) select. There is **no admission-type
@@ -150,59 +152,45 @@ Cambridge page (`/gandipet/cie`, Cambridge grades only), has a single
 curriculum, which is pre-selected and hidden. The Grade options are the
 branch's own CRM ids for the page's programme (see "Class ids" above).
 
+**Email domains:** the email field accepts only the common mail providers
+(gmail.com, yahoo.com, outlook.com, …) and institutional addresses ending in
+`.edu`, `.ac.in`, `.gov.in` or `.nic.in`; anything else shows "Given email
+domain is not allowed." The list is `src/lib/emailDomains.ts`, the same as the
+DPS sites' `src/lib/lead.ts`.
+
 **Visitor location:** when the page is visited (`LpBootstrap` in the root
 layout) the browser asks for location access once. If the visitor allows it,
 the latitude, longitude and city are captured automatically and every form
 sends them as hidden fields (`leadLatitude`, `leadLongitude`, `leadCity`); if
 not, the lead goes out with those fields empty. Nothing is shown either way.
 
-Every form POSTs to `/api/enquiry`, which validates, checks the class against
-the branch's class master and the page's curricula, verifies the Turnstile
-token, maps the lead to the lead API payload and forwards it server-side.
-Configure it in `.env.local` (see `.env.example`); in production the same
-names are GitHub secrets (see "Deployment"): `LEAD_API_URL`,
-`LEAD_API_AUTH_TOKEN` (or a per-branch `LEAD_API_AUTH_TOKEN_<SCHOOL>`),
-`LEAD_API_SOURCE`, `LEAD_CHANNEL_ID`, `LEAD_SOURCE_ID`, `LEAD_SOURCE_NAME`,
-`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`. Without
-`LEAD_API_URL`, development logs the payload and production returns an error,
-so leads are never silently dropped.
+Once the form validates, `src/lib/submitLead.ts` POSTs the form fields, the
+page (`school`, `program`), the visitor location and the URL attribution to
+`/api/enquiry` (locally: `NEXT_PUBLIC_ENQUIRY_URL`, see `.env.example`). The
+gateway validates them again, checks the class against its copy of the class
+master (`src/sites/pallavi/data.ts` in the gateway: **when ids change in
+`src/content/classes/`, change them there too**), builds the CRM payload below
+and sends it to DigitalCaampus, or for Boduppal and Keesara to the branch's
+webhook. The site's build holds no CRM URL or token. The gateway answers once
+the CRM accepted the lead, or as soon as it has stored it when the CRM is slow
+(it retries in the background); a number the CRM already has (409) shows the
+success view. The hidden `website` field is a honeypot: when a bot fills it,
+the form shows success and sends nothing.
 
-Payload mapping:
+Payload the gateway sends to DigitalCaampus:
 
 | Payload key | From |
 | --- | --- |
-| `AuthToken`, `Source` | environment (token per branch when set; `Source` defaults to "Website") |
+| `AuthToken`, `Source` | gateway environment (shared `DC_LEAD_API_AUTH_TOKEN`, unless `PALLAVI_LEAD_API_AUTH_TOKEN[_<SCHOOL>]` is set; `Source` defaults to "Website") |
 | `studentName`, `email`, `fatherName` | Child's name, Email, Parent's name (child's name and email are optional for the short Early Years forms) |
 | `mobileNumber` | Phone Number (10 digits for +91; other countries prefixed with the dialling code) |
 | `classId`, `curriculumId` | Curriculum → Grade: the branch's CRM ids from `src/content/classes/<school>.ts` |
 | `admissionTypeId` | the branch's `admissionTypeId` (1) |
-| `leadChannelId`, `leadSourceId` | fixed, `LEAD_CHANNEL_ID` (1), `LEAD_SOURCE_ID` (1; the API rejects leads without one) |
-| `leadSourceName` | URL `leadSourceName` (or `utm_source`), else `LEAD_SOURCE_NAME` ("Website"); the CRM requires it |
+| `leadChannelId`, `leadSourceId` | gateway `PALLAVI_LEAD_CHANNEL_ID` (1), `PALLAVI_LEAD_SOURCE_ID` (1; the API rejects leads without one) |
+| `leadSourceName` | URL `leadSourceName` (or `utm_source`), else gateway `PALLAVI_LEAD_SOURCE_NAME` ("Website"); the CRM requires it |
 | `leadMedium`, `leadCampaignName` | URL `leadMedium`, `leadCampaignName` (or `utm_medium`, `utm_campaign`); `""` when absent |
 | `leadLatitude`, `leadLongitude`, `leadCity` | browser location, if allowed (hidden); `""` when not |
 | `customValues.gclid`, `customValues.fbclid` | URL; `""` when absent |
-
-The lead also carries `school` and `program` from the page, which the route
-uses for validation and logging (`[alwal/cbse] delivered …`).
-
-### Cloudflare Turnstile (hidden)
-
-Every form carries an invisible Turnstile widget (`useTurnstile.ts`): it is
-rendered with `execution: "execute"` and `appearance: "interaction-only"`,
-so nothing is shown. On submit the challenge runs, the token is sent as
-`turnstileToken`, and `/api/enquiry` verifies it with Cloudflare's
-`siteverify` before forwarding the lead. Cloudflare draws its box only in
-the rare case it needs the visitor to click.
-
-- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is public and inlined at build time;
-  `TURNSTILE_SECRET_KEY` stays on the server.
-- When the secret is **set**, a lead without a valid token is refused (403,
-  "We could not verify your browser…"). When it is **unset** (local
-  development), the check is skipped and the route logs that once.
-- In the Cloudflare dashboard create a **Managed** widget (the page runs it
-  invisibly) or an **Invisible** one, with the site's hostname. For local
-  testing `.env.local` uses Cloudflare's always-pass test keys
-  (`1x00000000000000000000BB` / `1x0000000000000000000000000000000AA`).
 
 - **Visitor location:** on page load the browser asks for location once
   (optional). If granted, latitude, longitude and a reverse-geocoded city are
@@ -240,8 +228,8 @@ the rare case it needs the visitor to click.
   (`src/fonts/`).
 - **CBSE layout:** the 1440 (node 6-2) and 390 (node 6-1669) frames share copy
   and section order, so each section is responsive (`lg` = desktop). The hero
-  is a photo slideshow (`CbseHeroSlider`); phones get a Call / WhatsApp /
-  Enquire bar. The design's Boarding and IIT Foundation / Integrated JEE & NEET
+  is a photo slideshow (`CbseHeroSlider`, the shared images in
+  `src/lib/cbse-hero-slides.ts`); phones get a Call / Enquire bar. The design's Boarding and IIT Foundation / Integrated JEE & NEET
   sections render only when a page's content has `boarding` / `competitive`;
   the template leaves both out (no branch has a hostel, and the programmes are
   not confirmed). The form shows the design's Admission type ("Day school")
@@ -282,69 +270,51 @@ host: `out/alwal/cbse/index.html` is served at `/alwal/cbse/`,
 `out/<school>/index.html` forwards `/<school>/` to its first page, and
 `out/404.html` is the not-found page (point the host's 404 rule at it).
 
-A static host has no server, so two things differ from `npm run build`:
+Two things to know:
 
-- **The enquiry form needs an endpoint.** `/api/enquiry` is not part of the
-  export. Set `NEXT_PUBLIC_ENQUIRY_ENDPOINT` **before** building (in
-  `.env.local`, or the host's build environment) to the **lead gateway**:
-  `https://leads.<domain>/sites/pallavi/enquiry`. The gateway
-  (`../lead-gateway`) holds the CRM tokens, stores every lead the moment it
-  arrives and forwards it with retries, so a slow or unreachable CRM never
-  loses a lead and the pages hold no secret. Its `PALLAVI_ALLOWED_ORIGINS`
-  must list the static site's origin. (A running copy of this app's own
-  `/api/enquiry` works too for a quick test; set `ENQUIRY_ALLOWED_ORIGINS`
-  on that host.)
+- **The host must pass `/api/enquiry` to the lead gateway.** The exported
+  pages post there; on the landing-pages EC2 nginx does it (see
+  [docs/deploy-ec2.md](docs/deploy-ec2.md)).
 - **Images are served as-is** (`images.unoptimized`), and the site uses
   trailing-slash URLs (`/alwal/cbse/`). Point ad campaigns at the slash form.
 
-This is what AWS Amplify deploys: `amplify.yml` runs `npm run build:static`
-and publishes `out/`. Setup, environment variables, the 404 rule and the
-custom domain are in [docs/deploy-amplify.md](docs/deploy-amplify.md).
+## Deployment (GitHub Actions → EC2)
 
-## Deployment (GitHub Actions)
-
-The preferred deployment is the static export on AWS Amplify with the lead
-gateway (see "Static build" above and [docs/deploy-amplify.md](docs/deploy-amplify.md)).
-What follows is the alternative: the Next.js server build on EC2, with the
-enquiry route inside the app.
-
-Setting up the server from scratch (EC2, Node, pm2, nginx, HTTPS, secrets,
-first deploy, troubleshooting) is in [docs/deploy-ec2.md](docs/deploy-ec2.md).
+The site is the static export, served by nginx from `/var/www/pallavi` on the
+shared landing-pages EC2 for `pallavigroupofschools.org`; the same server runs
+the lead gateway. Server setup (nginx site, HTTPS, the `/api/enquiry` proxy)
+is in [docs/deploy-ec2.md](docs/deploy-ec2.md).
 
 `.github/workflows/deploy.yml` runs on every push to `dev` (and on pull
-requests, build only). It type-checks, lints, builds the standalone server
-(`STANDALONE_BUILD=1 npm run build`), starts that server once in the runner
-and requests a few pages and the enquiry route (smoke test), checks that no
-server secret ended up in the built pages, then copies `.next/standalone` to
-the server over SSH, writes the server's `.env` from the secrets, restarts the
-app with pm2 and checks the site answers on its port. The original photos in
-`public/images/photos` are left out of the deployed build.
+requests, build only). It type-checks, lints, runs `npm run build:static`,
+checks the expected pages are in `out/` and that no CRM URL or token field
+ended up in them, then rsyncs `out/` to the server over SSH (removing files
+that are no longer in the build) and requests a few pages through nginx.
 
 Repository secrets (Settings → Secrets and variables → Actions):
 
 | Secret | Used for |
 | --- | --- |
-| `LEAD_API_URL`, `LEAD_API_AUTH_TOKEN` | the lead API (required; optional `LEAD_API_AUTH_TOKEN_<SCHOOL>` per branch) |
-| `LEAD_WEBHOOK_URL_BODUPPAL`, `LEAD_WEBHOOK_URL_KEESARA` | those two branches' own lead webhooks (the build warns when missing; their enquiries fail without them) |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Turnstile (required; the site key is built into the pages) |
-| `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS` | the server (`ssh-keyscan -p <port> <host>` for the known-hosts value) |
-| `EC2_TARGET_DIR`, `PM2_APP_NAME`, `APP_PORT` | optional; default `/var/www/pallavi-group-lps`, `pallavi-lps` and `3000` |
-| `LEAD_API_SOURCE`, `LEAD_CHANNEL_ID`, `LEAD_SOURCE_ID`, `LEAD_SOURCE_NAME`, `ENQUIRY_ALLOWED_ORIGINS` | optional overrides |
+| `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PRIVATE_KEY` | the server |
+| `EC2_TARGET_DIR` | optional; default `/var/www/pallavi` |
 
-The build fails early with a clear error when a required secret is missing,
-and the deploy job checks the server has Node 20.9+ (Next.js 16's minimum;
-22 LTS recommended) and pm2 before copying anything. A reverse proxy (nginx)
-in front of `APP_PORT` serves the site; run `pm2 startup` once on the server
-so the app comes back after a reboot. The workflow was written against the
-same EC2 + SSH setup as the DPS sites and has not been run yet: confirm the
-host, directory and process name before the first deploy.
+The CRM secrets live in the gateway's repository, not here: the shared
+DigitalCaampus `DC_LEAD_API_URL` and `DC_LEAD_API_AUTH_TOKEN` (the same for
+every school; `PALLAVI_LEAD_API_URL` / `PALLAVI_LEAD_API_AUTH_TOKEN` override
+them for this site only), plus `PALLAVI_LEAD_WEBHOOK_URL_BODUPPAL`,
+`PALLAVI_LEAD_WEBHOOK_URL_KEESARA` and `PALLAVI_ALLOWED_ORIGINS`.
+
+`amplify.yml` and [docs/deploy-amplify.md](docs/deploy-amplify.md) describe
+the earlier AWS Amplify setup; Amplify cannot pass `/api/enquiry` to the
+gateway without an extra rewrite rule, so it is no longer the deployment.
 
 ## Before launch
 
 1. Send one test enquiry per lead destination (a DigitalCaampus branch,
-   Boduppal, Keesara) and check it arrives with the right branch and grade.
-2. Set the lead API token(s), the Boduppal and Keesara webhook URLs and the
-   Turnstile keys as GitHub secrets (and in `.env.local` for local testing).
+   Boduppal, Keesara) and check it arrives with the right branch and grade
+   (the gateway's `/admin/leads` lists what it received and delivered).
+2. Set the CRM token(s) and the Boduppal and Keesara webhook URLs as the
+   gateway's `PALLAVI_*` secrets, then re-run its deploy.
 3. Replace every `[bracketed]` placeholder in `src/content/pages/**` with the
    branch's copy; confirm affiliation numbers and contact details.
 6. Build the Senior Secondary design (see above); until then the three `/ss`
@@ -376,8 +346,8 @@ way the CBSE pages work, overridable in `src/content/pages/<school>/ey.ts`.
   or PP1 (LKG) / PP2 (UKG) where the school uses those names), and the
   CRM curriculum they belong to (CBSE; Cambridge International at Gandipet)
   is pre-selected and hidden. Campus is display only; there is no admission
-  type field. (`/api/enquiry` still treats the child's name and email as
-  optional, so a shorter form can be reintroduced without an API change.)
+  type field. (`submitLead` still treats the child's name and email as
+  optional, so a shorter form can be reintroduced without other changes.)
 - **No WhatsApp:** the design's "WhatsApp us" button, footer WhatsApp link and mobile-bar WhatsApp cell are left out; the phone bar is Call / Book a visit.
 - **Placeholders:** Google rating (`[4.X]`), `[000]+` reviews, `[Mother's name]`,
   `[cut-off date]`, school timings. Photos: drop them into

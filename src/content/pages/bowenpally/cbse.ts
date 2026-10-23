@@ -59,6 +59,7 @@ import {
 } from "lucide-react";
 import type { CbseContent } from "@/content/types";
 import { buildCbseContent } from "@/content/template";
+import { withCbsePhotos } from "@/content/cbse-photos";
 import { requirePage } from "@/content/programs";
 import { PGOS_SPORTS_GALLERY } from "@/content/cbse-sports-images";
 import { PGOS_LEARNING_IMAGE_SRC, PGOS_WHY_GALLERY } from "@/lib/cbse-why-images";
@@ -67,7 +68,7 @@ const page = requirePage("bowenpally", "cbse");
 const base = buildCbseContent(page);
 const img = (file: string) => `/images/bowenpally/cbse/${file}`;
 
-export default {
+export default withCbsePhotos({
   ...base,
 
   meta: {
@@ -84,7 +85,6 @@ export default {
     stats: [
       { value: "Grades I–X", label: "CBSE, admissions 2027–28" },
       { value: "Since 1994", label: "established educational legacy" },
-      { value: "1:30", label: "approx. student–teacher ratio" },
     ],
   },
 
@@ -233,4 +233,7 @@ export default {
     call: `Call ${page.school.contact.phoneDisplay}`,
     form: { title: "Request a callback", subtitle: "Fill in your details and our admissions team will call you back." },
   },
-} satisfies CbseContent;
+} satisfies CbseContent, {
+  // Shared photos (src/content/cbse-photos.ts) shown until the branch's own file exists.
+  "foundation-course.jpg": "mathsActivity",
+});

@@ -2,7 +2,7 @@
  * Class master for Pallavi Model School, Boduppal.
  *
  * This branch is not on DigitalCaampus: its leads go to its own webhook
- * (LEAD_WEBHOOK_URL_BODUPPAL, see src/app/api/enquiry/route.ts), which takes
+ * (PALLAVI_LEAD_WEBHOOK_URL_BODUPPAL on the lead gateway), which takes
  * the curriculum and class by name ("CBSE", "Nursery", "Grade I"). The ids
  * below are internal to this site and are never sent.
  */

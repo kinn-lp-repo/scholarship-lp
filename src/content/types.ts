@@ -11,6 +11,7 @@
  * expects, so one design renders different information per school.
  */
 import type { LucideIcon } from "lucide-react";
+import type { SharedPhoto } from "./cbse-photos";
 
 export type IconItem = { icon: LucideIcon; title: string; text: string };
 export type Stat = { value: string; label: string };
@@ -27,8 +28,12 @@ export type ContactContent = {
 
 /* ---- CBSE design ---------------------------------------------------------- */
 
-/** A photo under /public with its caption pill. A missing file shows the design's mint placeholder. */
-export type Photo = { src: string; alt: string; pill: string; icon?: LucideIcon };
+/**
+ * A photo under /public with its caption pill. A missing file shows `fallback`
+ * (a shared photo, see src/content/cbse-photos.ts) when there is one, else the
+ * design's mint placeholder.
+ */
+export type Photo = { src: string; alt: string; pill: string; icon?: LucideIcon; fallback?: SharedPhoto };
 
 /** IIT Foundation / Integrated JEE & NEET card. */
 export type CbseProgramme = {

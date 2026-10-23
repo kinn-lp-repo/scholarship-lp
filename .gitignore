@@ -45,6 +45,7 @@ next-env.d.ts
 AGENTS.md
 CLAUDE.md
 
-content
+# Copywriter briefs (top-level only: a bare "content" also ignored new files under src/content/)
+/content/
 # Original photo files (150+ MB); the pages use the web-sized copies in public/images/ey
 /public/images/photos/

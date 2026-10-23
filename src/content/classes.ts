@@ -49,7 +49,7 @@ export type BranchClasses = {
   /**
    * Where this branch's leads go. "digitalcaampus" (default): the DigitalCaampus
    * lead API, with the CRM ids below. "webhook": the branch's own lead webhook
-   * (LEAD_WEBHOOK_URL_<SCHOOL>), which takes curriculum and class by name, so
+   * (the gateway's PALLAVI_LEAD_WEBHOOK_URL_<SCHOOL>), which takes curriculum and class by name, so
    * the ids below are only used inside this site.
    */
   delivery?: "digitalcaampus" | "webhook";
