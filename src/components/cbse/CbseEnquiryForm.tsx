@@ -68,7 +68,7 @@ function FixedSelect({ id, label, value, icon: Icon }: { id: string; label: stri
 
 /** The enquiry form in the CBSE design (fields, order and labels from the Figma file). */
 export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid-cols-1 sm:grid-cols-2", className = "", headerExtra, fixed, submitInGrid = false }: Props) {
-  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
+  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source });
 
   if (status === "success") {
@@ -173,6 +173,9 @@ export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid
         {/* Honeypot: hidden from people, filled by bots. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="cbse-form__honeypot hidden" aria-hidden="true" />
       </div>
+
+      {/* Invisible Cloudflare Turnstile: runs on submit; shows a box only if Cloudflare needs a click. */}
+      <div ref={turnstileRef} className="cbse-form__turnstile lp-turnstile" />
 
       {status === "error" && (
         <p className="cbse-form__error mt-4 rounded-lg px-3 py-2 text-sm" role="alert">

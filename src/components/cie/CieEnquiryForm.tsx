@@ -48,7 +48,7 @@ function Field({ id, label, error, hint, className = "", children }: { id: strin
 }
 
 export function CieEnquiryForm({ id, source, title, subtitle, note, buttonLabel, fixed, layout }: Props) {
-  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
+  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source });
   const wide = layout === "wide";
 
@@ -186,6 +186,9 @@ export function CieEnquiryForm({ id, source, title, subtitle, note, buttonLabel,
         {/* Honeypot: hidden from people, filled by bots. */}
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="cie-form__honeypot hidden" aria-hidden="true" />
       </div>
+
+      {/* Invisible Cloudflare Turnstile: runs on submit; shows a box only if Cloudflare needs a click. */}
+      <div ref={turnstileRef} className="cie-form__turnstile lp-turnstile" />
 
       {status === "error" && (
         <p className="cie-form__error mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">

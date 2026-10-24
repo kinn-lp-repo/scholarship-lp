@@ -37,6 +37,8 @@ export type LeadInput = {
   classId: number;
   attribution: Attribution;
   location: VisitorLocation | null;
+  /** Single-use Cloudflare Turnstile token ("" when Turnstile is not configured). */
+  turnstileToken: string;
 };
 
 export type LeadResult = { duplicate: boolean };
@@ -71,6 +73,7 @@ export async function submitLead(input: LeadInput): Promise<LeadResult> {
         utmCampaign: input.attribution.campaign,
         gclid: input.attribution.gclid,
         fbclid: input.attribution.fbclid,
+        turnstileToken: input.turnstileToken,
         source: input.source,
         school: input.school,
         program: input.program,

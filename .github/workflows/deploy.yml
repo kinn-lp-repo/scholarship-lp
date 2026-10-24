@@ -11,6 +11,8 @@
 #   SSH_PORT          22 unless changed
 #   SSH_USERNAME      ubuntu
 #   SSH_PRIVATE_KEY   full contents of the instance's .pem key
+#   TURNSTILE_SITE_KEY  Cloudflare Turnstile site key (public; built into the pages).
+#                     Its secret key goes to the gateway as PALLAVI_TURNSTILE_SECRET_KEY.
 #   (optional) EC2_TARGET_DIR, default /var/www/pallavi
 #
 # What a run does: type-check, lint, build the static export, check the
@@ -54,7 +56,13 @@ jobs:
         run: npm run lint -- src --quiet
 
       - name: Build (static export)
-        run: npm run build:static
+        env:
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_TURNSTILE_SITE_KEY" ]; then
+            echo "::warning::TURNSTILE_SITE_KEY is not set: the forms send no bot-check token, and the gateway rejects every lead once PALLAVI_TURNSTILE_SECRET_KEY is set."
+          fi
+          npm run build:static
 
       - name: Check the export
         run: |

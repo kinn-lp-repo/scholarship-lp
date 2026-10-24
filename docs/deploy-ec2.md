@@ -142,6 +142,7 @@ In the `proxy-server` repository's secrets, then re-run its Deploy workflow:
 | `DC_LEAD_API_AUTH_TOKEN` | the DigitalCaampus token (shared by every site) |
 | `PALLAVI_LEAD_WEBHOOK_URL_BODUPPAL`, `PALLAVI_LEAD_WEBHOOK_URL_KEESARA` | those branches' lead webhooks |
 | `PALLAVI_LEAD_API_URL`, `PALLAVI_LEAD_API_AUTH_TOKEN` | optional: only if Pallavi ever needs values different from the shared ones |
+| `PALLAVI_TURNSTILE_SECRET_KEY` | the Turnstile widget's secret key. Add it only after a deploy with `TURNSTILE_SITE_KEY` is live, or every lead is rejected |
 
 ## 4. This repo's secrets
 
@@ -151,6 +152,7 @@ In the `proxy-server` repository's secrets, then re-run its Deploy workflow:
 | `SSH_PORT` | `22` |
 | `SSH_USERNAME` | `ubuntu` |
 | `SSH_PRIVATE_KEY` | the whole `.pem`, including the BEGIN/END lines |
+| `TURNSTILE_SITE_KEY` | the Turnstile widget's site key (public) |
 | `EC2_TARGET_DIR` | optional; default `/var/www/pallavi` |
 
 ## 5. First deploy, then DNS

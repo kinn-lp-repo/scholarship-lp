@@ -10,6 +10,7 @@ import { getAttribution, getVisitorLocation, type VisitorLocation } from "@/lib/
 import { inGradeRange, useGradeRange, type GradeRange } from "@/lib/gradeFilter";
 import { trackFormSubmitted } from "@/lib/gtm";
 import { submitLead } from "@/lib/submitLead";
+import { TurnstileError, useTurnstile } from "@/components/lp/useTurnstile";
 
 /**
  * State, validation and submission for the enquiry form, shared by every
@@ -90,6 +91,8 @@ function initialValues(page: PageInfo, range: GradeRange | null): Values {
   };
 }
 
+const VERIFY_FAILED = "We could not verify your browser. Please try again, or call us instead.";
+
 const NAME_RE = /^[A-Za-z][A-Za-z .'-]*$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const INDIA_MOBILE_RE = /^[6-9]\d{9}$/;
@@ -162,6 +165,7 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
   const [location, setLocation] = useState<VisitorLocation | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const turnstile = useTurnstile();
   const f = (name: string) => `${id}-${name}`;
 
   const isIndia = values.countryCode === "+91";
@@ -234,6 +238,8 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
       const result = honeypot.trim()
         ? { duplicate: false }
         : await submitLead({
+            // Invisible Turnstile: runs the challenge now and returns a single-use token.
+            turnstileToken: await turnstile.getToken(),
             school: page.school,
             program: page.program,
             source,
@@ -254,7 +260,12 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
       setTouched({});
     } catch (err) {
       setStatus("error");
-      setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please call us instead.");
+      if (err instanceof TurnstileError) {
+        console.warn("[enquiry] turnstile:", err.message);
+        setSubmitError(VERIFY_FAILED);
+      } else {
+        setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please call us instead.");
+      }
     }
   }
 
@@ -272,6 +283,8 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
     errors,
     location,
     formRef,
+    /** Attach to an empty <div> inside the form: the invisible Turnstile widget renders there. */
+    turnstileRef: turnstile.containerRef,
     f,
     aria,
     isIndia,

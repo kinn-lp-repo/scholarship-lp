@@ -175,7 +175,10 @@ webhook. The site's build holds no CRM URL or token. The gateway answers once
 the CRM accepted the lead, or as soon as it has stored it when the CRM is slow
 (it retries in the background); a number the CRM already has (409) shows the
 success view. The hidden `website` field is a honeypot: when a bot fills it,
-the form shows success and sends nothing.
+the form shows success and sends nothing. An invisible Cloudflare Turnstile check
+(`src/components/lp/useTurnstile.ts`) runs on submit; Cloudflare shows a box
+only when it needs the visitor to click, and the gateway rejects a lead
+whose token does not verify.
 
 Payload the gateway sends to DigitalCaampus:
 
@@ -296,6 +299,7 @@ Repository secrets (Settings → Secrets and variables → Actions):
 | Secret | Used for |
 | --- | --- |
 | `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PRIVATE_KEY` | the server |
+| `TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key, built into the pages; the invisible bot check's token goes with each lead and the gateway verifies it (`PALLAVI_TURNSTILE_SECRET_KEY` in proxy-server) |
 | `EC2_TARGET_DIR` | optional; default `/var/www/pallavi` |
 
 The CRM secrets live in the gateway's repository, not here: the shared

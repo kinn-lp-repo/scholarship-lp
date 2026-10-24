@@ -253,6 +253,15 @@ body {
     @apply bg-red-50 text-red-700;
   }
 
+  /* Invisible Turnstile container in every form (cbse-, cie-, ey-form__turnstile): takes no space until Cloudflare needs to show a challenge. */
+  .lp-turnstile:empty {
+    @apply hidden;
+  }
+
+  .lp-turnstile:not(:empty) {
+    @apply mt-3;
+  }
+
   .cbse-form__note {
     @apply mt-4 text-[13px] leading-[1.6] text-cbse-body;
   }
