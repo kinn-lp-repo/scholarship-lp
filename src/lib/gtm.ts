@@ -45,9 +45,7 @@ export function trackEvent(eventName: string, eventData: EventData = {}) {
   const eventObject: EventData = { event: eventName, timestamp: new Date().toISOString(), ...eventData };
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push(eventObject);
-  if (process.env.NODE_ENV !== "production") {
-    console.log("Event tracked:", eventName, eventObject);
-  }
+  console.info("Custom event triggered:", eventName, eventObject);
   document.dispatchEvent(new CustomEvent("customEventTracked", { detail: { eventName, eventData }, bubbles: true, cancelable: true }));
 }
 
