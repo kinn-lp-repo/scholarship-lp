@@ -189,7 +189,7 @@ Payload the gateway sends to DigitalCaampus:
 | `mobileNumber` | Phone Number (10 digits for +91; other countries prefixed with the dialling code) |
 | `classId`, `curriculumId` | Curriculum → Grade: the branch's CRM ids from `src/content/classes/<school>.ts` |
 | `admissionTypeId` | the branch's `admissionTypeId` (1) |
-| `leadChannelId`, `leadSourceId` | gateway `PALLAVI_LEAD_CHANNEL_ID` (1), `PALLAVI_LEAD_SOURCE_ID` (1; the API rejects leads without one) |
+| `leadChannelId` | gateway `PALLAVI_LEAD_CHANNEL_ID` (1). No `leadSourceId` is sent. |
 | `leadSourceName` | URL `leadSourceName` (or `utm_source`), else gateway `PALLAVI_LEAD_SOURCE_NAME` ("Website"); the CRM requires it |
 | `leadMedium`, `leadCampaignName` | URL `leadMedium`, `leadCampaignName` (or `utm_medium`, `utm_campaign`); `""` when absent |
 | `leadLatitude`, `leadLongitude`, `leadCity` | browser location, if allowed (hidden); `""` when not |
