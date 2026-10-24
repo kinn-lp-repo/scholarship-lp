@@ -1,14 +1,14 @@
 import { ArrowRight, Phone } from "lucide-react";
 import { CBSE_HERO_SLIDES } from "@/lib/cbse-hero-slides";
 import type { SectionProps } from "./CbsePage";
-import { hasPublicFile } from "@/lib/public-file";
+import { hasPublicFile, thumbOf } from "@/lib/public-file";
 import { CbseHeroSlider } from "./CbseHeroSlider";
 import { CbseTrackedLink } from "./CbseTrackedLink";
 
 export function CbseHero({ content }: SectionProps) {
   const { contact: CONTACT, hero: HERO } = content;
   // Missing files retain the existing hero placeholder rather than breaking the page.
-  const slides = CBSE_HERO_SLIDES.map((slide) => ({ ...slide, src: hasPublicFile(slide.src) ? slide.src : undefined }));
+  const slides = CBSE_HERO_SLIDES.map((slide) => ({ ...slide, src: hasPublicFile(slide.src) ? slide.src : undefined, thumb: hasPublicFile(thumbOf(slide.src)) ? thumbOf(slide.src) : undefined }));
   return (
     <CbseHeroSlider slides={slides}>
       <div className="cbse-hero__copy lg:max-w-[620px]">

@@ -13,6 +13,8 @@
 #   SSH_PRIVATE_KEY   full contents of the instance's .pem key
 #   TURNSTILE_SITE_KEY  Cloudflare Turnstile site key (public; built into the pages).
 #                     Its secret key goes to the gateway as PALLAVI_TURNSTILE_SECRET_KEY.
+#   (optional) CLOUDFLARE_API_TOKEN (Zone > Cache Purge) and CLOUDFLARE_ZONE_ID: purge replaced files
+#              from the Cloudflare cache after each deploy
 #   (optional) EC2_TARGET_DIR, default /var/www/pallavi
 #
 # What a run does: type-check, lint, build the static export, check the
@@ -129,7 +131,58 @@ jobs:
       - name: Copy the site to the server
         run: |
           ssh server "mkdir -p '$DEPLOY_PATH'"
-          rsync -az --delete --checksum out/ server:"$DEPLOY_PATH"/
+          # --out-format lists what changed, for the Cloudflare purge below.
+          rsync -az --delete --checksum --out-format="%i %n" out/ server:"$DEPLOY_PATH"/ | tee "$RUNNER_TEMP/rsync.log"
+
+      - name: Purge replaced files from the Cloudflare cache
+        # Cloudflare keeps serving its cached copy of a file whose name did not change (a re-compressed
+        # photo, say) until the copy expires. This purges every file the rsync above replaced or deleted,
+        # under each hostname that caches it. Pages (HTML) are not cached, and /_next/static files get new
+        # names on every build, so neither needs purging. Skipped until both secrets are set.
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          SITE_HOSTS: "pallavigroupofschools.org www.pallavigroupofschools.org"
+          URL_PREFIX: "/"
+        run: |
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ZONE_ID" ]; then
+            echo "::notice::Cloudflare purge skipped: add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID secrets to purge replaced files automatically."
+            exit 0
+          fi
+          python3 - "$RUNNER_TEMP/rsync.log" <<'EOF'
+          import json, os, sys, urllib.parse, urllib.request
+          hosts, prefix = os.environ["SITE_HOSTS"].split(), os.environ["URL_PREFIX"]
+          files = []
+          for line in open(sys.argv[1], encoding="utf-8"):
+              line = line.rstrip()
+              if line.startswith("*deleting"):
+                  path = line.split(None, 1)[1]
+              elif line[:2] in ("<f", ">f"):
+                  path = line.split(" ", 1)[1]
+              else:
+                  continue
+              if path.endswith((".html", ".txt", "/")) or path.startswith("_next/static/"):
+                  continue
+              files.append(path)
+          urls = [f"https://{h}{prefix}{urllib.parse.quote(p)}" for p in files for h in hosts]
+          print(f"{len(files)} replaced or deleted files, {len(urls)} URLs to purge")
+          def purge(body):
+              req = urllib.request.Request(
+                  f"https://api.cloudflare.com/client/v4/zones/{os.environ['CF_ZONE_ID']}/purge_cache",
+                  data=json.dumps(body).encode(), method="POST",
+                  headers={"Authorization": f"Bearer {os.environ['CF_API_TOKEN']}", "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  res = json.load(r)
+              if not res.get("success"):
+                  sys.exit(f"::error::Cloudflare purge failed: {res.get('errors')}")
+          if len(urls) > 900:
+              purge({"purge_everything": True})
+              print("Too many files: purged the whole zone instead")
+          else:
+              for i in range(0, len(urls), 30):
+                  purge({"files": urls[i:i + 30]})
+              print("Purged")
+          EOF
 
       - name: Check the site answers
         run: |

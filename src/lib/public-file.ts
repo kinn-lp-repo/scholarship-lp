@@ -21,3 +21,10 @@ export function resolvePhoto(photo: { src?: string; alt: string; fallback?: { sr
   if (photo.fallback && hasPublicFile(photo.fallback.src)) return photo.fallback;
   return null;
 }
+
+/** The small copy of a photo for thumbnails: /images/a/b.webp → /images/a/thumbs/b.webp (made for the hero photos). */
+export function thumbOf(src?: string) {
+  if (!src) return undefined;
+  const i = src.lastIndexOf("/");
+  return `${src.slice(0, i)}/thumbs/${src.slice(i + 1)}`;
+}

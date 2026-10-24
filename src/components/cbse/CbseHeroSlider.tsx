@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode 
 import Image from "next/image";
 
 /** `src` is left out when the photo has not been added under /public yet; the slide then shows the design's placeholder. */
-export type HeroSlide = { src?: string; alt: string };
+/** `thumb` is a small copy of the photo for the desktop thumbnails (see thumbOf in src/lib/public-file.ts). */
+export type HeroSlide = { thumb?: string; src?: string; alt: string };
 
 type Props = { slides: HeroSlide[]; children: ReactNode };
 
@@ -29,7 +30,23 @@ export function CbseHeroSlider({ slides, children }: Props) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
   const playing = !reducedMotion;
   const count = slides.length;
-  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
+  // Slides load as they come up, not all at once: the first straight away (it is the page's largest
+  // image), each next one half an interval before it shows, and any slide the visitor picks. The hidden
+  // slides sit inside the visible area, so the browser would otherwise download every photo on arrival.
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0]));
+  const load = useCallback((i: number) => setLoaded((prev) => (prev.has(i) ? prev : new Set(prev).add(i))), []);
+  const go = useCallback(
+    (i: number) => {
+      const next = ((i % count) + count) % count;
+      load(next);
+      setIndex(next);
+    },
+    [count, load],
+  );
+  useEffect(() => {
+    const t = window.setTimeout(() => load((index + 1) % count), INTERVAL / 2);
+    return () => window.clearTimeout(t);
+  }, [index, count, load]);
 
   useEffect(() => {
     if (!playing) return;
@@ -43,7 +60,7 @@ export function CbseHeroSlider({ slides, children }: Props) {
     <section id="cbse-hero" className="cbse-hero relative bg-cbse-green-dark text-white lg:grid" aria-roledescription="carousel" aria-label="Campus photos">
       <div className={`cbse-hero__stage relative h-[300px] overflow-hidden lg:col-start-1 lg:row-start-1 lg:h-[calc(100svh-5rem)] lg:min-h-[700px] ${anyPhoto ? "" : "max-lg:bg-cbse-mint-200"}`}>
         {slides.map((s, i) =>
-          s.src ? (
+          s.src && loaded.has(i) ? (
             <Image
               key={i}
               src={s.src}
@@ -92,7 +109,7 @@ export function CbseHeroSlider({ slides, children }: Props) {
                   aria-current={i === index ? "true" : undefined}
                   className={`cbse-hero__thumb relative block aspect-[4/3] w-full overflow-hidden rounded-lg border-2 bg-cbse-mint-200 transition ${i === index ? "border-cbse-gold" : "border-transparent opacity-70 hover:opacity-100"}`}
                 >
-                  {s.src && <Image src={s.src} alt="" fill sizes="72px" className="object-cover" />}
+                  {s.src && <Image src={s.thumb ?? s.src} alt="" fill sizes="72px" className="object-cover" />}
                 </button>
               </li>
             ))}
