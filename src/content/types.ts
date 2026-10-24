@@ -14,7 +14,7 @@ import type { LucideIcon } from "lucide-react";
 import type { SharedPhoto } from "./cbse-photos";
 
 export type IconItem = { icon: LucideIcon; title: string; text: string };
-export type Stat = { value: string; label: string };
+export type Stat = { value: string; label: string; compact?: boolean };
 export type Stage = { grades: string; title: string; text: string };
 
 export type ContactContent = {
@@ -289,6 +289,8 @@ export type CieContent = {
     email?: { label: string; href: string };
     form: { title: string; subtitle: string };
   };
+  /** Hides the results section for a page that does not publish results. */
+  hideResults?: boolean;
   footer: { text: string };
   stickyBar: { call: string; whatsapp: string; enquire: string };
 };

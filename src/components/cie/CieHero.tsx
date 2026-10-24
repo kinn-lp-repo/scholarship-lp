@@ -62,7 +62,7 @@ export function CieHero({ page, content }: CieProps) {
             <dl className="cie-hero__stats mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:mt-[34px]">
               {hero.stats.map((stat, i) => (
                 <div key={stat.label} className={`cie-hero__stat flex min-h-[100px] flex-col rounded-[20px] border-t-[5px] bg-white px-[14px] pt-2.5 pb-3 ${STAT_BORDERS[i % 4]}`}>
-                  <dt className="cie-hero__stat-value cie-display order-1 text-[28px] leading-[34px] font-bold tracking-[-0.045em] text-cie-ink">{stat.value}</dt>
+                  <dt className={`cie-hero__stat-value cie-display order-1 font-bold tracking-[-0.045em] text-cie-ink ${stat.compact ? "text-[18px] leading-[22px] lg:text-[20px] lg:leading-[24px]" : "text-[28px] leading-[34px]"}`}>{stat.value}</dt>
                   <dd className="cie-hero__stat-label order-2 mt-px text-[13.5px] leading-[17px] text-cie-body">{stat.label}</dd>
                 </div>
               ))}

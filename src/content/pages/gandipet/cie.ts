@@ -28,6 +28,11 @@ export default {
     phoneDisplay: "7093331170 / 7997788843",
   },
 
+  nav: {
+    ...base.nav,
+    links: base.nav.links.filter((link) => link.href !== "#cie-milestones"),
+  },
+
   hero: {
     ...base.hero,
     eyebrow: "Cambridge Admissions | Early Years to Cambridge Primary V",
@@ -36,10 +41,10 @@ export default {
     primaryCta: "Enquire Now",
     secondaryCta: "Book a Campus Visit",
     stats: [
-      { value: "Cambridge", label: "Early Years & Primary" },
-      { value: "CBSE + Cambridge", label: "options" },
-      { value: "Inquiry-led", label: "learning" },
-      { value: "Eco-friendly", label: "campus" },
+      { value: "Cambridge", label: "Early Years & Primary", compact: true },
+      { value: "CBSE + Cambridge", label: "options", compact: true },
+      { value: "Inquiry-led", label: "learning", compact: true },
+      { value: "Eco-friendly", label: "campus", compact: true },
     ],
     form: {
       ...base.hero.form,
@@ -107,6 +112,8 @@ export default {
       label: ["Personal attention", "Social-emotional growth", "Open parent communication", "Teacher development"][index] ?? item.label,
     })),
   },
+
+  hideResults: true,
 
   cta: {
     ...base.cta,

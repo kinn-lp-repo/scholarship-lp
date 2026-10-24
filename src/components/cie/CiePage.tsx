@@ -37,7 +37,7 @@ export function CiePage({ page, content }: CieProps) {
         <CieJourney journey={content.journey} />
         <CieCompetitive content={content} />
         <CieLearning content={content} />
-        <CieMilestones content={content} />
+        {!content.hideResults && <CieMilestones content={content} />}
         <CieCampus content={content} />
         <CieSafety content={content} />
         <CieTestimonial content={content} />
