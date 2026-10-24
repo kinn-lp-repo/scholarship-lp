@@ -119,7 +119,7 @@ export function CieHero({ page, content }: CieProps) {
         </svg>
         <div aria-hidden="true" className="cie-hero__yellow absolute inset-x-0 top-10 bottom-0 bg-cie-yellow-200" />
         <div className="cie-container relative">
-          <CieEnquiryForm id="cie-hero-form" source="hero" layout="wide" title={hero.form.title} subtitle={hero.form.subtitle} note={hero.form.note} fixed={content.form} />
+          <CieEnquiryForm id="cie-hero-form" source="hero" layout="wide" title={hero.form.title} subtitle={hero.form.subtitle} note={hero.form.note} buttonLabel={content.form.button} fixed={content.form} />
         </div>
       </div>
     </section>

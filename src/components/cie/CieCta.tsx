@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { CieProps } from "./CiePage";
 import { CieEnquiryForm } from "./CieEnquiryForm";
 import { CbseTrackedLink } from "@/components/cbse/CbseTrackedLink";
@@ -51,10 +51,16 @@ export function CieCta({ page, content }: CieProps) {
             <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {contact.address}
           </a>
+          {cta.email && (
+            <a href={cta.email.href} className="cie-cta__email mt-3 flex items-start gap-2.5 text-[15px] leading-snug text-white/70 hover:text-white lg:text-[15.5px]">
+              <Mail className="mt-0.5 h-[18px] w-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              {cta.email.label}
+            </a>
+          )}
         </div>
 
         <div className="cie-cta__form">
-          <CieEnquiryForm id="cie-cta-form" source="cta" layout="stacked" title={cta.form.title} subtitle={cta.form.subtitle} note={hero.form.note} fixed={content.form} />
+          <CieEnquiryForm id="cie-cta-form" source="cta" layout="stacked" title={cta.form.title} subtitle={cta.form.subtitle} note={hero.form.note} buttonLabel={content.form.button} fixed={content.form} />
         </div>
       </div>
     </section>

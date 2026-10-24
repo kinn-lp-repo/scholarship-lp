@@ -194,7 +194,7 @@ export type CieContent = {
     form: { title: string; subtitle: string; note: string };
   };
   /** Display-only Campus select in both forms (not part of the lead). */
-  form: { location: string };
+  form: { location: string; button?: string };
   /** 5 items in the strip under the hero. */
   trust: { icon: LucideIcon; text: string }[];
   journey: CieHeading & {
@@ -285,6 +285,8 @@ export type CieContent = {
     /** 4 admission steps. */
     steps: { when: string; title: string }[];
     whatsapp?: { label: string; href: string };
+    /** Optional email line shown below the campus address. */
+    email?: { label: string; href: string };
     form: { title: string; subtitle: string };
   };
   footer: { text: string };

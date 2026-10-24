@@ -12,6 +12,7 @@ type Props = {
   title: string;
   subtitle: string;
   note: string;
+  buttonLabel?: string;
   /**
    * Display-only Campus select from the design, fixed per page and not part
    * of the lead (the branch is known from the page). There is no admission
@@ -46,7 +47,7 @@ function Field({ id, label, error, hint, className = "", children }: { id: strin
   );
 }
 
-export function CieEnquiryForm({ id, source, title, subtitle, note, fixed, layout }: Props) {
+export function CieEnquiryForm({ id, source, title, subtitle, note, buttonLabel, fixed, layout }: Props) {
   const { status, setStatus, submitError, duplicate, values, errors, location, formRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source });
   const wide = layout === "wide";
@@ -123,7 +124,7 @@ export function CieEnquiryForm({ id, source, title, subtitle, note, fixed, layou
       title={isComplete ? undefined : "Fill in all the fields to continue"}
       className={`cie-form__submit cie-btn cie-btn--red h-14 w-full text-[17px] ${wide ? "lg:h-[52px] lg:w-auto lg:px-[30px]" : ""}`}
     >
-      {status === "submitting" ? "Sending…" : FORM.button}
+      {status === "submitting" ? "Sending…" : buttonLabel ?? FORM.button}
       {status !== "submitting" && <ArrowRight className="cie-form__submit-icon h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />}
     </button>
   );
