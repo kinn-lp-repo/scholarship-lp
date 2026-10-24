@@ -28,6 +28,11 @@ on:
   pull_request:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      purge_everything:
+        description: "Also purge everything cached in the Cloudflare zone (the main website's files too)"
+        type: boolean
+        default: false
 
 # Two deploys writing the same directory over rsync --delete would fight.
 concurrency:
@@ -142,6 +147,7 @@ jobs:
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          PURGE_ALL: ${{ inputs.purge_everything }}
           SITE_HOSTS: "pallavigroupofschools.org www.pallavigroupofschools.org"
           URL_PREFIX: "/"
         run: |
@@ -175,13 +181,20 @@ jobs:
                   res = json.load(r)
               if not res.get("success"):
                   sys.exit(f"::error::Cloudflare purge failed: {res.get('errors')}")
-          if len(urls) > 900:
+          if os.environ.get("PURGE_ALL") == "true":
+              purge({"purge_everything": True})
+              print("Purged everything in the zone (asked for when the run was started)")
+          elif len(urls) > 900:
               purge({"purge_everything": True})
               print("Too many files: purged the whole zone instead")
-          else:
+          elif urls:
               for i in range(0, len(urls), 30):
                   purge({"files": urls[i:i + 30]})
               print("Purged")
+          else:
+              # Nothing replaced. Purging the not-found page (never cached) checks that the token and zone id work.
+              purge({"files": [f"https://{hosts[0]}{prefix}404.html"]})
+              print("Nothing to purge; the Cloudflare token and zone id work")
           EOF
 
       - name: Check the site answers
