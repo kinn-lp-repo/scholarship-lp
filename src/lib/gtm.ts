@@ -106,3 +106,16 @@ export function installPgosEvents() {
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event: "eventsSystemLoaded", message: "PGOS Events System Initialized Successfully" });
 }
+
+/**
+ * The Google Tag Manager loader, delayed for page speed: the container
+ * (and every tag in it: Ads, GA4, Facebook, Clarity, ...) loads on the
+ * visitor's first scroll, tap, click, key press or mouse move, or 4 s after
+ * the page became interactive, whichever comes first. Loading it straight
+ * away cost about 2 s of blocked main thread on a mid-range phone. Events
+ * pushed before it loads (form submits, clicks) wait in window.dataLayer and
+ * are processed when the container arrives, so none are lost; only a visitor
+ * who leaves within 4 s without touching the page is not counted.
+ */
+export const gtmLoaderScript = (gtmId: string) =>
+  `(function(w,d,l,i){w[l]=w[l]||[];var done=false;function load(){if(done)return;done=true;w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+(l!='dataLayer'?'&l='+l:'');d.head.appendChild(j);}['scroll','pointerdown','touchstart','keydown','mousemove'].forEach(function(e){w.addEventListener(e,load,{passive:true,once:true});});setTimeout(load,4000);})(window,document,'dataLayer',${JSON.stringify(gtmId)});`;
