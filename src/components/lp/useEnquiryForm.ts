@@ -227,16 +227,13 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
       return;
     }
 
-    // GTM: <program>-pgosFormSubmitted (e.g. ey-pgosFormSubmitted) at submit time with the field values, as the group's events script does.
-    if (formRef.current) trackFormSubmitted(formRef.current, { formId: id, source, program: page.program });
-
     setStatus("submitting");
     setSubmitError(null);
     try {
       // Honeypot: bots fill the hidden "website" field, people don't. Bots see a success and nothing is sent.
       const honeypot = (formRef.current?.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
       const result = honeypot.trim()
-        ? { duplicate: false }
+        ? null
         : await submitLead({
             // Invisible Turnstile: runs the challenge now and returns a single-use token.
             turnstileToken: await turnstile.getToken(),
@@ -253,7 +250,10 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
             attribution: getAttribution(),
             location,
           });
-      setDuplicate(result.duplicate);
+      // GTM: <program>-pgosFormSubmitted (e.g. ey-pgosFormSubmitted) with the field values, only once the gateway accepted a
+      // new lead (the thank-you shows next); bots, failed submissions and numbers the CRM already has push nothing.
+      if (result && !result.duplicate && formRef.current) trackFormSubmitted(formRef.current, { formId: id, source, program: page.program });
+      setDuplicate(result?.duplicate ?? false);
       setStatus("success");
       setValues(initialValues(page, gradeRange));
       setErrors({});

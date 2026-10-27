@@ -206,7 +206,7 @@ Payload the gateway sends to DigitalCaampus:
   `src/app/[school]/layout.tsx`; the root index page loads none. The events are the group's
   site-wide "PGOS Events System" (same names and fields as the script used on
   the Pallavi websites, so the same GTM triggers work): `eventsSystemLoaded`
-  on load; `<program>-pgosFormSubmitted` when an enquiry form is submitted, with
+  on load; `<program>-pgosFormSubmitted` once the gateway has accepted a new lead, with
   `formId` (e.g. `cbse-hero-form`), `formType` (`main_enquiry`), `formSource`
   (`hero`, `cta`), `program` and the form's field values (selects send their
   option text); `<program>-mobevenT` and `<program>-emaiLevenT` for phone and

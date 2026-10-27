@@ -7,7 +7,7 @@
  * triggers work on these pages:
  *
  *   eventsSystemLoaded         once per page load, when the tracking is ready
- *   <program>-pgosFormSubmitted an enquiry form was submitted: formId, formType,
+ *   <program>-pgosFormSubmitted the gateway accepted a new lead: formId, formType,
  *                              formSource, program and the form's field values
  *                              (select fields carry the option text, e.g. "Grade I")
  *   <program>-mobevenT         a tel: link was clicked: phoneNumber, elementText,
@@ -69,7 +69,7 @@ export function extractFormData(form: HTMLFormElement): Record<string, string> {
 /** The event name for a page's programme: "ey" + "mobevenT" → "ey-mobevenT". */
 const programEvent = (program: string, name: string) => `${program}-${name}`;
 
-/** An enquiry form was submitted (fired on submit, as the site script does, once the fields are valid). */
+/** An enquiry form was submitted and the gateway accepted it as a new lead (not on every submit, unlike the site script). */
 export function trackFormSubmitted(form: HTMLFormElement, { formId, source, program }: { formId: string; source: string; program: string }) {
   trackEvent(programEvent(program, "pgosFormSubmitted"), { formId, formType: "main_enquiry", formSource: source, program, ...extractFormData(form) });
 }
