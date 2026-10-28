@@ -8,7 +8,8 @@ import { usePageInfo, type PageInfo } from "@/components/lp/PageProvider";
 import { isAllowedEmailDomain } from "@/lib/emailDomains";
 import { getAttribution, getVisitorLocation, type VisitorLocation } from "@/lib/geo";
 import { inGradeRange, useGradeRange, type GradeRange } from "@/lib/gradeFilter";
-import { trackFormSubmitted } from "@/lib/gtm";
+import { formSubmittedData, trackFormSubmitted } from "@/lib/gtm";
+import { rememberThankYou, thankYouPath } from "@/lib/thankYou";
 import { submitLead } from "@/lib/submitLead";
 import { TurnstileError, useTurnstile } from "@/components/lp/useTurnstile";
 
@@ -250,9 +251,19 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
             attribution: getAttribution(),
             location,
           });
-      // GTM: <program>-pgosFormSubmitted (e.g. ey-pgosFormSubmitted) with the field values, only once the gateway accepted a
-      // new lead (the thank-you shows next); bots, failed submissions and numbers the CRM already has push nothing.
-      if (result && !result.duplicate && formRef.current) trackFormSubmitted(formRef.current, { formId: id, source, program: page.program });
+      if (result && !result.duplicate) {
+        // GTM: <program>-pgosFormSubmitted (e.g. ey-pgosFormSubmitted) with the field values, only once the gateway accepted a
+        // new lead; bots, failed submissions and numbers the CRM already has push nothing (they get the in-place message).
+        const eventData = formRef.current ? formSubmittedData(formRef.current, { formId: id, source, program: page.program }) : { formId: id, program: page.program };
+        // The thank-you page opens with a full page load, so GTM sees its URL, and pushes the event there.
+        // The button keeps showing its sending state until the page changes.
+        if (rememberThankYou({ school: page.school, program: page.program, eventData })) {
+          window.location.assign(thankYouPath());
+          return;
+        }
+        // Storage unavailable: confirm the lead in place, as before.
+        trackFormSubmitted(page.program, eventData);
+      }
       setDuplicate(result?.duplicate ?? false);
       setStatus("success");
       setValues(initialValues(page, gradeRange));

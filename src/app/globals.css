@@ -396,3 +396,69 @@ body {
     @apply bg-cbse-gold text-cbse-ink;
   }
 }
+
+/* Thank-you page (src/components/lp/ThankYouBody.tsx, ThankYouArt.tsx): warm glow, staggered fade-up, the letter rising
+   out of the envelope, the check stamp and the confetti popping in, then floating. Off for reduced motion. */
+.lp-thank-you {
+  background:
+    radial-gradient(60% 42% at 50% 40%, rgb(255 236 214 / 0.85) 0%, rgb(255 236 214 / 0) 70%),
+    radial-gradient(40% 30% at 85% 90%, rgb(220 240 228 / 0.7) 0%, rgb(220 240 228 / 0) 70%),
+    #ffffff;
+}
+
+.lp-thank-you__rise {
+  animation: lp-ty-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
+}
+
+.lp-thank-you__letter {
+  animation: lp-ty-letter 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+}
+
+.lp-thank-you__stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lp-ty-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 1.05s both;
+}
+
+.lp-thank-you__confetti > * {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    lp-ty-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.55s + var(--i, 0) * 70ms) both,
+    lp-ty-float 4s ease-in-out calc(1.4s + var(--i, 0) * 230ms) infinite;
+}
+
+@keyframes lp-ty-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes lp-ty-letter {
+  from {
+    transform: translateY(42px);
+  }
+}
+
+@keyframes lp-ty-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes lp-ty-float {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-thank-you__rise,
+  .lp-thank-you__letter,
+  .lp-thank-you__stamp,
+  .lp-thank-you__confetti > * {
+    animation: none;
+  }
+}

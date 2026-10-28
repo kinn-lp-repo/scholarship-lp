@@ -7,7 +7,8 @@
  * triggers work on these pages:
  *
  *   eventsSystemLoaded         once per page load, when the tracking is ready
- *   <program>-pgosFormSubmitted the gateway accepted a new lead: formId, formType,
+ *   <program>-pgosFormSubmitted the gateway accepted a new lead; pushed once on the
+ *                              thank-you page (<page>/thank-you/): formId, formType,
  *                              formSource, program and the form's field values
  *                              (select fields carry the option text, e.g. "Grade I")
  *   <program>-mobevenT         a tel: link was clicked: phoneNumber, elementText,
@@ -69,9 +70,14 @@ export function extractFormData(form: HTMLFormElement): Record<string, string> {
 /** The event name for a page's programme: "ey" + "mobevenT" → "ey-mobevenT". */
 const programEvent = (program: string, name: string) => `${program}-${name}`;
 
+/** The data of a form's pgosFormSubmitted event, read from the form at submit time (the thank-you page pushes it later). */
+export function formSubmittedData(form: HTMLFormElement, { formId, source, program }: { formId: string; source: string; program: string }): EventData {
+  return { formId, formType: "main_enquiry", formSource: source, program, ...extractFormData(form) };
+}
+
 /** An enquiry form was submitted and the gateway accepted it as a new lead (not on every submit, unlike the site script). */
-export function trackFormSubmitted(form: HTMLFormElement, { formId, source, program }: { formId: string; source: string; program: string }) {
-  trackEvent(programEvent(program, "pgosFormSubmitted"), { formId, formType: "main_enquiry", formSource: source, program, ...extractFormData(form) });
+export function trackFormSubmitted(program: string, data: EventData) {
+  trackEvent(programEvent(program, "pgosFormSubmitted"), data);
 }
 
 function linkContext(link: HTMLAnchorElement) {
@@ -115,7 +121,9 @@ export function installPgosEvents() {
  * away cost about 2 s of blocked main thread on a mid-range phone. Events
  * pushed before it loads (form submits, clicks) wait in window.dataLayer and
  * are processed when the container arrives, so none are lost; only a visitor
- * who leaves within 4 s without touching the page is not counted.
+ * who leaves within 4 s without touching the page is not counted. The
+ * thank-you pages (src/lib/thankYou.ts) load it straight away, so their page
+ * view and conversion are never missed.
  */
 export const gtmLoaderScript = (gtmId: string) =>
-  `(function(w,d,l,i){w[l]=w[l]||[];var done=false;function load(){if(done)return;done=true;w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+(l!='dataLayer'?'&l='+l:'');d.head.appendChild(j);}['scroll','pointerdown','touchstart','keydown','mousemove'].forEach(function(e){w.addEventListener(e,load,{passive:true,once:true});});setTimeout(load,4000);})(window,document,'dataLayer',${JSON.stringify(gtmId)});`;
+  `(function(w,d,l,i){w[l]=w[l]||[];var done=false;function load(){if(done)return;done=true;w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+(l!='dataLayer'?'&l='+l:'');d.head.appendChild(j);}['scroll','pointerdown','touchstart','keydown','mousemove'].forEach(function(e){w.addEventListener(e,load,{passive:true,once:true});});if(w.location.pathname.indexOf('/thank-you')>-1)load();else setTimeout(load,4000);})(window,document,'dataLayer',${JSON.stringify(gtmId)});`;

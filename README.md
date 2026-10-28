@@ -206,7 +206,8 @@ Payload the gateway sends to DigitalCaampus:
   `src/app/[school]/layout.tsx`; the root index page loads none. The events are the group's
   site-wide "PGOS Events System" (same names and fields as the script used on
   the Pallavi websites, so the same GTM triggers work): `eventsSystemLoaded`
-  on load; `<program>-pgosFormSubmitted` once the gateway has accepted a new lead, with
+  on load; `<program>-pgosFormSubmitted` once the gateway has accepted a new lead
+  (pushed on the thank-you page, see below), with
   `formId` (e.g. `cbse-hero-form`), `formType` (`main_enquiry`), `formSource`
   (`hero`, `cta`), `program` and the form's field values (selects send their
   option text); `<program>-mobevenT` and `<program>-emaiLevenT` for phone and
@@ -219,6 +220,16 @@ Payload the gateway sends to DigitalCaampus:
   event and `window.PGOSEvents.track` is exposed. Pushed from the React
   components (`useEnquiryForm`, `CbseTrackedLink`, `LpBootstrap`) rather than
   by scanning the DOM on load, so re-mounted forms are covered too.
+- **Thank-you page:** once the gateway accepts a new lead, the browser opens
+  the landing page's thank-you page, `<page>/thank-you/` (e.g.
+  `/alwal/cbse/thank-you/`, `/pk-alwal/thank-you/`;
+  `src/components/lp/LpThankYou.tsx`, not indexed), with a full page load so
+  GTM sees the URL. It loads the branch's container straight away (not on
+  first interaction) and pushes `<program>-pgosFormSubmitted` with the data
+  read from the form at submit time, once per enquiry (`src/lib/thankYou.ts`;
+  nothing on a reload or direct visit). A number the CRM already has, a bot
+  submission or a browser that blocks session storage keeps the in-place
+  message instead.
 
 ## UI
 
