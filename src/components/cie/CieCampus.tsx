@@ -34,13 +34,13 @@ export function CieCampus({ content }: { content: CieContent }) {
           })}
         </div>
 
-        <ul className="cie-campus__chips mt-6 flex flex-wrap gap-2.5 lg:gap-3">
+        {campus.chips.length > 0 && <ul className="cie-campus__chips mt-6 flex flex-wrap gap-2.5 lg:gap-3">
           {campus.chips.map((chip) => (
             <li key={chip} className="cie-chip">
               {chip}
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
     </section>
   );

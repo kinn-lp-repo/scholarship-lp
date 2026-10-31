@@ -1,9 +1,13 @@
 import { CirclePlay } from "lucide-react";
 import type { CieContent } from "@/content/types";
 import { CieEyebrow, CiePhoto } from "./CieShared";
+import { CieTestimonialCarousel } from "./CieTestimonialCarousel";
 
 export function CieTestimonial({ content }: { content: CieContent }) {
   const { testimonial } = content;
+  if (testimonial.cards?.length) {
+    return <CieTestimonialCarousel eyebrow={testimonial.eyebrow} heading={testimonial.quote} cards={testimonial.cards} />;
+  }
   const play = (
     <span className="cie-testimonial__play flex h-[74px] w-[74px] items-center justify-center rounded-full bg-cie-red ring-[10px] ring-white/60 lg:h-[78px] lg:w-[78px]">
       <CirclePlay className="h-6 w-6 text-white" strokeWidth={1.75} aria-hidden="true" />

@@ -11,6 +11,7 @@
  *   } satisfies CieContent;
  */
 import type { CieContent } from "@/content/types";
+import { Compass, Lightbulb, ShieldCheck, Trophy, Users } from "lucide-react";
 import { buildCieContent } from "@/content/template-cie";
 import { requirePage } from "@/content/programs";
 
@@ -30,11 +31,12 @@ export default {
 
   nav: {
     ...base.nav,
-    links: base.nav.links.filter((link) => link.href !== "#cie-milestones"),
+    links: base.nav.links.filter((link) => link.href !== "#cie-milestones" && link.href !== "#cie-campus"),
   },
 
   hero: {
     ...base.hero,
+    photo: { ...base.hero.photo, src: "/images/cie/hero_new.JPG" },
     eyebrow: "Cambridge Admissions | Early Years to Cambridge Primary V",
     title: ["Curious minds.", "Confident futures."],
     body: "Pallavi International School Gandipet brings Cambridge learning to life through inquiry-led teaching, personal attention and an expansive, eco-friendly campus.",
@@ -74,29 +76,45 @@ export default {
         {
           title: "Explore and question",
           text: "Child-centred, inquiry-based teaching invites learners to observe, investigate and connect ideas to everyday life.",
+          photo: {
+            src: "/images/cie/explore_and_question.JPG",
+            alt: "Students exploring and asking questions in the classroom",
+          },
         },
         {
           title: "Create and collaborate",
           text: "Projects, storytelling, role play and hands-on activities develop communication, imagination and teamwork.",
+          photo: {
+            src: "/images/cie/create_and_collaborate.JPG",
+            alt: "Students creating and collaborating in the classroom",
+          },
         },
         {
           title: "Grow with guidance",
           text: "Differentiated learning, teacher feedback and supportive classrooms help children progress at their own pace.",
+          photo: {
+            src: "/images/cie/grow_with_guidance.JPG",
+            alt: "Students learning with teacher guidance in the classroom",
+          },
         },
       ][index];
       return copy ? { ...card, ...copy } : card;
     }),
     traits: {
       ...base.learning.traits,
-      items: base.learning.traits.items.map((item, index) => ({
-        ...item,
-        label: ["Confident", "Responsible", "Reflective", "Innovative", "Engaged"][index] ?? item.label,
-      })),
+      items: [
+        { icon: Lightbulb, label: "Responsible" },
+        { icon: Users, label: "Innovative" },
+        { icon: ShieldCheck, label: "Confident" },
+        { icon: Compass, label: "Engaged" },
+        { icon: Trophy, label: "Reflective" },
+      ],
     },
   },
 
   campus: {
     ...base.campus,
+    chips: [],
     eyebrow: "CAMPUS LIFE",
     title: "Room to explore.",
     accent: "Space to grow.",
@@ -114,6 +132,45 @@ export default {
   },
 
   hideResults: true,
+  hideCampus: true,
+
+  journey: {
+    ...base.journey,
+    stages: base.journey.stages.map((stage) => ({
+      ...stage,
+      photo: {
+        src: "/images/logos/pgos_emblem.png",
+        alt: "Pallavi Group of Schools emblem",
+      },
+    })),
+  },
+
+  footer: {
+    text: base.footer.text.replace(", Centre No. [INXXX]", ""),
+  },
+
+  testimonial: {
+    ...base.testimonial,
+    eyebrow: "Parent voices",
+    quote: "“She questions, she researches, and she’s not afraid to be wrong.”",
+    cards: [
+      {
+        quote: "Aanya comes home full of questions. She loves sharing what she discovered in class.",
+        name: "Meera Rao",
+        meta: "Parent of Aanya, Grade 4 student",
+      },
+      {
+        quote: "Aarav now shares his ideas with confidence. It is lovely to see him enjoy speaking up.",
+        name: "Rohit Sharma",
+        meta: "Parent of Aarav, Grade 6 student",
+      },
+      {
+        quote: "Diya feels comfortable asking for help. Her teachers encourage her to keep trying.",
+        name: "Kavya Reddy",
+        meta: "Parent of Diya, Grade 3 student",
+      },
+    ],
+  },
 
   cta: {
     ...base.cta,
@@ -122,6 +179,7 @@ export default {
     accent: "Cambridge journey",
     steps: base.cta.steps.map((step, index) => ({
       ...step,
+      when: `Step ${index + 1}`,
       title: ["Enquire", "Campus visit", "Admissions guidance", "Complete the process"][index] ?? step.title,
     })),
     email: {

@@ -81,33 +81,6 @@ export function CieHero({ page, content }: CieProps) {
               {hero.photoBadge}
             </p>
 
-            <div className="cie-hero__visit relative order-2 mt-3.5 rounded-[24px] bg-white p-[18px] shadow-cie-card lg:absolute lg:mt-0 lg:w-[330px] lg:top-[430px] lg:-left-10 lg:h-[126px] lg:rounded-3xl lg:px-[18px] lg:pt-[18px] lg:pb-4">
-              <div className="flex items-start gap-3 lg:gap-3">
-                <span className="cie-hero__visit-icon cie-icon-tile cie-tone--yellow h-11 w-11 rounded-xl text-cie-ink" aria-hidden="true">
-                  <Calendar className="h-5 w-5" strokeWidth={1.75} />
-                </span>
-                <div className="pt-0.5">
-                  <p className="cie-hero__visit-title cie-display text-[16px] leading-tight font-bold tracking-[-0.02em] text-cie-ink lg:text-[17px]">{hero.visit.title}</p>
-                  <p className="cie-hero__visit-text mt-1 text-[12.5px] text-cie-body lg:text-[13px]">{hero.visit.text}</p>
-                </div>
-              </div>
-              <div className="cie-hero__visit-row mt-3 flex items-center gap-2 lg:mt-[11px]">
-                {hero.visit.slots.map((slot) => (
-                  <CbseTrackedLink
-                    key={slot}
-                    track="apply"
-                    href="#cie-enquire"
-                    className="cie-hero__slot cie-display inline-flex h-[30px] items-center rounded-full bg-cie-mint-100 px-3 text-[13px] font-semibold text-cie-teal hover:bg-cie-mint-200 lg:px-[11px] lg:text-[13.5px]"
-                  >
-                    {slot}
-                  </CbseTrackedLink>
-                ))}
-                <CbseTrackedLink track="apply" href="#cie-enquire" className="cie-hero__visit-cta cie-display ml-auto inline-flex items-center gap-1 text-[13.5px] font-semibold text-cie-red hover:text-cie-red-dark lg:text-[14px]">
-                  {hero.visit.cta}
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-                </CbseTrackedLink>
-              </div>
-            </div>
           </div>
         </div>
       </div>

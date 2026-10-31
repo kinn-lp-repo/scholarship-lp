@@ -265,6 +265,7 @@ export type CieContent = {
   testimonial: {
     eyebrow: string;
     quote: string;
+    cards?: { quote: string; name: string; meta: string }[];
     name: string;
     meta: string;
     photo: CieImage;
@@ -291,6 +292,7 @@ export type CieContent = {
   };
   /** Hides the results section for a page that does not publish results. */
   hideResults?: boolean;
+  hideCampus?: boolean;
   footer: { text: string };
   stickyBar: { call: string; whatsapp: string; enquire: string };
 };

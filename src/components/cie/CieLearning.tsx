@@ -30,10 +30,10 @@ export function CieLearning({ content }: { content: CieContent }) {
         </div>
 
         <div className="cie-learning__traits cie-card mt-6 px-5 pt-6 pb-6 lg:mt-10 lg:px-[30px] lg:pt-6 lg:pb-7">
-          <h3 className="cie-learning__traits-title cie-display text-[20px] leading-[28px] font-extrabold tracking-[-0.035em] text-cie-ink lg:text-[22px]">
+          <h3 className="cie-learning__traits-title cie-display text-center text-[20px] leading-[28px] font-extrabold tracking-[-0.035em] text-cie-ink lg:text-[22px]">
             {learning.traits.title} <span className="cie-accent">{learning.traits.accent}</span>
           </h3>
-          <ul className="cie-learning__traits-list mt-5 flex flex-wrap gap-[11px] lg:mt-[27px]">
+          <ul className="cie-learning__traits-list mt-5 flex flex-wrap justify-center gap-[11px] lg:mt-[27px]">
             {learning.traits.items.map((item, i) => {
               const Icon = item.icon;
               const tone = toneAt(i);
