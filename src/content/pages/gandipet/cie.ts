@@ -31,7 +31,7 @@ export default {
 
   nav: {
     ...base.nav,
-    links: base.nav.links.filter((link) => link.href !== "#cie-milestones" && link.href !== "#cie-campus"),
+    links: base.nav.links.filter((link) => link.href !== "#cie-milestones"),
   },
 
   hero: {
@@ -114,14 +114,29 @@ export default {
 
   campus: {
     ...base.campus,
+    gallery: [
+      { src: "/images/cie/sports/basketball.webp", alt: "Basketball", label: "Basketball" },
+      { src: "/images/cie/sports/badminton.webp", alt: "Badminton", label: "Badminton" },
+      { src: "/images/cie/sports/swimmingpool.webp", alt: "Swimming Pool", label: "Swimming Pool" },
+      { src: "/images/cie/sports/pickleball.webp", alt: "Pickleball", label: "Pickleball" },
+      { src: "/images/cie/sports/cricket.webp", alt: "Cricket", label: "Cricket" },
+      { src: "/images/cie/sports/football.webp", alt: "Football", label: "Football" },
+      { src: "/images/cie/sports/padel.webp", alt: "Padel", label: "Padel" },
+    ],
     chips: [],
-    eyebrow: "CAMPUS LIFE",
-    title: "Room to explore.",
-    accent: "Space to grow.",
+    eyebrow: "SPORTS FACILITIES",
+    title: "Space to play.",
+    accent: "Room to excel.",
   },
 
   safety: {
     ...base.safety,
+    buses: {
+      ...base.safety.buses,
+      value: "64",
+      text: "Live tracking, 30 km radius",
+      scale: "30 km radius",
+    },
     eyebrow: "CARE & CONNECTION",
     title: "Where every child is",
     accent: "seen and supported",
@@ -132,7 +147,6 @@ export default {
   },
 
   hideResults: true,
-  hideCampus: true,
 
   journey: {
     ...base.journey,

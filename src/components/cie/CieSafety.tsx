@@ -40,22 +40,7 @@ export function CieSafety({ content }: { content: CieContent }) {
 
           <div className="cie-safety__map relative mt-4 lg:mt-[19px]">
             <CieBusMap buses={buses} />
-            <div className="cie-safety__route absolute right-[4%] bottom-[7%] min-w-[150px] rounded-2xl bg-white px-3 pt-2.5 pb-3 shadow-cie-card lg:bottom-[7.3%] lg:min-w-[190px] lg:px-[18px] lg:pt-[14px] lg:pb-[16px]">
-              <p className="cie-safety__route-name text-[11px] font-semibold text-cie-body lg:text-[12.5px]">{buses.route}</p>
-              <p className="cie-safety__route-eta mt-0.5 flex items-baseline gap-1.5 whitespace-nowrap">
-                <span className="cie-display text-[22px] leading-none font-extrabold tracking-[-0.02em] text-cie-ink lg:text-[30px]">{buses.eta}</span>
-                <span className="text-[11px] text-cie-body lg:text-[13px]">{buses.etaUnit}</span>
-              </p>
-              <div className="cie-safety__route-progress relative mt-2.5 flex items-center justify-between lg:mt-[14px]" aria-hidden="true">
-                <span className="absolute inset-x-1 top-1/2 h-[3px] -translate-y-1/2 bg-cie-mint-100" />
-                <span className="absolute top-1/2 left-1 h-[3px] w-1/2 -translate-y-1/2 bg-cie-aqua" />
-                <span className="relative h-2 w-2 rounded-full bg-cie-aqua" />
-                <span className="relative h-2 w-2 rounded-full bg-cie-aqua" />
-                <span className="relative h-[18px] w-[18px] rounded-full border-[2.5px] border-cie-ink bg-cie-yellow" />
-                <span className="relative h-2 w-2 rounded-full bg-cie-mint-100" />
-                <span className="relative h-2 w-2 rounded-full bg-cie-mint-100" />
-              </div>
-            </div>
+
           </div>
         </div>
       </div>
