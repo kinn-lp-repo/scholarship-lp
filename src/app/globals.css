@@ -383,17 +383,11 @@ body {
     @apply border-transparent bg-cbse-mint-100 px-4 py-2.5 text-sm;
   }
 
-  /* Mobile quick-action bar */
-  .cbse-mbar {
-    @apply fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 border-t border-cbse-line bg-white lg:hidden;
-  }
-
-  .cbse-mbar__item {
-    @apply flex h-16 flex-col items-center justify-center gap-1 text-[13px] font-semibold text-cbse-green;
-  }
-
-  .cbse-mbar__item--enquire {
-    @apply bg-cbse-gold text-cbse-ink;
+  /* Floating mobile enquiry action */
+  .cbse-mobile-enquire {
+    @apply fixed z-50 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-cbse-gold px-5 py-3 text-[15px] font-bold text-cbse-ink shadow-lg transition-colors hover:bg-cbse-gold/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cbse-green lg:hidden;
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 }
 

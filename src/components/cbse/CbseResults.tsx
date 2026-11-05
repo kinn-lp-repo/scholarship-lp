@@ -5,8 +5,8 @@ export function CbseResults({ content }: SectionProps) {
   return (
     <section id="cbse-results" className="cbse-results bg-cbse-mint-50 pt-[84px] pb-[72px] lg:pt-[140px] lg:pb-[122px]">
       <div className="cbse-container">
-        <div className="cbse-results__top grid gap-[58px] lg:grid-cols-[minmax(0,1fr)_624px] lg:items-center lg:gap-10">
-          <div className="cbse-results__number">
+        <div className="cbse-results__top grid gap-[58px] lg:grid-cols-[minmax(0,1fr)_624px] lg:items-start lg:gap-10">
+          <div className="cbse-results__number lg:sticky lg:top-[104px] lg:self-start">
             <p className="cbse-big-number text-[96px] text-cbse-green lg:text-[150px]">{RESULTS.number}</p>
             <p className="cbse-results__caption mt-[34px] text-[15px] text-cbse-body lg:mt-[48px] lg:text-[14px]">{RESULTS.caption}</p>
           </div>
