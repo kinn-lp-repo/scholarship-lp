@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
 import { FORM } from "@/content/form";
 import { classOptions, curriculumOptions, findClass } from "@/content/classes";
 import { PROGRAMS } from "@/content/programs";
@@ -146,21 +146,34 @@ export function validateField(name: FieldName, values: Values): string {
  * validated: single-curriculum pages pre-select it.
  */
 export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; source: "hero" | "cta"; fields?: FieldName[] }) {
-  const active = ORDER.filter((name) => fields.includes(name) || name === "curriculumId");
   const page = usePageInfo();
+  const search = useSyncExternalStore(() => () => {}, () => window.location.search, () => "");
+  const params = new URLSearchParams(search);
+  const param = (key: string) => Array.from(params).find(([k]) => k.toLowerCase() === key)?.[1]?.trim().toLowerCase();
+  const enabled = page.program !== "ss";
+  const hideEmail = enabled && (param("email") ?? param("emal")) === "no";
+  const hideParentName = enabled && param("parentname") === "no";
+  const active = ORDER.filter((name) => (fields.includes(name) || name === "curriculumId") && !(name === "email" && hideEmail) && !(name === "parentName" && hideParentName));
   const gradeRange = useGradeRange();
   const curricula = curriculaFor(page, gradeRange);
   /** The Curriculum select is shown only when there is a choice (Gandipet); single-curriculum pages pre-select it. */
-  const showCurriculum = curricula.length > 1;
+  const requested = enabled ? param("curriculum") : undefined;
+  const lockedCurriculum = curricula.find((c) => c.value === requested || c.label.toLowerCase() === requested)?.value;
+  const showCurriculum = curricula.length > 1 && !lockedCurriculum;
+  const [step, setStep] = useState(0);
+  const visibleFields = fields.filter((name) => !(name === "email" && hideEmail) && !(name === "parentName" && hideParentName) && (name !== "curriculumId" || showCurriculum));
+  const stepped = (page.program === "cbse" || page.program === "cie") && visibleFields.length > 5;
+  const contactFields: FieldName[] = ["parentName", "studentName", "phone", "email"];
+  const showField = (name: FieldName) => !(name === "email" && hideEmail) && !(name === "parentName" && hideParentName) && (!stepped || (step === 0) === contactFields.includes(name));
   const [status, setStatus] = useState<Status>("idle");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [duplicate, setDuplicate] = useState(false);
   const [values, setValues] = useState<Values>(() => initialValues(page, null));
   // The grade filter is only known after hydration; re-apply the pre-selected curriculum once it arrives.
   const [appliedRange, setAppliedRange] = useState<GradeRange | null>(null);
-  if (gradeRange !== appliedRange) {
+  if (gradeRange !== appliedRange || (lockedCurriculum && values.curriculumId !== lockedCurriculum)) {
     setAppliedRange(gradeRange);
-    setValues((prev) => ({ ...prev, curriculumId: initialCurriculum(page, gradeRange), classId: "" }));
+    setValues((prev) => ({ ...prev, curriculumId: lockedCurriculum || initialCurriculum(page, gradeRange), classId: "" }));
   }
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
@@ -171,6 +184,7 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
 
   const isIndia = values.countryCode === "+91";
   // The submit button stays disabled until every field is valid.
+  const stepComplete = active.filter((name) => contactFields.includes(name)).every((name) => validateField(name, values) === "");
   const isComplete = active.every((name) => validateField(name, values) === "");
   const classes = classesFor(page, values.curriculumId, gradeRange);
 
@@ -215,6 +229,7 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (stepped && step === 0) return;
     const nextErrors: Partial<Record<FieldName, string>> = {};
     for (const name of active) {
       const msg = validateField(name, values);
@@ -242,8 +257,8 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
             program: page.program,
             source,
             studentName: values.studentName,
-            parentName: values.parentName,
-            email: values.email,
+            parentName: hideParentName ? "parentname" : values.parentName,
+            email: hideEmail ? "noemail@gmail.com" : values.email,
             countryCode: values.countryCode,
             phone: values.phone,
             curriculumId: Number(values.curriculumId),
@@ -287,6 +302,7 @@ export function useEnquiryForm({ id, source, fields = ORDER }: { id: string; sou
 
   return {
     status,
+    stepped, step, setStep, stepComplete, showField,
     setStatus,
     submitError,
     duplicate,

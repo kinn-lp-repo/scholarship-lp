@@ -1,7 +1,6 @@
 import type { CbseContent } from "@/content/types";
 import type { CSSProperties } from "react";
 import type { SectionProps } from "./CbsePage";
-import { CbseEnquiryForm } from "./CbseEnquiryForm";
 
 const span = (n: number) => ({ gridColumn: `span ${n} / span ${n}` });
 const BAND = ["bg-cbse-mint-100", "bg-cbse-mint-200", "bg-cbse-mint-300", "bg-cbse-sand"];
@@ -38,31 +37,10 @@ function GradeRuler({ ruler: GRADE_RULER }: { ruler: CbseContent["gradeRuler"] }
 
 /** "Book your child's seat" form card, the grade ruler and the trust bar, directly under the hero. */
 export function CbseBook({ content }: SectionProps) {
-  const { book: BOOK, gradeRuler: GRADE_RULER, trust: TRUST, form } = content;
+  const { gradeRuler: GRADE_RULER, trust: TRUST } = content;
   const last = GRADE_RULER.grades.length - 1;
   return (
     <>
-      <section id="cbse-enquire" className="cbse-book pt-10 lg:pt-[47px]">
-        <div className="cbse-container">
-          <CbseEnquiryForm
-            id="cbse-hero-form"
-            source="hero"
-            fixed={form}
-            title={BOOK.title}
-            subtitle={BOOK.subtitle}
-            gridClass="grid-cols-1 lg:grid-cols-4"
-            className="cbse-form--book"
-            submitInGrid
-            headerExtra={
-              <p className="cbse-book__badge mt-5 inline-flex h-[37px] items-center gap-2 self-start rounded-full bg-cbse-mint-100 px-3.5 text-[14px] font-semibold text-cbse-green lg:absolute lg:top-[32px] lg:right-8 lg:mt-0 lg:h-[34px] lg:text-[14px]">
-                <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#1f9d55]" />
-                {BOOK.badge}
-              </p>
-            }
-          />
-        </div>
-      </section>
-
       <section className="cbse-grades border-b border-cbse-line pt-10 pb-6 lg:pt-[88px] lg:pb-[23px]" aria-label={`${GRADE_RULER.grades[0]} to ${GRADE_RULER.grades[last]} across the NEP stages`}>
         <div className="cbse-container">
           <GradeRuler ruler={GRADE_RULER} />

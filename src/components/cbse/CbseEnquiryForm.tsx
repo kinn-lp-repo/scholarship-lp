@@ -52,9 +52,9 @@ function Field({ id, label, error, hint, className = "", children }: { id: strin
 }
 
 /** A select with a single fixed value, mirroring the design; not submitted with the lead. Desktop only: hidden on phones and tablets. */
-function FixedSelect({ id, label, value, icon: Icon }: { id: string; label: string; value: string; icon: LucideIcon }) {
+function FixedSelect({ id, label, value, icon: Icon, className = "" }: { id: string; label: string; value: string; icon: LucideIcon; className?: string }) {
   return (
-    <Field id={id} label={label} className="max-lg:hidden">
+    <Field id={id} label={label} className={`max-lg:hidden ${className}`}>
       <div className="cbse-field">
         <Icon className="cbse-field__icon" strokeWidth={1.75} aria-hidden="true" />
         <select id={id} defaultValue={value} className="cbse-input cbse-input--select">
@@ -68,7 +68,7 @@ function FixedSelect({ id, label, value, icon: Icon }: { id: string; label: stri
 
 /** The enquiry form in the CBSE design (fields, order and labels from the Figma file). */
 export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid-cols-1 sm:grid-cols-2", className = "", headerExtra, fixed, submitInGrid = false }: Props) {
-  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
+  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, stepped, step, setStep, stepComplete, showField, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source });
 
   if (status === "success") {
@@ -89,6 +89,15 @@ export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid
       </div>
     );
   }
+
+  // Pack visible fields in pairs; the final field fills an incomplete row.
+  const displayedFields: FieldName[] = (["parentName", "studentName", "phone", "email", "curriculumId", "classId"] as FieldName[])
+    .filter((name) => showField(name) && (name !== "curriculumId" || showCurriculum));
+  const fieldLayout = (name: FieldName) => {
+    if (displayedFields.at(-1) !== name) return "";
+    if (source === "hero") return displayedFields.length % 2 === 1 ? "sm:col-span-2" : "";
+    return !fixed && displayedFields.length % 2 === 1 ? "lg:col-span-2" : "";
+  };
 
   const inputClass = (name: FieldName) => `cbse-input ${errors[name] ? "cbse-input--error" : ""}`;
   const textInput = (name: FieldName, Icon: LucideIcon, rest: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
@@ -135,32 +144,43 @@ export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid
       <p className="cbse-form__subtitle">{subtitle}</p>
       {headerExtra}
 
+      {stepped && <p className="mt-4 text-sm font-semibold" aria-live="polite">Step {step + 1} of 2 {" / "}{step === 0 ? "Contact details" : "Admission details"}</p>}
       <div className={`cbse-form__grid grid ${gridClass}`}>
-        <Field id={f("parentName")} label="Parent’s name" error={errors.parentName}>
+        {showField("parentName") && (
+        <Field className={fieldLayout("parentName")} id={f("parentName")} label="Parent’s name" error={errors.parentName}>
           {textInput("parentName", User, { required: true, maxLength: 60, autoComplete: "name", placeholder: "Full name" })}
         </Field>
-        <Field id={f("studentName")} label="Child’s name" error={errors.studentName}>
+        )}
+        {showField("studentName") && (
+        <Field className={fieldLayout("studentName")} id={f("studentName")} label="Child’s name" error={errors.studentName}>
           {textInput("studentName", Smile, { required: true, maxLength: 60, autoComplete: "off", placeholder: "Full name" })}
         </Field>
-        <Field id={f("phone")} label="Mobile number" error={errors.phone}>
+        )}
+        {showField("phone") && (
+        <Field className={fieldLayout("phone")} id={f("phone")} label="Mobile number" error={errors.phone}>
           {textInput("phone", Phone, { type: "tel", required: true, inputMode: "numeric", autoComplete: "tel-national", maxLength: 10, placeholder: "10-digit mobile", onChange: onPhoneChange })}
         </Field>
-        <Field id={f("email")} label="Email ID" error={errors.email}>
+        )}
+        {showField("email") && (
+        <Field className={fieldLayout("email")} id={f("email")} label="Email ID" error={errors.email}>
           {textInput("email", Mail, { type: "email", required: true, maxLength: 120, autoComplete: "email", placeholder: "name@email.com" })}
         </Field>
+        )}
         {/* Curriculum is asked only where the branch offers more than one (Gandipet: CBSE and Cambridge); elsewhere it is pre-selected and hidden. */}
-        {showCurriculum && (
-          <Field id={f("curriculumId")} label="Curriculum" error={errors.curriculumId}>
+        {showCurriculum && showField("curriculumId") && (
+          <Field className={fieldLayout("curriculumId")} id={f("curriculumId")} label="Curriculum" error={errors.curriculumId}>
             {selectInput("curriculumId", GraduationCap, "Select curriculum", curricula, ["classId"], { required: true })}
           </Field>
         )}
-        <Field id={f("classId")} label="Grade" error={errors.classId} hint={!values.curriculumId ? "Select a curriculum first." : undefined}>
+        {showField("classId") && (
+        <Field className={fieldLayout("classId")} id={f("classId")} label="Grade" error={errors.classId} hint={!values.curriculumId ? "Select a curriculum first." : undefined}>
           {selectInput("classId", GraduationCap, "Select grade", classes, [], { required: true, disabled: !values.curriculumId })}
         </Field>
-        {fixed && <FixedSelect id={f("campus")} label="Campus" value={fixed.location} icon={MapPin} />}
+        )}
+        {fixed && source !== "hero" && <FixedSelect id={f("campus")} label="Campus" value={fixed.location} icon={MapPin} className={displayedFields.length % 2 === 0 ? "lg:col-span-2" : ""} />}
 
         {/* Wide card: the button fills the rest of the last row (two cells, or one when Curriculum is shown). */}
-        {submitInGrid && (
+        {submitInGrid && !stepped && (
           <div className={`cbse-form__submit-cell hidden lg:flex lg:items-end lg:justify-end ${showCurriculum ? "lg:col-start-4" : "lg:col-span-2 lg:col-start-3"}`}>
             {submitButton("mt-0 w-auto px-[34px]")}
           </div>
@@ -183,7 +203,8 @@ export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid
         </p>
       )}
 
-      {submitButton(submitInGrid ? "lg:hidden" : "")}
+      {stepped && step === 0 ? <button type="button" disabled={!stepComplete} onClick={() => setStep(1)} className="cbse-form__submit cbse-btn cbse-btn--primary">Next</button> : submitButton(submitInGrid && !stepped ? "lg:hidden" : "")}
+      {stepped && step > 0 && <button type="button" onClick={() => setStep(0)} className="mt-3 underline">Back to step 1</button>}
       <p className={`cbse-form__note flex items-start gap-2 ${submitInGrid ? "lg:ml-0" : ""}`}>
         <Lock className="cbse-form__note-icon mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         {FORM.note}

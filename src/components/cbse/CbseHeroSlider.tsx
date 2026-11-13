@@ -7,7 +7,7 @@ import Image from "next/image";
 /** `thumb` is a small copy of the photo for the desktop thumbnails (see thumbOf in src/lib/public-file.ts). */
 export type HeroSlide = { thumb?: string; src?: string; alt: string };
 
-type Props = { slides: HeroSlide[]; children: ReactNode };
+type Props = { slides: HeroSlide[]; children: ReactNode; form: ReactNode };
 
 const INTERVAL = 6000;
 
@@ -25,7 +25,7 @@ function subscribeReducedMotion(onChange: () => void) {
  * Mobile keeps the former progress-bar navigation within the photo. Autoplay
  * is off for visitors who prefer reduced motion.
  */
-export function CbseHeroSlider({ slides, children }: Props) {
+export function CbseHeroSlider({ slides, children, form }: Props) {
   const [index, setIndex] = useState(0);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => false);
   const playing = !reducedMotion;
@@ -120,6 +120,7 @@ export function CbseHeroSlider({ slides, children }: Props) {
       {/* Copy: over the photo on desktop, under it on mobile */}
       <div className="cbse-hero__content cbse-container relative pt-7 pb-8 lg:col-start-1 lg:row-start-1 lg:z-10 lg:self-start lg:pt-12 lg:pb-24">{children}</div>
 
+      <div id="cbse-enquire" className="cbse-hero__form-wrap"><div className="cbse-hero__form-inner">{form}</div></div>
     </section>
   );
 }

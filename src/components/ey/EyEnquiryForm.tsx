@@ -43,7 +43,7 @@ function Field({ id, label, error, className = "", children }: { id: string; lab
 }
 
 export function EyEnquiryForm({ id, source, layout, title, subtitle, button, note, form }: Props) {
-  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
+  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, showField, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source, fields: FIELDS });
   // The Programme options are the branch's own Early Years classes from the CRM (Nursery / LKG / UKG, or PP1 / PP2 where the school uses those names).
   const programmes = classes;
@@ -119,27 +119,37 @@ export function EyEnquiryForm({ id, source, layout, title, subtitle, button, not
       {subtitle && <p className="ey-form__subtitle mt-1 text-[15px] leading-relaxed text-ey-body">{subtitle}</p>}
 
       <div className={`ey-form__grid mt-6 grid gap-x-3 gap-y-4 sm:grid-cols-2 ${hero ? "lg:grid-cols-3 lg:gap-x-[11px]" : ""}`}>
+        {showField("parentName") && (
         <Field id={f("parentName")} label="Parent's name" error={errors.parentName}>
           {textInput("parentName", User, { required: true, maxLength: 60, autoComplete: "name", placeholder: "Full name" })}
         </Field>
+        )}
+        {showField("studentName") && (
         <Field id={f("studentName")} label="Child's name" error={errors.studentName}>
           {textInput("studentName", PersonStanding, { required: true, maxLength: 60, autoComplete: "off", placeholder: "Full name" })}
         </Field>
+        )}
+        {showField("phone") && (
         <Field id={f("phone")} label="Mobile number" error={errors.phone}>
           {textInput("phone", Phone, { type: "tel", required: true, inputMode: "numeric", autoComplete: "tel-national", maxLength: 10, placeholder: "10-digit mobile", onChange: onPhoneChange })}
         </Field>
+        )}
+        {showField("email") && (
         <Field id={f("email")} label="Email ID" error={errors.email}>
           {textInput("email", Mail, { type: "email", required: true, maxLength: 120, autoComplete: "email", placeholder: "name@email.com" })}
         </Field>
+        )}
         {/* Curriculum is asked only when the branch's Early Years classes sit under more than one curriculum; otherwise it is pre-selected and hidden. */}
-        {showCurriculum && (
+        {showCurriculum && showField("curriculumId") && (
           <Field id={f("curriculumId")} label="Curriculum" error={errors.curriculumId}>
             {selectInput("curriculumId", BookOpen, curricula, "Select", ["classId"], { required: true })}
           </Field>
         )}
+        {showField("classId") && (
         <Field id={f("classId")} label="Programme" error={errors.classId}>
           {selectInput("classId", GraduationCap, programmes, "Select", [], { required: true, disabled: !values.curriculumId })}
         </Field>
+        )}
         {/* Campus is fixed per page and not sent with the lead; shown on desktop only (hidden on phones and tablets). */}
         {fixedSelect("campus", "Campus", MapPin, form.campus)}
 

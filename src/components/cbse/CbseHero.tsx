@@ -2,6 +2,7 @@ import { ArrowRight, Phone } from "lucide-react";
 import { CBSE_HERO_SLIDES } from "@/lib/cbse-hero-slides";
 import type { SectionProps } from "./CbsePage";
 import { hasPublicFile, thumbOf } from "@/lib/public-file";
+import { CbseEnquiryForm } from "./CbseEnquiryForm";
 import { CbseHeroSlider } from "./CbseHeroSlider";
 import { CbseTrackedLink } from "./CbseTrackedLink";
 
@@ -10,7 +11,7 @@ export function CbseHero({ content }: SectionProps) {
   // Missing files retain the existing hero placeholder rather than breaking the page.
   const slides = CBSE_HERO_SLIDES.map((slide) => ({ ...slide, src: hasPublicFile(slide.src) ? slide.src : undefined, thumb: hasPublicFile(thumbOf(slide.src)) ? thumbOf(slide.src) : undefined }));
   return (
-    <CbseHeroSlider slides={slides}>
+    <CbseHeroSlider slides={slides} form={<CbseEnquiryForm id="cbse-hero-form" source="hero" fixed={content.form} title={content.book.title} subtitle={content.book.subtitle} gridClass="grid-cols-1 sm:grid-cols-2" className="cbse-form--hero" />}>
       <div className="cbse-hero__copy lg:max-w-[620px]">
         <p className="cbse-hero__eyebrow flex min-h-[34px] items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-semibold leading-snug lg:inline-flex lg:h-[38px] lg:px-[19px] lg:text-[15px]">
           <span aria-hidden="true" className="cbse-hero__eyebrow-dot h-2.5 w-2.5 shrink-0 rounded-full bg-cbse-gold" />

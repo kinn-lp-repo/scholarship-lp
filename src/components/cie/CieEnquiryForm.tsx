@@ -48,7 +48,7 @@ function Field({ id, label, error, hint, className = "", children }: { id: strin
 }
 
 export function CieEnquiryForm({ id, source, title, subtitle, note, buttonLabel, fixed, layout }: Props) {
-  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
+  const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, stepped, step, setStep, stepComplete, showField, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source });
   const wide = layout === "wide";
 
@@ -145,39 +145,50 @@ export function CieEnquiryForm({ id, source, title, subtitle, note, buttonLabel,
           </h2>
           <p className="cie-form__subtitle mt-1 text-[15px] leading-relaxed text-cie-body lg:text-base">{subtitle}</p>
         </div>
-        {wide && <div className="cie-form__note-top mt-4 lg:mt-0 lg:pb-1">{noteEl}</div>}
+        {wide && !stepped && <div className="cie-form__note-top mt-4 lg:mt-0 lg:pb-1">{noteEl}</div>}
       </div>
 
+      {stepped && <p className="mt-4 text-sm font-semibold" aria-live="polite">Step {step + 1} of 2 ? {step === 0 ? "Contact details" : "Admission details"}</p>}
       <div className={`cie-form__grid mt-5 grid grid-cols-1 gap-x-[14px] gap-y-4 sm:grid-cols-2 ${wide ? "lg:mt-5 lg:grid-cols-4" : "lg:mt-6"}`}>
+        {showField("parentName") && (
         <Field id={f("parentName")} label="Parent's name" error={errors.parentName}>
           {textInput("parentName", User, { required: true, maxLength: 60, autoComplete: "name", placeholder: "Full name" })}
         </Field>
+        )}
+        {showField("studentName") && (
         <Field id={f("studentName")} label="Child's name" error={errors.studentName}>
           {textInput("studentName", PersonStanding, { required: true, maxLength: 60, autoComplete: "off", placeholder: "Full name" })}
         </Field>
+        )}
 
+        {showField("phone") && (
         <Field id={f("phone")} label="Mobile number" error={errors.phone}>
           {textInput("phone", Phone, { type: "tel", required: true, inputMode: "numeric", autoComplete: "tel-national", maxLength: 10, placeholder: "10-digit mobile", onChange: onPhoneChange })}
         </Field>
+        )}
+        {showField("email") && (
         <Field id={f("email")} label="Email ID" error={errors.email}>
           {textInput("email", Mail, { type: "email", required: true, maxLength: 120, autoComplete: "email", placeholder: "name@email.com" })}
         </Field>
+        )}
 
         {/* Curriculum is asked only where the branch offers more than one (Gandipet: Cambridge and CBSE); elsewhere it is pre-selected and hidden. */}
-        {showCurriculum && (
+        {showCurriculum && showField("curriculumId") && (
           <Field id={f("curriculumId")} label="Curriculum" error={errors.curriculumId}>
             {selectInput("curriculumId", BookOpen, curricula, "Select curriculum", ["classId"], { required: true })}
           </Field>
         )}
+        {showField("classId") && (
         <Field id={f("classId")} label="Grade" error={errors.classId} hint={!values.curriculumId ? "Select a curriculum first." : undefined}>
           {selectInput("classId", GraduationCap, classes, "Select grade", [], { required: true, disabled: !values.curriculumId })}
         </Field>
+        )}
 
         {/* The page belongs to one branch, so the campus is fixed; it is shown for reassurance (desktop only) and not sent. */}
         {fixedSelect("campus", "Campus", MapPin, fixed.location)}
 
         {/* Wide card: the button fills the rest of the second row (two cells, or one when Curriculum is shown) instead of a row of its own. */}
-        {wide && <div className={`cie-form__submit-cell hidden lg:flex lg:items-end lg:justify-end ${showCurriculum ? "lg:col-start-4" : "lg:col-span-2 lg:col-start-3"}`}>{submit}</div>}
+        {wide && !stepped && <div className={`cie-form__submit-cell hidden lg:flex lg:items-end lg:justify-end ${showCurriculum ? "lg:col-start-4" : "lg:col-span-2 lg:col-start-3"}`}>{submit}</div>}
 
         {/* Hidden: locality (city), latitude and longitude, captured automatically only if the visitor allows location. */}
         <input type="hidden" name="leadLatitude" value={location?.latitude ?? ""} />
@@ -196,8 +207,9 @@ export function CieEnquiryForm({ id, source, title, subtitle, note, buttonLabel,
         </p>
       )}
 
-      <div className={`cie-form__footer mt-6 ${wide ? "lg:hidden" : "lg:mt-[18px]"}`}>
-        {submit}
+      <div className={`cie-form__footer mt-6 ${wide && !stepped ? "lg:hidden" : "lg:mt-[18px]"}`}>
+        {stepped && step === 0 ? <button type="button" disabled={!stepComplete} onClick={() => setStep(1)} className="cie-btn cie-btn--red w-full">Next</button> : submit}
+        {stepped && step > 0 && <button type="button" onClick={() => setStep(0)} className="mt-3 underline">Back to step 1</button>}
         {!wide && <div className="mt-4">{noteEl}</div>}
       </div>
     </form>
