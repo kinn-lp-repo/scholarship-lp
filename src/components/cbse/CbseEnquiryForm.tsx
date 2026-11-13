@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertCircle, ArrowRight, Check, ChevronDown, GraduationCap, Lock, Mail, MapPin, Phone, Smile, User, type LucideIcon } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, ChevronDown, GraduationCap, Lock, Mail, Phone, Smile, User, type LucideIcon } from "lucide-react";
 import { FORM } from "@/content/form";
 import { useEnquiryForm, type FieldName, type Option } from "@/components/lp/useEnquiryForm";
 
@@ -51,23 +51,8 @@ function Field({ id, label, error, hint, className = "", children }: { id: strin
   );
 }
 
-/** A select with a single fixed value, mirroring the design; not submitted with the lead. Desktop only: hidden on phones and tablets. */
-function FixedSelect({ id, label, value, icon: Icon, className = "" }: { id: string; label: string; value: string; icon: LucideIcon; className?: string }) {
-  return (
-    <Field id={id} label={label} className={`max-lg:hidden ${className}`}>
-      <div className="cbse-field">
-        <Icon className="cbse-field__icon" strokeWidth={1.75} aria-hidden="true" />
-        <select id={id} defaultValue={value} className="cbse-input cbse-input--select">
-          <option value={value}>{value}</option>
-        </select>
-        <ChevronDown className="cbse-field__chevron" strokeWidth={2} aria-hidden="true" />
-      </div>
-    </Field>
-  );
-}
-
 /** The enquiry form in the CBSE design (fields, order and labels from the Figma file). */
-export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid-cols-1 sm:grid-cols-2", className = "", headerExtra, fixed, submitInGrid = false }: Props) {
+export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid-cols-1 sm:grid-cols-2", className = "", headerExtra, submitInGrid = false }: Props) {
   const { status, setStatus, submitError, duplicate, values, errors, location, formRef, turnstileRef, f, aria, isComplete, stepped, step, setStep, stepComplete, showField, curricula, showCurriculum, classes, setValue, onBlur, onPhoneChange, onSubmit } =
     useEnquiryForm({ id, source });
 
@@ -96,7 +81,7 @@ export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid
   const fieldLayout = (name: FieldName) => {
     if (displayedFields.at(-1) !== name) return "";
     if (source === "hero") return displayedFields.length % 2 === 1 ? "sm:col-span-2" : "";
-    return !fixed && displayedFields.length % 2 === 1 ? "lg:col-span-2" : "";
+    return displayedFields.length % 2 === 1 ? "lg:col-span-2" : "";
   };
 
   const inputClass = (name: FieldName) => `cbse-input ${errors[name] ? "cbse-input--error" : ""}`;
@@ -177,7 +162,6 @@ export function CbseEnquiryForm({ id, title, subtitle, source, gridClass = "grid
           {selectInput("classId", GraduationCap, "Select grade", classes, [], { required: true, disabled: !values.curriculumId })}
         </Field>
         )}
-        {fixed && source !== "hero" && <FixedSelect id={f("campus")} label="Campus" value={fixed.location} icon={MapPin} className={displayedFields.length % 2 === 0 ? "lg:col-span-2" : ""} />}
 
         {/* Wide card: the button fills the rest of the last row (two cells, or one when Curriculum is shown). */}
         {submitInGrid && !stepped && (
