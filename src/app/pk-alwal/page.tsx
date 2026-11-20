@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
-import { requirePage } from "@/content/programs";
-import { getContent } from "@/content/pages";
 import { PageProvider } from "@/components/lp/PageProvider";
 import { BranchGtm } from "@/components/lp/BranchGtm";
 import { EyPage } from "@/components/ey/EyPage";
+import { pkAlwalContent, pkAlwalPage } from "./pkAlwalPage";
 
 /**
- * /pk-alwal: the Alwal Early Years page (/alwal/ey) at its own short address.
- * Same content, design and form; its enquiries go to Alwal's admissions (the
+ * /pk-alwal: the Alwal Early Years page (/alwal/ey) at its own short address,
+ * for the Pallavi Kids branch. Same content and design, but its form offers
+ * the Kids branch's grades (Play Group to Grade II), not /alwal/ey's Nursery
+ * to UKG (see ./pkAlwalPage.ts). Its enquiries go to Alwal's admissions (the
  * lead carries school "alwal", program "ey", and this page's URL), and it
  * loads Alwal's Tag Manager container. A static route, so it wins over the
  * [school] segment; change the copy in src/content/pages/alwal/ey.ts.
  */
 
 const PATH = "/pk-alwal";
-const alwalEy = requirePage("alwal", "ey");
-/** Alwal's page with the PK Alwal logo (public/images/logos/pk-alwal.svg; size from its viewBox). */
-const page = { ...alwalEy, school: { ...alwalEy.school, logo: { src: "/images/logos/pk-alwal.svg", width: 727, height: 569 } } };
-const content = getContent("alwal", "ey");
+const page = pkAlwalPage;
+const content = pkAlwalContent;
 
 export const metadata: Metadata = {
   title: content.meta?.title ?? page.meta.title,

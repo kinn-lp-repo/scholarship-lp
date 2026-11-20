@@ -111,8 +111,20 @@ export type Page = {
   meta: { title: string; description: string };
 };
 
+/**
+ * Pages whose form offers only some of the curricula that have grades for the
+ * programme (CRM curriculum ids). Alwal has two Early Years lists: branch 8's
+ * Nursery–UKG under CBSE 11 for /alwal/ey, and the Pallavi Kids branch's PG–II
+ * under CBSE 32, which only /pk-alwal offers (src/app/pk-alwal/pkAlwalPage.ts).
+ * The gateway accepts either list for alwal/ey.
+ */
+const PAGE_CURRICULA: Partial<Record<PageKey, number[]>> = {
+  "alwal/ey": [11],
+};
+
 function buildPage(school: School, program: Program): Page {
-  const curricula = pageCurricula(school.slug, program);
+  const only = PAGE_CURRICULA[`${school.slug}/${program.slug}`];
+  const curricula = pageCurricula(school.slug, program).filter((c) => !only || only.includes(c.id));
   const defaultCurriculum = curricula.find((c) => c.kind === program.curriculumKinds[0]) ?? curricula[0];
   return {
     school,

@@ -122,7 +122,8 @@ export default {
     form: {
       ...base.visit.form,
       title: "PMS Alwal Nursery Admission",
-      subtitle: "Enquire for Play Group, Nursery, LKG, UKG, Grade I and Grade II admissions 2027–28. Our team will contact you.",
+      // /pk-alwal (Play Group to Grade II) replaces this line with its own; see src/app/pk-alwal/pkAlwalPage.ts.
+      subtitle: "Enquire for Nursery, LKG and UKG admissions 2027–28. Our team will contact you.",
       button: "Request a callback",
     },
   },
