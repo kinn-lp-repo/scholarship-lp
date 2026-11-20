@@ -73,6 +73,8 @@ export async function submitLead(input: LeadInput): Promise<LeadResult> {
         utmCampaign: input.attribution.campaign,
         gclid: input.attribution.gclid,
         fbclid: input.attribution.fbclid,
+        gbraid: input.attribution.gbraid,
+        wbraid: input.attribution.wbraid,
         turnstileToken: input.turnstileToken,
         source: input.source,
         school: input.school,
