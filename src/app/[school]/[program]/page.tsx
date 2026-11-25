@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { PAGES, getPage, type Page } from "@/content/programs";
 import { getContent } from "@/content/pages";
 import { PageProvider } from "@/components/lp/PageProvider";
-import { LpPlaceholder } from "@/components/lp/LpPlaceholder";
 import { CbsePage } from "@/components/cbse/CbsePage";
 import { CiePage } from "@/components/cie/CiePage";
+import { SsPage } from "@/components/ss/SsPage";
 import { EyPage } from "@/components/ey/EyPage";
 
 /**
@@ -17,7 +17,7 @@ import { EyPage } from "@/components/ey/EyPage";
  *   cbse  src/components/cbse/CbsePage.tsx   (built)
  *   cie   src/components/cie/CiePage.tsx   (built)
  *   ey    src/components/ey/EyPage.tsx     (built)
- *   ss    Senior Secondary, not built yet    → LpPlaceholder
+ *   ss    src/components/ss/SsPage.tsx     (built)
  * The copy comes from src/content/pages/<school>/<program>.ts and the grades
  * from src/content/classes/<school>.ts.
  */
@@ -31,7 +31,7 @@ export function generateStaticParams() {
 }
 
 /** Only programmes whose design is built are indexed; placeholder pages stay out of search. */
-const BUILT: Record<Page["program"]["slug"], boolean> = { cbse: true, cie: true, ey: true, ss: false };
+const BUILT: Record<Page["program"]["slug"], boolean> = { cbse: true, cie: true, ey: true, ss: true };
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { school, program } = await params;
@@ -66,7 +66,7 @@ function renderPage(page: Page) {
     case "ey":
       return <EyPage page={page} content={getContent(page.school.slug, "ey")} />;
     case "ss":
-      return <LpPlaceholder page={page} content={getContent(page.school.slug, page.program.slug)} />;
+      return <SsPage page={page} content={getContent(page.school.slug, "ss")} />;
   }
 }
 

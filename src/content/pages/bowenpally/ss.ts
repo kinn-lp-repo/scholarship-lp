@@ -1,20 +1,14 @@
 /**
  * Copy for Pallavi Model School, Bowenpally · Senior Secondary (/bowenpally/ss).
  *
- * The Senior Secondary design is not built yet, so this page uses the form-only
- * placeholder (src/content/placeholder.ts). When the design lands, switch to
- * that programme's content type and builder.
- * Replace whole sections below as this page's own copy arrives, e.g.
- *
- *   export default {
- *     ...base,
- *     hero: { ...base.hero, title: "…" },
- *   } satisfies SsContent;
+ * The school's senior secondary copy, mapped onto the design in src/content/copy-pms-ss.ts
+ * (shared with /alwal/ss). Bowenpally's CRM has Science and Commerce grades
+ * only, so the page shows MPC, BiPC and Commerce.
+ * Override any section here, e.g. `{ ...base, results: { ...base.results, ... } }`.
  */
 import type { SsContent } from "@/content/types";
-import { buildPlaceholderContent } from "@/content/placeholder";
-import { requirePage } from "@/content/programs";
+import { buildPmsSsContent } from "@/content/copy-pms-ss";
 
-const base = buildPlaceholderContent(requirePage("bowenpally", "ss"));
+const base = buildPmsSsContent("bowenpally", "Bowenpally, Secunderabad");
 
 export default { ...base } satisfies SsContent;

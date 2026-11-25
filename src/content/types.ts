@@ -4,9 +4,7 @@
  * Each programme has its own design and therefore its own content shape:
  * the CBSE design (Figma "Landing Pages - DPS & PGOS") consumes `CbseContent`, the
  * Cambridge International design consumes `CieContent`, the Early Years
- * design `EyContent`. The Senior Secondary design is not built yet, so its pages carry the minimal
- * `PlaceholderContent` (school facts and the enquiry form) until their Figma
- * files arrive. Every page
+ * design `EyContent` and the Senior Secondary design `SsContent`. Every page
  * (src/content/pages/<school>/<program>.ts) supplies the shape its programme
  * expects, so one design renders different information per school.
  */
@@ -414,7 +412,154 @@ export type PlaceholderContent = {
   footer: { text: string };
 };
 
-export type SsContent = PlaceholderContent;
+/* ---- Senior Secondary design ---------------------------------------------- */
+
+/** A photo under /public (the Senior Secondary design shows no caption pill). */
+export type SsPhoto = { src: string; alt: string };
+
+/** Colour of a folded-corner icon tile in the "edge" section, by position in the design. */
+export type SsTileTone = "green" | "navy" | "red" | "gold";
+
+/**
+ * One stream of the Senior Secondary design: the hero's picker chip, a column
+ * of the comparison table and an option of the visit form's Stream select.
+ * `codes` are the CRM stream suffixes this stream's grades carry ("XI - SCI"
+ * → "SCI"); the form narrows its Grade select to them.
+ */
+export type SsStream = {
+  key: "mpc" | "bipc" | "commerce" | "humanities";
+  /** Picker chip. */
+  short: string;
+  /** Table column heading. The stream's icon is keyed by `key` in src/components/ss/streamIcons.ts, so the list can go to client components. */
+  name: string;
+  photo: SsPhoto;
+  core: string;
+  electives: string;
+  exams: string;
+  careers: string;
+  /** Shown under "Exams" in the hero card while this stream is picked. */
+  previewExams: string;
+  codes: string[];
+};
+
+/** IIT Foundation / Integrated JEE & NEET card in the Senior Secondary design. */
+type SsProgramme = {
+  badge: string;
+  badgeIcon: LucideIcon;
+  grades: string;
+  title: string;
+  focusLabel: string;
+  focus: string;
+  items: IconItem[];
+};
+
+/**
+ * Copy for the Senior Secondary design (Figma "Landing Pages - DPS & PGOS",
+ * frames 26-3780 desktop and 26-3781 mobile; the same design as the DPS
+ * Nacharam /lp/cbse/ss page). Sections in page order. Text in [square
+ * brackets] is a placeholder to confirm with the school before launch.
+ */
+export type SsContent = {
+  meta?: { title: string; description: string };
+  contact: ContactContent;
+  topbar: { tagline: string };
+  nav: { links: { label: string; href: string }[]; cta: string };
+  /** Only the streams this branch offers (from its class master), in the design's order. */
+  streams: SsStream[];
+  hero: {
+    eyebrow: string;
+    titleLine1: string;
+    titleLine2: string;
+    body: string;
+    stats: Stat[];
+    /** The slide tabs along the foot of the hero, in order. */
+    slides: (SsPhoto & { label: string })[];
+    form: { title: string; subtitle: string; subjects: string; exams: string; button: string };
+  };
+  discover: { label: string; links: { label: string; href: string }[] };
+  results: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    stats: Stat[];
+    toppersLabel: string;
+    photoTag: string;
+    toppers: { photo: SsPhoto; name: string; label: string; stat: string }[];
+  };
+  edge: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    /** 4 points; tiles are green, navy, red, gold. */
+    items: (IconItem & { tone: SsTileTone })[];
+    /** 5 photos. */
+    strip: SsPhoto[];
+  };
+  streamsSection: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    rows: { core: string; electives: string; exams: string; careers: string };
+    guide: string;
+  };
+  coaching: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    integrated: SsProgramme & { partner: { label: string; logo: string; name: string }; closing: string };
+    foundation: SsProgramme & { stats: Stat[] };
+  };
+  counsel: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    primary: { label: string; href: string };
+    secondary: { label: string; href: string };
+    photo: SsPhoto;
+  };
+  faculty: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    stats: Stat[];
+    cards: IconItem[];
+    photoTag: string;
+    /** `name` and `meta` are optional: a card can carry just its caption (`subject`). */
+    teachers: { photo: SsPhoto; subject: string; name?: string; meta?: string }[];
+  };
+  careers: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    items: { title: string; text: string }[];
+    photo: SsPhoto;
+    pathwaysLabel: string;
+    pathways: string[];
+  };
+  labs: { eyebrow: string; title: string; intro: string; swipe: string; labs: { photo: SsPhoto; title: string; text: string }[] };
+  scholarship: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    tiers: { key: "platinum" | "gold" | "silver"; name: string; waiver: string }[];
+    criteriaTitle: string;
+    criteria: { label: string; text: string }[];
+    checker: { eyebrow: string; title: string; label: string; placeholder: string; empty: string; button: { label: string; href: string } };
+  };
+  talk: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    contacts: { label: string; value: string; href?: string; text: string }[];
+    form: { title: string; steps: { day: string; time: string; details: string }; times: string[]; button: string; note: string };
+  };
+  /** Labels and placeholders of the two enquiry cards. */
+  form: {
+    labels: { parentName: string; studentName: string; phone: string; classId: string; stream: string };
+    placeholders: { parentName: string; studentName: string; phone: string; classId: string };
+  };
+  footer: { affiliation: string; legal: string };
+};
 
 /** Content shape per programme slug. */
 export type ContentByProgram = {

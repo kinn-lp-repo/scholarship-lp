@@ -88,7 +88,8 @@ function toRows(branch: BranchClasses): ClassRow[] {
   });
 }
 
-const CLASSES: Record<SchoolSlug, ClassRow[]> = Object.fromEntries((Object.keys(BRANCH_CLASSES) as SchoolSlug[]).map((s) => [s, toRows(BRANCH_CLASSES[s])])) as Record<SchoolSlug, ClassRow[]>;
+/** Every branch's class rows, resolved against its curricula. */
+export const CLASSES: Record<SchoolSlug, ClassRow[]> = Object.fromEntries((Object.keys(BRANCH_CLASSES) as SchoolSlug[]).map((s) => [s, toRows(BRANCH_CLASSES[s])])) as Record<SchoolSlug, ClassRow[]>;
 
 /* ---- Class names -------------------------------------------------------- */
 
@@ -121,6 +122,9 @@ const EY_LABEL: Record<string, string> = {
 };
 const STREAM: Record<string, string> = { SCI: "Science", COM: "Commerce", HUM: "Humanities", "AS level": "AS Level", "A level": "A Level" };
 const STREAM_ORDER = ["", "SCI", "COM", "HUM", "AS level", "A level"];
+
+/** The CRM stream suffix of a senior class name ("XI - SCI" → "SCI"); the Senior Secondary form narrows its grades by it. */
+export const streamCode = (className: string) => className.split(" - ").at(-1)?.trim() ?? "";
 
 /** "XI - SCI" → "Grade XI - Science", "CP - I" → "Grade I", "PP1" → "PP1 (LKG)". */
 export function classLabel(className: string) {

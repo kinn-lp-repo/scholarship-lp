@@ -1,0 +1,414 @@
+/* ---------------------------------------------------------------------------
+   Senior Secondary landing pages, /<school>/ss (src/components/ss): the same
+   design and styles as the DPS Nacharam /lp/cbse/ss page. Tokens sampled
+   from the Figma file "Landing Pages - DPS & PGOS", frames 26-3780 (1440) and
+   26-3781 (390). Every custom class is prefixed `ss-`. Fonts: Bricolage
+   Grotesque (headings, numbers), Instrument Sans (everything else) and
+   Instrument Sans Italic for the hero's second line (src/components/ss/fonts.ts).
+--------------------------------------------------------------------------- */
+
+@theme {
+  --color-ss-navy: #133844; /* nav button, Discover strip, results section, navy tiles */
+  --color-ss-navy-deep: #0c2830; /* top bar */
+  --color-ss-ink: #0e2a33; /* headings on light */
+  --color-ss-green: #165b2e; /* green tiles, faculty stats, stream header line, guide links */
+  --color-ss-green-dark: #0e3f20; /* talk-to-us section, integrated programme card, platinum tier */
+  --color-ss-green-deep: #0a2e17; /* footer */
+  --color-ss-shade: #0c2c18; /* hero overlay */
+  --color-ss-gold: #f2b233; /* buttons, stripes, stream icon tiles */
+  --color-ss-gold-light: #f6c95a; /* eyebrows and accents on dark */
+  --color-ss-gold-pale: #fef3d6; /* tile halo */
+  --color-ss-red: #da3c31; /* red tile, icons on light */
+  --color-ss-red-text: #b92e26; /* eyebrows on light */
+  --color-ss-red-band: #c43c34; /* counsellor band */
+  --color-ss-cream: #f5f2ec;
+  --color-ss-mint: #dde6e1; /* selected day / time chip */
+  --color-ss-line: #e1ded8; /* input borders, dividers on cream */
+  --color-ss-line-light: #e9e6e0;
+  --color-ss-body: #556166;
+  --color-ss-muted: #8a9397; /* placeholders, small labels */
+
+  --shadow-ss-card: 0 24px 48px -20px rgb(14 42 51 / 0.25), 0 2px 6px rgb(14 42 51 / 0.05);
+}
+
+@layer components {
+  .ss-page {
+    font-family: var(--font-sans);
+    color: var(--color-ss-ink);
+  }
+
+  .ss-container {
+    @apply mx-auto w-full max-w-[1208px] px-5;
+  }
+
+  .ss-display {
+    font-family: var(--font-display);
+  }
+
+  .ss-eyebrow {
+    @apply flex items-start gap-3 text-[13px] leading-[1.3] font-semibold tracking-[0.14em] uppercase;
+  }
+
+  .ss-eyebrow::before {
+    content: "";
+    @apply mt-[6px] h-0.5 w-6 shrink-0 bg-current;
+  }
+
+  .ss-eyebrow--red {
+    @apply text-ss-red-text;
+  }
+
+  .ss-eyebrow--gold {
+    @apply text-ss-gold-light;
+  }
+
+  .ss-h1 {
+    font-family: var(--font-display);
+    @apply text-[52px] leading-[0.95] font-extrabold tracking-[-0.03em] text-white lg:text-[88px] lg:leading-[0.92];
+  }
+
+  .ss-h1__italic {
+    font-family: var(--font-instrument-italic), var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+    @apply font-bold italic text-ss-gold-light;
+  }
+
+  .ss-h2 {
+    font-family: var(--font-display);
+    @apply text-[34px] leading-[1.04] font-extrabold tracking-[-0.03em] text-ss-ink lg:text-[52px] lg:leading-[1.04];
+  }
+
+  .ss-h2--light {
+    @apply text-white;
+  }
+
+  .ss-h3 {
+    font-family: var(--font-display);
+    @apply text-[24px] leading-[1.15] font-bold tracking-[-0.02em] text-ss-ink;
+  }
+
+  .ss-lead {
+    @apply text-[17px] leading-[1.55] text-ss-body lg:text-[20px] lg:leading-[1.5];
+  }
+
+  .ss-text {
+    @apply text-[16px] leading-[1.6] text-ss-body;
+  }
+
+  .ss-head {
+    @apply lg:grid lg:grid-cols-[minmax(0,620px)_minmax(0,504px)] lg:items-end lg:justify-between lg:gap-10;
+  }
+
+  .ss-head__intro {
+    @apply mt-5 lg:mt-0 lg:pb-2;
+  }
+
+  .ss-link {
+    @apply inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] uppercase;
+  }
+
+  .ss-btn {
+    @apply inline-flex h-[52px] items-center justify-center gap-2.5 px-7 text-[13px] font-semibold tracking-[0.14em] whitespace-nowrap uppercase transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ss-gold focus-visible:ring-offset-2;
+  }
+
+  /* --primary is the name the shared form gives its submit button. */
+  .ss-btn--gold,
+  .ss-btn--primary {
+    @apply bg-ss-gold text-ss-navy-deep hover:bg-[#e6a52a];
+  }
+
+  .ss-btn--navy {
+    @apply bg-ss-navy text-white hover:bg-ss-navy-deep;
+  }
+
+  .ss-btn--white {
+    @apply bg-white text-ss-red-text hover:bg-ss-cream;
+  }
+
+  .ss-btn--outline {
+    @apply border border-white text-white hover:bg-white/10;
+  }
+
+  .ss-btn--nav {
+    @apply h-10 px-5 text-[12px] lg:h-11 lg:px-6 lg:text-[13px];
+  }
+
+  /* Prev / next square buttons on the carousels. */
+  .ss-arrow {
+    @apply inline-flex h-12 w-12 items-center justify-center border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ss-gold disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  /* The gold rule with the crest medallion between sections. */
+  .ss-divider {
+    @apply relative h-px bg-ss-gold;
+  }
+
+  .ss-divider::before {
+    content: "";
+    @apply absolute inset-x-0 top-[5px] h-px bg-ss-gold/60;
+  }
+
+  .ss-divider__medal {
+    @apply absolute top-1/2 left-1/2 flex h-[72px] w-[72px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-ss-gold bg-white;
+  }
+
+  /* Folded-corner icon tile with a pale gold halo behind it (the Edge section). */
+  .ss-tile {
+    @apply relative flex h-[68px] w-[68px] items-center justify-center text-white;
+    clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 0 100%);
+  }
+
+  .ss-tile--green {
+    @apply bg-ss-green;
+  }
+
+  .ss-tile--navy {
+    @apply bg-ss-navy;
+  }
+
+  .ss-tile--red {
+    @apply bg-ss-red;
+  }
+
+  .ss-tile--gold {
+    @apply bg-ss-gold text-ss-ink;
+  }
+
+  .ss-tile-halo {
+    @apply relative inline-block;
+  }
+
+  .ss-tile-halo::after {
+    content: "";
+    @apply absolute top-[-6px] right-[-26px] -z-10 h-[52px] w-[52px] rounded-full bg-ss-gold-pale;
+  }
+
+  /* Stream icon tile on the comparison table and the stream cards (gold, folded corner). */
+  .ss-stream-tile {
+    @apply flex h-12 w-12 items-center justify-center bg-ss-gold text-ss-ink;
+    clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 0 100%);
+  }
+
+  /* ---- Enquiry form (shared src/components/lp/EnquiryForm with prefix "ss") ---- */
+
+  .ss-form {
+    @apply relative border-t-[6px] border-ss-gold bg-white px-6 pt-7 pb-8 shadow-ss-card lg:px-8;
+  }
+
+  .ss-form__title {
+    font-family: var(--font-display);
+    @apply text-[26px] leading-[1.15] font-bold tracking-[-0.02em] text-ss-ink lg:text-[28px];
+  }
+
+  .ss-form__subtitle {
+    @apply mt-1.5 text-[15px] leading-[1.5] text-ss-body;
+  }
+
+  .ss-form__grid {
+    @apply mt-5 gap-x-3 gap-y-4;
+  }
+
+  /* Field labels (the shared form uses ss-label); the sections' small-caps labels use ss-caps. */
+  .ss-caps {
+    @apply text-[12px] font-semibold tracking-[0.14em] uppercase;
+  }
+
+  .ss-label {
+    @apply mb-1.5 block text-[12px] leading-[16px] font-semibold tracking-[0.12em] text-ss-ink uppercase;
+  }
+
+  .ss-field {
+    @apply relative;
+  }
+
+  .ss-field__icon {
+    @apply pointer-events-none absolute top-1/2 left-[14px] h-[18px] w-[18px] -translate-y-1/2 text-ss-body;
+  }
+
+  .ss-field__chevron {
+    @apply pointer-events-none absolute top-1/2 right-3.5 h-[18px] w-[18px] -translate-y-1/2 text-ss-ink;
+  }
+
+  .ss-input {
+    @apply h-[50px] w-full border border-ss-line bg-white pr-4 pl-[42px] text-[15.5px] text-ss-ink transition-colors placeholder:text-ss-muted focus:border-ss-navy focus:outline-none focus:ring-2 focus:ring-ss-navy/15;
+  }
+
+  .ss-input--select {
+    @apply cursor-pointer appearance-none pr-10;
+  }
+
+  .ss-input:disabled {
+    @apply cursor-not-allowed bg-ss-cream text-ss-muted;
+  }
+
+  .ss-input--error {
+    @apply border-ss-red;
+  }
+
+  .ss-form__submit {
+    @apply mt-6 w-full;
+  }
+
+  .ss-form__submit:disabled {
+    @apply cursor-not-allowed opacity-100 hover:bg-ss-gold;
+  }
+
+  .ss-form__field-error {
+    @apply text-ss-red-text;
+  }
+
+  .ss-form__field-hint {
+    @apply hidden;
+  }
+
+  .ss-form__error {
+    @apply bg-red-50 text-ss-red-text;
+  }
+
+  .ss-form__note {
+    @apply mt-4 text-[13px] leading-[1.5] text-ss-body;
+  }
+
+  .ss-form__note-icon {
+    @apply text-ss-ink;
+  }
+
+  /* The hero card has no privacy line in the file. */
+  .ss-form--hero .ss-form__note {
+    display: none !important;
+  }
+
+  /* Keep the hero enquiry card compact without affecting the visit form. */
+  .ss-form--hero {
+    padding: 18px 24px 20px;
+  }
+
+  .ss-form--hero .ss-form__subtitle {
+    line-height: 1.35;
+  }
+
+  .ss-form--hero .ss-form__streams {
+    margin-top: 12px;
+  }
+
+  .ss-form--hero .ss-form__stream-options {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    .ss-form--hero .ss-form__stream-options {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.16fr) minmax(0, 1.34fr);
+    }
+
+    /* A branch without Humanities (Bowenpally) has three chips: MPC, BiPC, Commerce. */
+    .ss-form--hero .ss-form__stream-options--3 {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.16fr);
+    }
+  }
+
+  .ss-form--hero .ss-form__stream-options .ss-chip {
+    min-width: 0;
+    height: 40px;
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .ss-form--hero .ss-form__stream-options .ss-chip svg {
+    flex-shrink: 0;
+  }
+
+  .ss-form--hero .ss-form__stream-info {
+    margin-top: 8px;
+    padding: 8px 12px;
+    gap: 12px;
+  }
+
+  .ss-form--hero .ss-form__grid {
+    margin-top: 12px;
+    row-gap: 10px;
+  }
+
+  .ss-form--hero .ss-label {
+    margin-bottom: 4px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+
+  .ss-form--hero .ss-input {
+    height: 44px;
+  }
+
+  .ss-form--hero .ss-form__submit {
+    margin-top: 14px;
+  }
+
+  .ss-form__success-icon {
+    @apply bg-ss-cream text-ss-green;
+  }
+
+  .ss-form__again {
+    @apply text-ss-navy;
+  }
+
+  .ss-form__success-text + .ss-form__success-text {
+    @apply mt-3;
+  }
+
+  /* Stream chips in the hero card; day and time chips in the visit card. */
+  .ss-chip {
+    @apply inline-flex h-11 flex-1 items-center justify-center gap-2 border border-ss-line bg-white px-3 text-[14px] font-semibold text-ss-ink transition-colors hover:border-ss-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ss-gold;
+  }
+
+  .ss-chip--active {
+    @apply border-ss-green bg-ss-mint text-ss-green;
+  }
+
+  /* ---- Hero ---- */
+
+  .ss-hero__overlay {
+    background: linear-gradient(90deg, rgb(12 44 24 / 0.96) 0%, rgb(12 44 24 / 0.84) 40%, rgb(12 44 24 / 0.55) 72%, rgb(12 44 24 / 0.45) 100%);
+  }
+
+  .ss-hero__tab {
+    @apply block min-w-[150px] flex-1 border-t-2 pt-3 text-left transition-colors lg:min-w-0;
+  }
+
+  .ss-hero__tab--active {
+    @apply border-ss-gold;
+  }
+
+  .ss-hero__tab--idle {
+    @apply border-white/25 text-white/60 hover:text-white;
+  }
+
+  /* ---- Results ---- */
+
+  .ss-topper {
+    @apply border border-white/15 bg-white/[0.06] p-5;
+  }
+
+  /* ---- Counsellor band ---- */
+
+  .ss-counsel__tint {
+    background: linear-gradient(90deg, rgb(196 60 52 / 0.97) 0%, rgb(196 60 52 / 0.9) 45%, rgb(196 60 52 / 0.78) 100%);
+  }
+
+  /* ---- Scholarship tiers ---- */
+
+  .ss-tier {
+    @apply border border-ss-line border-t-4 bg-white p-6;
+  }
+
+  .ss-tier--platinum {
+    @apply border-ss-green-dark border-t-ss-gold bg-ss-green-dark text-white;
+  }
+
+  .ss-tier--gold {
+    @apply border-t-ss-navy;
+  }
+
+  .ss-tier--silver {
+    @apply border-t-ss-red;
+  }
+}
