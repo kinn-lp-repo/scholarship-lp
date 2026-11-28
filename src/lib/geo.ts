@@ -39,9 +39,9 @@ async function reverseGeocode(lat: number, lng: number): Promise<string> {
   }
 }
 
-export type Attribution = { source: string; medium: string; campaign: string; gclid: string; fbclid: string; gbraid: string; wbraid: string };
+export type Attribution = { source: string; medium: string; campaign: string; term: string; content: string; gclid: string; fbclid: string; gbraid: string; wbraid: string };
 
-const EMPTY_ATTRIBUTION: Attribution = { source: "", medium: "", campaign: "", gclid: "", fbclid: "", gbraid: "", wbraid: "" };
+const EMPTY_ATTRIBUTION: Attribution = { source: "", medium: "", campaign: "", term: "", content: "", gclid: "", fbclid: "", gbraid: "", wbraid: "" };
 const ATTRIBUTION_KEY = "pallavi-attribution";
 
 /**
@@ -58,6 +58,8 @@ export function getAttribution(): Attribution {
     source: first("leadSourceName", "utm_source"),
     medium: first("leadMedium", "utm_medium"),
     campaign: first("leadCampaignName", "utm_campaign"),
+    term: first("utm_term"),
+    content: first("utm_content"),
     gclid: first("gclid"),
     fbclid: first("fbclid"),
     // Google Ads click ids for iOS app (gbraid) and web-to-app (wbraid) traffic, sent when gclid can't be.
