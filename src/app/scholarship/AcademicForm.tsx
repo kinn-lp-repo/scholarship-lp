@@ -33,11 +33,11 @@ export default function AcademicForm() {
     <form ref={formRef} id="academic-registration" className="pulse-form" aria-labelledby="registration-title"
       onChange={() => setChecked(false)}
       onSubmit={(event) => { event.preventDefault(); setChecked(true); }}>
-      <p className="pulse-label">PULSE 2026 · Grades V to X</p>
-      <h2 id="registration-title">Register for PULSE</h2>
+      <p className="pulse-label">PULSE 2026 · Grades IV to XI</p>
+      <h2 id="registration-title">Register for PULSE 2026</h2>
       <div className="pulse-fields">
-        <label className="wide">Child’s name<input name="childName" type="text" autoComplete="off" placeholder="Full name" required maxLength={120} pattern={String.raw`.*\S.*`} /></label>
-        <label>Phone number<input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required pattern="[0-9]{10}" maxLength={10} title="Enter a 10-digit mobile number" placeholder="10-digit number" /></label>
+        <label className="wide">Student’s full name<input name="childName" type="text" autoComplete="off" placeholder="Full name" required maxLength={120} pattern={String.raw`.*\S.*`} /></label>
+        <label>Parent’s mobile number<input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" required pattern="[0-9]{10}" maxLength={10} title="Enter a 10-digit mobile number" placeholder="10-digit number" /></label>
         <label>City<input name="city" type="text" autoComplete="address-level2" required maxLength={80} placeholder="City" pattern={String.raw`.*\S.*`} /></label>
       </div>
       {ATTRIBUTION_FIELDS.map(([name]) => <input key={name} type="hidden" name={name} defaultValue="" />)}
