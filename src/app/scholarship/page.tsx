@@ -27,7 +27,7 @@ const pathways = [
     image: "/images/scholarship/sports-card.webp", alt: "Pallavi students playing basketball, badminton and football on the school field",
     tagline: "More than a medal. Make your game count.",
     description: "Turn your sporting skills, competitive achievements, discipline and determination into a scholarship opportunity.",
-    assessImage: "/images/cbse/pgos_hero/swimming_hero.webp", assessAlt: "Two Pallavi students swimming in the school pool",
+    assessImage: "/images/scholarship/swimming.webp", assessAlt: "Two Pallavi students swimming in the school pool",
     assessTitle: "Sports assessment",
     assessNote: "Evaluation of sporting skills, athletic performance and relevant achievements through applicable trials and credential verification.",
   },
