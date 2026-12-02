@@ -9,12 +9,12 @@ import type { ScholarshipContent } from "./types";
  *
  * Same sections as the Pallavi page. Confirmed by DPS: the name "Merit
  * Assessment", Grades 4 to 11, registration open now, last date 15 Dec 2026,
- * exam 20 Dec 2026. Still the Pallavi PULSE 2026 values until DPS confirms its
- * own: ₹5 crore pool, helpline, website and privacy policy.
+ * exam 20 Dec 2026, helpline 76720 24156. Still the Pallavi PULSE 2026 values
+ * until DPS confirms its own: ₹5 crore pool, website and privacy policy.
  */
 
 const programme = "Merit Assessment";
-const helpline = { label: "7816 022 348", href: "tel:+917816022348" };
+const helpline = { label: "76720 24156", href: "tel:+917672024156" };
 
 export const content: ScholarshipContent = {
   meta: {
