@@ -95,7 +95,13 @@
 .pulse-consent input { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin-top: .1rem; accent-color: var(--blue); }
 .pulse-consent a { text-decoration: underline; }
 .pulse-form .pulse-btn { width: 100%; }
+.pulse-form .pulse-btn:disabled { opacity: .7; cursor: progress; transform: none; }
 .pulse-feedback:not(:empty) { padding-top: .8rem; color: var(--blue); }
+.pulse-feedback.is-error { color: #b42318; }
+/* Field messages for a form that checks its fields (the same rules as the lead gateway). */
+.pulse-fields input[aria-invalid="true"] { border-color: #d92d20; box-shadow: 0 0 0 3px #d92d2014; }
+.pulse-field-error { display: block; margin-top: .3rem; color: #b42318; font-size: .75rem; font-weight: 500; line-height: 1.35; }
+.pulse-consent + .pulse-field-error { margin: -.6rem 0 .9rem; }
 
 /* At a glance, about, categories */
 .pulse-highlights { text-align: center; padding-block: 4rem 2.5rem; }
