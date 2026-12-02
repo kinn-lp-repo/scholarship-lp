@@ -53,7 +53,7 @@ export default function ScholarshipPage() {
           </div>
         </div>
         <Image className="pulse-portrait" src="/images/scholarship/hero-student.webp" width={1100} height={811} sizes="(max-width: 700px) 92vw, (max-width: 900px) 45vw, 520px" priority alt={hero.portraitAlt} />
-        <div className="pulse-pitch">
+        <div className={`pulse-pitch${hero.pitchCompact ? " is-compact" : ""}`}>
           <p className="pulse-badge">{hero.badge}</p>
           <h2><strong>{hero.pitchStrong}</strong> {hero.pitchText}</h2>
           {hero.pitchLine && <p className="pulse-pitch-line">{hero.pitchLine}</p>}
