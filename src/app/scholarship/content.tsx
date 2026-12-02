@@ -21,7 +21,7 @@ export const content: ScholarshipContent = {
       navWidth: "clamp(150px, 18vw, 210px)", footerWidth: "clamp(170px, 20vw, 230px)",
     },
     helpline,
-    location: "India",
+    location: "Hyderabad",
     privacyUrl: "https://pallavimodelschools.org/privacy-policy",
     footerText: <>PULSE 2026, by the Pallavi Group of Schools, established 1994. © {new Date().getFullYear()} Pallavi Group of Schools.</>,
   },
