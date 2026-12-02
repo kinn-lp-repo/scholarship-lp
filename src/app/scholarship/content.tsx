@@ -9,8 +9,9 @@ import type { ScholarshipContent } from "./types";
  *
  * Same sections as the Pallavi page. Confirmed by DPS: the name "Merit
  * Assessment", Grades IV to XI, registration open now, last date 15 Dec 2026,
- * exam 20 Dec 2026, helpline 76720 24156. Still the Pallavi PULSE 2026 values
- * until DPS confirms its own: ₹5 crore pool, website and privacy policy.
+ * exam 20 Dec 2026, helpline 76720 24156, privacy policy on dpsnacharam.in.
+ * Still the Pallavi PULSE 2026 values until DPS confirms its own: ₹5 crore
+ * pool and the website the logo links to.
  */
 
 const programme = "Merit Assessment";
@@ -31,7 +32,7 @@ export const content: ScholarshipContent = {
     },
     helpline,
     location: "Hyderabad",
-    privacyUrl: "https://pallavimodelschools.org/privacy-policy",
+    privacyUrl: "https://dpsnacharam.in/privacy-policy/",
     footerText: <>{programme}, by the Delhi Public Group of Schools: Mahendra Hills, Nacharam, Nadergul, Aerocity and Santoshnagar. © {new Date().getFullYear()} Delhi Public Group of Schools.</>,
   },
   nav: [["Scholarships", "#categories"], ["Eligibility", "#eligibility"], ["Dates", "#dates"], ["FAQs", "#faqs"]],
