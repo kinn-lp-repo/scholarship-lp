@@ -47,6 +47,8 @@ export type ScholarshipContent = {
     portraitAlt: string;
     badge: string;
     pitchStrong: string;
+    /** pitchStrong is a phrase, not a figure: set smaller so it fits two lines. */
+    pitchCompact?: boolean;
     pitchText: ReactNode;
     pitchLine?: string;
     keyDates?: ReactNode[];
