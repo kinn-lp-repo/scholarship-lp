@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { content } from "./scholarship/content";
 import "./globals.css";
 
 // Bricolage Grotesque for headings, Instrument Sans for everything else and
@@ -27,11 +28,8 @@ const serifItalic = localFont({
   display: "swap",
 });
 
-// Fallback only; src/app/scholarship/page.tsx sets the page's own title and description.
-export const metadata: Metadata = {
-  title: "PULSE 2026 Scholarship | Pallavi Group of Schools",
-  description: "PULSE 2026: the Pallavi Group of Schools scholarship assessment for Grades IV to XI.",
-};
+// Fallback for the 404 page; the title and description come from the branch's scholarship content.
+export const metadata: Metadata = content.meta;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

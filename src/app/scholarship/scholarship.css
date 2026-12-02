@@ -18,7 +18,7 @@
 .pulse-wrap { width: min(1160px, calc(100% - 3rem)); margin-inline: auto; }
 .pulse-nav, .pulse-nav nav, .pulse-pill, .pulse-btn { display: flex; align-items: center; }
 .pulse-nav { justify-content: space-between; gap: 1.5rem; padding-block: .75rem; }
-.pulse-nav img { width: clamp(150px, 18vw, 210px); height: auto; }
+.pulse-nav img { width: var(--logo-nav, clamp(150px, 18vw, 210px)); height: auto; }
 .pulse-nav > a:first-child, .pulse-footer-top > a { display: inline-flex; padding-block: .4rem; }
 .pulse-nav nav { gap: 2rem; font-size: .94rem; font-weight: 600; }
 .pulse-nav a:hover, .pulse-page footer a:hover { text-decoration: underline; }
@@ -47,6 +47,8 @@
 .pulse-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem clamp(.8rem,1.6vw,1.6rem); margin-top: clamp(.3rem,1vh,.6rem); }
 .pulse-headline { font-size: clamp(3.4rem, min(10vw, 16vh), 10.5rem); letter-spacing: -.075em; line-height: .82; font-weight: 800; white-space: nowrap; }
 .pulse-headline em { font-style: normal; font-size: .42em; letter-spacing: -.04em; color: #b97c0c; margin-left: .06em; }
+/* A two-line accent ("Assessment / 2026"): its last line sits on the title's baseline. */
+.pulse-headline.has-stack em { display: inline-block; line-height: .92; }
 /* Line + tagline fill the rest of the row, the line starting right after "2026". */
 .pulse-hero-tag { flex: 1; min-width: min(100%, 17rem); display: grid; gap: clamp(.4rem,1.2vh,.8rem); }
 .pulse-hero-tag p { max-width: 30ch; font-family: var(--font-display); font-size: clamp(1.05rem, min(1.6vw, 3.1vh), 1.6rem); font-weight: 550; line-height: 1.2; letter-spacing: -.03em; }
@@ -101,6 +103,9 @@
 .pulse-highlights dl div + div { border-left: 1px solid var(--line); }
 .pulse-highlights dt { font-size: clamp(1.65rem,3.2vw,3rem); letter-spacing: -.045em; font-weight: 680; line-height: 1.15; }
 .pulse-highlights dd { margin-top: .4rem; }
+/* Word terms ("Academic Scholarships") instead of figures. */
+.pulse-highlights.is-text dt { font-size: clamp(1.35rem,2.3vw,2.1rem); }
+.pulse-highlights.is-text dl div { padding-inline: 1rem; }
 .pulse-split { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem,6vw,6rem); padding-block: clamp(3rem,6vw,6rem); }
 .pulse-about { padding-top: 2rem; }
 .pulse-band { background: var(--red); color: #fff8ed; padding-block: clamp(3rem,6vw,6rem); border-radius: 7% 2% 7% 2% / 32px; }
@@ -224,7 +229,7 @@
 .pulse-register .pulse-btn { flex-shrink: 0; }
 .pulse-footer { background: #fff; border-top: 1px solid #eef0ef; padding-block: 2.1rem 2.2rem; }
 .pulse-footer-top { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; }
-.pulse-footer-top img { width: clamp(170px, 20vw, 230px); height: auto; }
+.pulse-footer-top img { width: var(--logo-footer, clamp(170px, 20vw, 230px)); height: auto; }
 .pulse-footer-contacts { display: flex; align-items: center; gap: 1.4rem; font-size: .95rem; font-weight: 650; }
 .pulse-footer-contacts li { display: flex; align-items: center; gap: .6rem; }
 .pulse-footer-contacts svg { width: 1rem; height: 1rem; color: #0a7a46; stroke-width: 1.75; }
@@ -261,6 +266,7 @@
   /* Phone: title, tagline, photo, the pitch below it (so the photo rests on it), then the form. */
   .pulse-hero { --gutter: 1.25rem; grid-template-columns: minmax(0,1fr); grid-template-areas: "top" "photo" "pitch" "form"; grid-template-rows: none; width: calc(100% - 1rem); padding: 1.6rem var(--gutter) .75rem; border-radius: 1.45rem; }
   .pulse-headline { font-size: clamp(3.4rem,20vw,7rem); }
+  .pulse-headline.has-stack { font-size: clamp(2.6rem,15vw,6rem); }
   .pulse-portrait { justify-self: center; width: min(100%, 420px); max-width: none; margin: 1rem 0 0; filter: none; mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); }
   .pulse-pitch { padding-block: .2rem 1rem; }
   .pulse-pitch .pulse-badge { white-space: normal; }
@@ -270,6 +276,11 @@
   .pulse-highlights dl { gap: .4rem; }
   .pulse-highlights dt { font-size: clamp(1.05rem,4.7vw,1.8rem); }
   .pulse-highlights dd { font-size: .78rem; }
+  .pulse-highlights.is-text dl { grid-template-columns: 1fr; gap: 0; padding-block: 0; }
+  .pulse-highlights.is-text dl div { padding: 1rem 0; }
+  .pulse-highlights.is-text dl div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .pulse-highlights.is-text dt { font-size: 1.35rem; }
+  .pulse-highlights.is-text dd { font-size: .9rem; }
   .pulse-split, .pulse-assess, .pulse-cards, .pulse-benefits, .pulse-faqs { grid-template-columns: 1fr; gap: 1.4rem; }
   .pulse-benefits { gap: 2rem; }
   .pulse-bento { grid-template-columns: 1fr; }
