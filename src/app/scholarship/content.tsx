@@ -39,7 +39,7 @@ export const content: ScholarshipContent = {
   hero: {
     label: "Delhi Public Group of Schools presents",
     headline: "MERIT",
-    accent: "Assessment",
+    accent: <>Assessment<br />2026</>,
     stackedAccent: true,
     tag: <>You’ve got the knowledge.<br /> You’ve got the game.<br /> Now, earn the opportunity.</>,
     portraitAlt: "A smiling student writing in a notebook at a desk",
