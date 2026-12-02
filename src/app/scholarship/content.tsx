@@ -126,7 +126,6 @@ export const content: ScholarshipContent = {
       ["PULSE assessment", "20 Dec 2026", "2026-12-20"],
       ["Sports trials and verification", "To be announced"],
       ["Selection results", "To be announced"],
-      ["Scholarship acceptance deadline", "To be announced"],
     ],
   },
   /** Every answer comes from the approved PULSE 2026 landing-page copy. */
