@@ -2,24 +2,24 @@ import { Award, BookOpen, Clock, RefreshCw, Sparkles, Trophy, Wallet } from "luc
 import type { ScholarshipContent } from "./types";
 
 /**
- * Delhi Public Group of Schools: Merit Assessment 2026 (branch "dps"). One
+ * Delhi Public Group of Schools: Merit Assessment (branch "dps"). One
  * page for the five schools: Mahendra Hills, Nacharam, Nadergul, Aerocity and
  * Santoshnagar. Copy from "DPGOS SCHOLARSHIP LANDING PAGE" (website copy doc).
  * The pallavi branch has its own copy of this file; see types.ts.
  *
- * Same sections as the Pallavi page. Where the DPS doc has no figures yet, the
- * Pallavi PULSE 2026 values are used: ₹5 crore pool, Grades IV to XI, register
- * by 15 Dec, assessment on 20 Dec 2026, helpline, website and privacy policy.
- * Replace them here when the DPS values are confirmed.
+ * Same sections as the Pallavi page. Confirmed by DPS: the name "Merit
+ * Assessment", registration open now, last date 15 Dec 2026, exam 20 Dec 2026.
+ * Still the Pallavi PULSE 2026 values until DPS confirms its own: ₹5 crore
+ * pool, Grades IV to XI, helpline, website and privacy policy.
  */
 
-const programme = "Merit Assessment 2026";
+const programme = "Merit Assessment";
 const helpline = { label: "7816 022 348", href: "tel:+917816022348" };
 
 export const content: ScholarshipContent = {
   meta: {
     title: `${programme} | Delhi Public Group of Schools Scholarships`,
-    description: "The Delhi Public Schools Merit Assessment 2026: a combined ₹5 crore academic and sporting scholarship pool for students in Grades IV to XI. Register by 15 December 2026; assessment on 20 December 2026.",
+    description: "The Delhi Public Schools Merit Assessment: a combined ₹5 crore academic and sporting scholarship pool for students in Grades IV to XI. Register by 15 December 2026; assessment on 20 December 2026.",
   },
   school: {
     name: "Delhi Public Group of Schools",
@@ -38,7 +38,7 @@ export const content: ScholarshipContent = {
   hero: {
     label: "Delhi Public Group of Schools presents",
     headline: "MERIT",
-    accent: <>Assessment<br />2026</>,
+    accent: "Assessment",
     stackedAccent: true,
     tag: <>You’ve got the knowledge.<br /> You’ve got the game.<br /> Now, earn the opportunity.</>,
     portraitAlt: "A smiling student writing in a notebook at a desk",
@@ -66,7 +66,7 @@ export const content: ScholarshipContent = {
   },
   about: {
     title: "Hard work deserves more than applause.",
-    text: "The Delhi Public Schools Merit Assessment 2026 identifies and rewards academic and sporting talent through educational scholarships, with a combined scholarship pool of ₹5 crore. Turn your hard work, abilities and determination into an opportunity to achieve more.",
+    text: "The Delhi Public Schools Merit Assessment identifies and rewards academic and sporting talent through educational scholarships, with a combined scholarship pool of ₹5 crore. Turn your hard work, abilities and determination into an opportunity to achieve more.",
   },
   categories: {
     title: "Two arenas. One ambition.",
@@ -130,7 +130,7 @@ export const content: ScholarshipContent = {
     title: `The ${programme} calendar`,
     note: "Remaining dates will be announced here.",
     milestones: [
-      ["Registrations open", "Open now", "2026-11"],
+      ["Registration open", "Open now", "2026-11"],
       ["Last date to register", "15 Dec 2026", "2026-12-15"],
       ["Merit assessment", "20 Dec 2026", "2026-12-20"],
       ["Sports trials and verification", "To be announced"],
@@ -141,7 +141,7 @@ export const content: ScholarshipContent = {
   faqs: {
     intro: <>Quick answers about {programme}. For anything else, call <a href={helpline.href}>{helpline.label}</a>.</>,
     items: [
-      [`What is ${programme}?`, "The Delhi Public Schools Merit Assessment 2026 identifies and rewards academic and sporting talent through educational scholarships, with a combined scholarship pool of ₹5 crore."],
+      [`What is ${programme}?`, "The Delhi Public Schools Merit Assessment identifies and rewards academic and sporting talent through educational scholarships, with a combined scholarship pool of ₹5 crore."],
       ["Who can apply?", "Students in Grades IV to XI who demonstrate strong academic abilities or sporting potential."],
       ["What are the important dates?", "Register by 15 December 2026. The assessment is on 20 December 2026."],
       ["Which scholarships are available?", "Two: the Academic Scholarship, for subject knowledge, logical reasoning, critical thinking and problem-solving, and the Sports Scholarship, for sporting skills, competitive achievements, discipline and determination."],
