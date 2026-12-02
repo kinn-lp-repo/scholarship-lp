@@ -8,9 +8,9 @@ import type { ScholarshipContent } from "./types";
  * The pallavi branch has its own copy of this file; see types.ts.
  *
  * Same sections as the Pallavi page. Confirmed by DPS: the name "Merit
- * Assessment", registration open now, last date 15 Dec 2026, exam 20 Dec 2026.
- * Still the Pallavi PULSE 2026 values until DPS confirms its own: ₹5 crore
- * pool, Grades IV to XI, helpline, website and privacy policy.
+ * Assessment", Grades 4 to 11, registration open now, last date 15 Dec 2026,
+ * exam 20 Dec 2026. Still the Pallavi PULSE 2026 values until DPS confirms its
+ * own: ₹5 crore pool, helpline, website and privacy policy.
  */
 
 const programme = "Merit Assessment";
@@ -19,7 +19,7 @@ const helpline = { label: "7816 022 348", href: "tel:+917816022348" };
 export const content: ScholarshipContent = {
   meta: {
     title: `${programme} | Delhi Public Group of Schools Scholarships`,
-    description: "The Delhi Public Schools Merit Assessment: a combined ₹5 crore academic and sporting scholarship pool for students in Grades IV to XI. Register by 15 December 2026; assessment on 20 December 2026.",
+    description: "The Delhi Public Schools Merit Assessment: a combined ₹5 crore academic and sporting scholarship pool for students in Grades 4 to 11. Register by 15 December 2026; assessment on 20 December 2026.",
   },
   school: {
     name: "Delhi Public Group of Schools",
@@ -42,7 +42,7 @@ export const content: ScholarshipContent = {
     stackedAccent: true,
     tag: <>You’ve got the knowledge.<br /> You’ve got the game.<br /> Now, earn the opportunity.</>,
     portraitAlt: "A smiling student writing in a notebook at a desk",
-    badge: "Grades IV to XI",
+    badge: "Grades 4 to 11",
     pitchStrong: "₹5 crore",
     pitchText: "combined academic & sporting scholarship pool",
     pitchLine: "Your next big achievement could be a scholarship.",
@@ -52,7 +52,7 @@ export const content: ScholarshipContent = {
     ],
   },
   form: {
-    label: `${programme} · Grades IV to XI`,
+    label: `${programme} · Grades 4 to 11`,
     title: `Register for ${programme}`,
     thanks: `Thank you! We’ll be in touch with ${programme} details.`,
   },
@@ -60,7 +60,7 @@ export const content: ScholarshipContent = {
     title: "At a glance",
     items: [
       ["₹5 crore", "Academic and sporting scholarships"],
-      ["Grades IV–XI", "Eligible grades"],
+      ["Grades 4–11", "Eligible grades"],
       [<time key="day" dateTime="2026-12-20">20 Dec 2026</time>, "Assessment day"],
     ],
   },
@@ -93,9 +93,9 @@ export const content: ScholarshipContent = {
   },
   eligibility: {
     title: "Think you have what it takes?",
-    intro: "Open to students in Grades IV to XI.",
+    intro: "Open to students in Grades 4 to 11.",
     photoAlt: "Students studying together at a laptop while classmates play badminton and basketball",
-    caption: ["Open to", "Grades IV–XI"],
+    caption: ["Open to", "Grades 4–11"],
     tiles: [
       { icon: Sparkles, tone: "mint", title: "Academic & sporting talent", text: "For students who demonstrate strong academic abilities or sporting potential." },
       { icon: Award, tone: "blue", title: "Merit-based selection", text: "Scholarships are awarded based on individual performance and approved selection criteria." },
@@ -142,7 +142,7 @@ export const content: ScholarshipContent = {
     intro: <>Quick answers about {programme}. For anything else, call <a href={helpline.href}>{helpline.label}</a>.</>,
     items: [
       [`What is ${programme}?`, "The Delhi Public Schools Merit Assessment identifies and rewards academic and sporting talent through educational scholarships, with a combined scholarship pool of ₹5 crore."],
-      ["Who can apply?", "Students in Grades IV to XI who demonstrate strong academic abilities or sporting potential."],
+      ["Who can apply?", "Students in Grades 4 to 11 who demonstrate strong academic abilities or sporting potential."],
       ["What are the important dates?", "Register by 15 December 2026. The assessment is on 20 December 2026."],
       ["Which scholarships are available?", "Two: the Academic Scholarship, for subject knowledge, logical reasoning, critical thinking and problem-solving, and the Sports Scholarship, for sporting skills, competitive achievements, discipline and determination."],
       ["How does the academic assessment work?", "It is a grade-appropriate assessment of subject knowledge, conceptual understanding, reasoning and problem-solving abilities, as per applicable guidelines."],
