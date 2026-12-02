@@ -7,30 +7,34 @@ import type { ScholarshipContent } from "./types";
  * Santoshnagar. Copy from "DPGOS SCHOLARSHIP LANDING PAGE" (website copy doc).
  * The pallavi branch has its own copy of this file; see types.ts.
  *
- * Not in the copy doc yet, so left off the page: helpline, website (the logo
- * links nowhere), privacy policy URL, eligible grades, dates and FAQs. Add
- * them here (school.helpline, school.site, school.privacyUrl, dates, faqs)
- * when they are confirmed.
+ * Same sections as the Pallavi page. Where the DPS doc has no figures yet, the
+ * Pallavi PULSE 2026 values are used: ₹5 crore pool, Grades IV to XI, register
+ * by 15 Dec, assessment on 20 Dec 2026, helpline, website and privacy policy.
+ * Replace them here when the DPS values are confirmed.
  */
 
 const programme = "Merit Assessment 2026";
+const helpline = { label: "7816 022 348", href: "tel:+917816022348" };
 
 export const content: ScholarshipContent = {
   meta: {
     title: `${programme} | Delhi Public Group of Schools Scholarships`,
-    description: "The Delhi Public Schools Merit Assessment 2026 identifies and rewards academic and sporting talent through educational scholarships. Register online for the academic and sports scholarships.",
+    description: "The Delhi Public Schools Merit Assessment 2026: a combined ₹5 crore academic and sporting scholarship pool for students in Grades IV to XI. Register by 15 December 2026; assessment on 20 December 2026.",
   },
   school: {
     name: "Delhi Public Group of Schools",
+    site: "https://pallavimodelschools.org",
     logo: {
       src: "/images/scholarship/dps-logo.webp", width: 1200, height: 197,
       alt: "Delhi Public School: Mahendra Hills, Nacharam, Nadergul, Aerocity, Santoshnagar",
       navWidth: "clamp(220px, 26vw, 340px)", footerWidth: "clamp(240px, 28vw, 360px)",
     },
+    helpline,
     location: "Hyderabad",
+    privacyUrl: "https://pallavimodelschools.org/privacy-policy",
     footerText: <>{programme}, by the Delhi Public Group of Schools: Mahendra Hills, Nacharam, Nadergul, Aerocity and Santoshnagar. © {new Date().getFullYear()} Delhi Public Group of Schools.</>,
   },
-  nav: [["Scholarships", "#categories"], ["Eligibility", "#eligibility"], ["Assessment", "#assessment"], ["Benefits", "#terms"]],
+  nav: [["Scholarships", "#categories"], ["Eligibility", "#eligibility"], ["Dates", "#dates"], ["FAQs", "#faqs"]],
   hero: {
     label: "Delhi Public Group of Schools presents",
     headline: "MERIT",
@@ -38,28 +42,31 @@ export const content: ScholarshipContent = {
     stackedAccent: true,
     tag: <>You’ve got the knowledge.<br /> You’ve got the game.<br /> Now, earn the opportunity.</>,
     portraitAlt: "A smiling student writing in a notebook at a desk",
-    badge: "Academic & Sporting Scholarships",
-    pitchStrong: "Your next big achievement",
-    pitchCompact: true,
-    pitchText: "could be a scholarship.",
+    badge: "Grades IV to XI",
+    pitchStrong: "₹5 crore",
+    pitchText: "combined academic & sporting scholarship pool",
+    pitchLine: "Your next big achievement could be a scholarship.",
+    keyDates: [
+      <span key="register">Register by <time dateTime="2026-12-15">15 Dec</time></span>,
+      <span key="assessment">Assessment <time dateTime="2026-12-20">20 Dec 2026</time></span>,
+    ],
   },
   form: {
-    label: "Academic & Sporting Scholarships",
+    label: `${programme} · Grades IV to XI`,
     title: `Register for ${programme}`,
     thanks: `Thank you! We’ll be in touch with ${programme} details.`,
   },
   highlights: {
     title: "At a glance",
-    textTerms: true,
     items: [
-      ["Academic Scholarships", "Rewarding knowledge and academic performance"],
-      ["Sports Scholarships", "Recognising skill and competitive achievements"],
-      ["Merit-Based Selection", "Let your performance make the difference"],
+      ["₹5 crore", "Academic and sporting scholarships"],
+      ["Grades IV–XI", "Eligible grades"],
+      [<time key="day" dateTime="2026-12-20">20 Dec 2026</time>, "Assessment day"],
     ],
   },
   about: {
     title: "Hard work deserves more than applause.",
-    text: "The Delhi Public Schools Merit Assessment 2026 identifies and rewards academic and sporting talent through educational scholarships. Turn your hard work, abilities and determination into an opportunity to achieve more.",
+    text: "The Delhi Public Schools Merit Assessment 2026 identifies and rewards academic and sporting talent through educational scholarships, with a combined scholarship pool of ₹5 crore. Turn your hard work, abilities and determination into an opportunity to achieve more.",
   },
   categories: {
     title: "Two arenas. One ambition.",
@@ -86,12 +93,18 @@ export const content: ScholarshipContent = {
   },
   eligibility: {
     title: "Think you have what it takes?",
+    intro: "Open to students in Grades IV to XI.",
     photoAlt: "Students studying together at a laptop while classmates play badminton and basketball",
+    caption: ["Open to", "Grades IV–XI"],
     tiles: [
       { icon: Sparkles, tone: "mint", title: "Academic & sporting talent", text: "For students who demonstrate strong academic abilities or sporting potential." },
       { icon: Award, tone: "blue", title: "Merit-based selection", text: "Scholarships are awarded based on individual performance and approved selection criteria." },
     ],
-    cta: { label: programme, title: "Academic & sporting scholarships" },
+    cta: {
+      label: "Register by",
+      title: <time dateTime="2026-12-15">15 December 2026</time>,
+      note: <>Assessment: <time dateTime="2026-12-20">20 December 2026</time></>,
+    },
   },
   assessment: {
     title: "Bring your best. Let your performance speak.",
@@ -104,6 +117,7 @@ export const content: ScholarshipContent = {
   },
   benefits: {
     imageAlt: "A smiling student with an open book at a library table",
+    pool: { label: "Scholarship pool", amount: "₹5 crore", note: "Academic & sporting scholarships" },
     title: "Earn a scholarship. Gain an advantage.",
     lead: "Merit-based educational financial assistance and opportunities to pursue academic and sporting ambitions at Delhi Public Group of Schools.",
     terms: [
@@ -112,8 +126,36 @@ export const content: ScholarshipContent = {
       { icon: RefreshCw, title: "Limits and renewal", text: "Individual awards and renewal conditions are governed by the applicable scholarship policy." },
     ],
   },
+  dates: {
+    title: `The ${programme} calendar`,
+    note: "Remaining dates will be announced here.",
+    milestones: [
+      ["Registrations open", "Open now", "2026-11"],
+      ["Last date to register", "15 Dec 2026", "2026-12-15"],
+      ["Merit assessment", "20 Dec 2026", "2026-12-20"],
+      ["Sports trials and verification", "To be announced"],
+      ["Selection results", "To be announced"],
+      ["Scholarship acceptance deadline", "To be announced"],
+    ],
+  },
+  faqs: {
+    intro: <>Quick answers about {programme}. For anything else, call <a href={helpline.href}>{helpline.label}</a>.</>,
+    items: [
+      [`What is ${programme}?`, "The Delhi Public Schools Merit Assessment 2026 identifies and rewards academic and sporting talent through educational scholarships, with a combined scholarship pool of ₹5 crore."],
+      ["Who can apply?", "Students in Grades IV to XI who demonstrate strong academic abilities or sporting potential."],
+      ["What are the important dates?", "Register by 15 December 2026. The assessment is on 20 December 2026."],
+      ["Which scholarships are available?", "Two: the Academic Scholarship, for subject knowledge, logical reasoning, critical thinking and problem-solving, and the Sports Scholarship, for sporting skills, competitive achievements, discipline and determination."],
+      ["How does the academic assessment work?", "It is a grade-appropriate assessment of subject knowledge, conceptual understanding, reasoning and problem-solving abilities, as per applicable guidelines."],
+      ["How are sports applicants assessed?", "Through an evaluation of sporting skills, athletic performance and relevant achievements, using applicable trials and credential verification."],
+      ["How are scholarships awarded?", "Selection is merit-based. Scholarships are awarded based on individual performance and approved selection criteria, and eligible students receive scholarship offers."],
+      ["What does the scholarship cover?", "Merit-based educational financial assistance at Delhi Public Group of Schools. The fee components covered depend on the approved scholarship award, and the duration of support is as specified in the approved scholarship terms."],
+      ["Can the scholarship be renewed?", "Individual awards and renewal conditions are governed by the applicable scholarship policy."],
+      ["How do I register?", <>Complete the online application on this page by 15 December 2026. For enquiries, call <a href={helpline.href}>{helpline.label}</a>.</>],
+    ],
+  },
   register: {
     label: `Register for ${programme}`,
     title: "You’ve put in the work. Now go after the reward.",
+    text: <>Register by 15 December 2026 for the assessment on 20 December 2026. Enquiries: <a href={helpline.href}>{helpline.label}</a></>,
   },
 };
