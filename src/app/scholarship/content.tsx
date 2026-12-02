@@ -135,7 +135,6 @@ export const content: ScholarshipContent = {
       ["Merit assessment", "20 Dec 2026", "2026-12-20"],
       ["Sports trials and verification", "To be announced"],
       ["Selection results", "To be announced"],
-      ["Scholarship acceptance deadline", "To be announced"],
     ],
   },
   faqs: {
